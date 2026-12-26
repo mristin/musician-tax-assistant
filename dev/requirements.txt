@@ -1,0 +1,6 @@
+# Python tooling for development scripts (not needed by the application or the generator).
+# Heavy training dependencies (torch, lightgbm, skl2onnx, …) are documented in CONTRIBUTING.md.
+black==26.10.1
+mypy==1.18.2
+ruff==0.14.4
+fonttools==4.60.1

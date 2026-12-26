@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MusicianTax.Cli/MusicianTax.Cli.csproj" />
+    <Project Path="src/MusicianTax.Dataset/MusicianTax.Dataset.csproj" />
+    <Project Path="src/MusicianTax.Degradation/MusicianTax.Degradation.csproj" />
+    <Project Path="src/MusicianTax.Rendering/MusicianTax.Rendering.csproj" />
+    <Project Path="src/MusicianTax.Schema/MusicianTax.Schema.csproj" />
+    <Project Path="src/MusicianTax.Synthesis/MusicianTax.Synthesis.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MusicianTax.IntegrationTests/MusicianTax.IntegrationTests.csproj" />
+    <Project Path="tests/MusicianTax.UnitTests/MusicianTax.UnitTests.csproj" />
+  </Folder>
+</Solution>

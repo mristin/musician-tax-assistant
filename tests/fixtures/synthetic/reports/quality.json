@@ -1,0 +1,93 @@
+[
+  {
+    "name": "arithmetic",
+    "status": "pass",
+    "checked": 99,
+    "problems": [],
+    "note": null
+  },
+  {
+    "name": "currency",
+    "status": "pass",
+    "checked": 70,
+    "problems": [],
+    "note": null
+  },
+  {
+    "name": "links",
+    "status": "pass",
+    "checked": 29,
+    "problems": [],
+    "note": null
+  },
+  {
+    "name": "annotation_bounds",
+    "status": "pass",
+    "checked": 29,
+    "problems": [],
+    "note": null
+  },
+  {
+    "name": "source_spans",
+    "status": "pass",
+    "checked": 974,
+    "problems": [],
+    "note": null
+  },
+  {
+    "name": "token_pdf_agreement",
+    "status": "pass",
+    "checked": 18,
+    "problems": [],
+    "note": null
+  },
+  {
+    "name": "renderability",
+    "status": "pass",
+    "checked": 28,
+    "problems": [],
+    "note": "PdfPig only; PDFium rendering is not yet part of the gate"
+  },
+  {
+    "name": "split_leakage",
+    "status": "pass",
+    "checked": 29,
+    "problems": [],
+    "note": null
+  },
+  {
+    "name": "coverage",
+    "status": "pass",
+    "checked": 29,
+    "problems": [],
+    "note": "fewer than 200 documents: families and per-split classes not required"
+  },
+  {
+    "name": "marker_independence",
+    "status": "pass",
+    "checked": 17,
+    "problems": [],
+    "note": null
+  },
+  {
+    "name": "token_overlap",
+    "status": "pass",
+    "checked": 14,
+    "problems": [],
+    "note": null
+  },
+  {
+    "name": "raster_ink",
+    "status": "pass",
+    "checked": 11,
+    "problems": [],
+    "note": "checked during generation; see reports/generation.json"
+  },
+  {
+    "name": "determinism",
+    "status": "skipped",
+    "checked": 0,
+    "problems": [],
+    "note": "checked by `mtax synth compare` and the fixture test"
+  }
+]

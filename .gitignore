@@ -1,0 +1,43 @@
+# --- Private data: never commit real documents ---
+/data/
+/private/
+*.real.pdf
+
+# --- Generated datasets, training runs, reports ---
+/artifacts/
+
+# --- .NET / C# build outputs ---
+[Bb]in/
+[Oo]bj/
+/publish/
+*.nupkg
+*.snupkg
+.dotnet/
+TestResults/
+*.trx
+
+# --- IDEs and editors ---
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.DotSettings.user
+*.swp
+*~
+
+# --- OS files ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Python dev tooling ---
+__pycache__/
+*.py[cod]
+/venv/
+/.venv/
+.mypy_cache/
+.ruff_cache/
+
+# --- CI ---
+.lfs-objects

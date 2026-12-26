@@ -1,0 +1,2279 @@
+{
+  "schema_version": "1.0.0",
+  "document_id": "doc_jvst390xb00pa0s873b3",
+  "class": "unknown",
+  "subtype": "recipe",
+  "family": "unknown_recipe",
+  "language": "de",
+  "transaction_ids": [],
+  "pages": [
+    {
+      "index": 1,
+      "width_pt": 419.528,
+      "height_pt": 595.276,
+      "width_px": 583,
+      "height_px": 827,
+      "dpi": 100,
+      "kind": "raster",
+      "transform_from_parent": {
+        "m": [
+          1.000043925,
+          0.027569739,
+          -0.00869885,
+          -0.004918495,
+          1.018290658,
+          0.001679728,
+          0.00391326,
+          0.016497333,
+          1
+        ]
+      }
+    }
+  ],
+  "tokens": [
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t0",
+      "page": 1,
+      "text": "Kartoffelsalat",
+      "box": {
+        "x0": 0.088372,
+        "y0": 0.067808,
+        "x1": 0.421215,
+        "y1": 0.105262
+      },
+      "quad": {
+        "p0": {
+          "x": 0.088372,
+          "y": 0.069533
+        },
+        "p1": {
+          "x": 0.420491,
+          "y": 0.067808
+        },
+        "p2": {
+          "x": 0.421215,
+          "y": 0.103492
+        },
+        "p3": {
+          "x": 0.089289,
+          "y": 0.105262
+        }
+      },
+      "role": "header",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t1",
+      "page": 1,
+      "text": "Für",
+      "box": {
+        "x0": 0.089412,
+        "y0": 0.109859,
+        "x1": 0.124526,
+        "y1": 0.12789
+      },
+      "quad": {
+        "p0": {
+          "x": 0.089412,
+          "y": 0.110044
+        },
+        "p1": {
+          "x": 0.124078,
+          "y": 0.109859
+        },
+        "p2": {
+          "x": 0.124526,
+          "y": 0.127702
+        },
+        "p3": {
+          "x": 0.08987,
+          "y": 0.12789
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t2",
+      "page": 1,
+      "text": "2",
+      "box": {
+        "x0": 0.130879,
+        "y0": 0.10975,
+        "x1": 0.144931,
+        "y1": 0.127665
+      },
+      "quad": {
+        "p0": {
+          "x": 0.130879,
+          "y": 0.109822
+        },
+        "p1": {
+          "x": 0.144489,
+          "y": 0.10975
+        },
+        "p2": {
+          "x": 0.144931,
+          "y": 0.127591
+        },
+        "p3": {
+          "x": 0.131325,
+          "y": 0.127665
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t3",
+      "page": 1,
+      "text": "Personen",
+      "box": {
+        "x0": 0.151289,
+        "y0": 0.109182,
+        "x1": 0.251018,
+        "y1": 0.127555
+      },
+      "quad": {
+        "p0": {
+          "x": 0.151289,
+          "y": 0.109713
+        },
+        "p1": {
+          "x": 0.250607,
+          "y": 0.109182
+        },
+        "p2": {
+          "x": 0.251018,
+          "y": 0.127016
+        },
+        "p3": {
+          "x": 0.151729,
+          "y": 0.127555
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t4",
+      "page": 1,
+      "text": "·",
+      "box": {
+        "x0": 0.257401,
+        "y0": 0.109109,
+        "x1": 0.264602,
+        "y1": 0.12698
+      },
+      "quad": {
+        "p0": {
+          "x": 0.257401,
+          "y": 0.109146
+        },
+        "p1": {
+          "x": 0.264194,
+          "y": 0.109109
+        },
+        "p2": {
+          "x": 0.264602,
+          "y": 0.126943
+        },
+        "p3": {
+          "x": 0.25781,
+          "y": 0.12698
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t5",
+      "page": 1,
+      "text": "65",
+      "box": {
+        "x0": 0.270987,
+        "y0": 0.108927,
+        "x1": 0.298574,
+        "y1": 0.126906
+      },
+      "quad": {
+        "p0": {
+          "x": 0.270987,
+          "y": 0.109073
+        },
+        "p1": {
+          "x": 0.298177,
+          "y": 0.108927
+        },
+        "p2": {
+          "x": 0.298574,
+          "y": 0.126759
+        },
+        "p3": {
+          "x": 0.271392,
+          "y": 0.126906
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t6",
+      "page": 1,
+      "text": "Minuten",
+      "box": {
+        "x0": 0.304968,
+        "y0": 0.108428,
+        "x1": 0.39182,
+        "y1": 0.126722
+      },
+      "quad": {
+        "p0": {
+          "x": 0.304968,
+          "y": 0.108891
+        },
+        "p1": {
+          "x": 0.39145,
+          "y": 0.108428
+        },
+        "p2": {
+          "x": 0.39182,
+          "y": 0.126253
+        },
+        "p3": {
+          "x": 0.305363,
+          "y": 0.126722
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t7",
+      "page": 1,
+      "text": "Zutaten",
+      "box": {
+        "x0": 0.090368,
+        "y0": 0.146663,
+        "x1": 0.207366,
+        "y1": 0.169088
+      },
+      "quad": {
+        "p0": {
+          "x": 0.090368,
+          "y": 0.147304
+        },
+        "p1": {
+          "x": 0.206848,
+          "y": 0.146663
+        },
+        "p2": {
+          "x": 0.207366,
+          "y": 0.168438
+        },
+        "p3": {
+          "x": 0.090928,
+          "y": 0.169088
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t8",
+      "page": 1,
+      "text": "•",
+      "box": {
+        "x0": 0.091003,
+        "y0": 0.17193,
+        "x1": 0.104791,
+        "y1": 0.190804
+      },
+      "quad": {
+        "p0": {
+          "x": 0.091003,
+          "y": 0.172005
+        },
+        "p1": {
+          "x": 0.104313,
+          "y": 0.17193
+        },
+        "p2": {
+          "x": 0.104791,
+          "y": 0.190728
+        },
+        "p3": {
+          "x": 0.091485,
+          "y": 0.190804
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t9",
+      "page": 1,
+      "text": "1",
+      "box": {
+        "x0": 0.111485,
+        "y0": 0.17181,
+        "x1": 0.126311,
+        "y1": 0.190688
+      },
+      "quad": {
+        "p0": {
+          "x": 0.111485,
+          "y": 0.17189
+        },
+        "p1": {
+          "x": 0.125839,
+          "y": 0.17181
+        },
+        "p2": {
+          "x": 0.126311,
+          "y": 0.190606
+        },
+        "p3": {
+          "x": 0.111961,
+          "y": 0.190688
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t10",
+      "page": 1,
+      "text": "TL",
+      "box": {
+        "x0": 0.13301,
+        "y0": 0.171622,
+        "x1": 0.159817,
+        "y1": 0.190566
+      },
+      "quad": {
+        "p0": {
+          "x": 0.13301,
+          "y": 0.17177
+        },
+        "p1": {
+          "x": 0.159356,
+          "y": 0.171622
+        },
+        "p2": {
+          "x": 0.159817,
+          "y": 0.190417
+        },
+        "p3": {
+          "x": 0.13348,
+          "y": 0.190566
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t11",
+      "page": 1,
+      "text": "Zucker",
+      "box": {
+        "x0": 0.166525,
+        "y0": 0.171144,
+        "x1": 0.245288,
+        "y1": 0.190376
+      },
+      "quad": {
+        "p0": {
+          "x": 0.166525,
+          "y": 0.171582
+        },
+        "p1": {
+          "x": 0.244853,
+          "y": 0.171144
+        },
+        "p2": {
+          "x": 0.245288,
+          "y": 0.189932
+        },
+        "p3": {
+          "x": 0.166984,
+          "y": 0.190376
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t12",
+      "page": 1,
+      "text": "•",
+      "box": {
+        "x0": 0.09155,
+        "y0": 0.193246,
+        "x1": 0.105334,
+        "y1": 0.212108
+      },
+      "quad": {
+        "p0": {
+          "x": 0.09155,
+          "y": 0.193322
+        },
+        "p1": {
+          "x": 0.104855,
+          "y": 0.193246
+        },
+        "p2": {
+          "x": 0.105334,
+          "y": 0.212031
+        },
+        "p3": {
+          "x": 0.092032,
+          "y": 0.212108
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t13",
+      "page": 1,
+      "text": "500",
+      "box": {
+        "x0": 0.112025,
+        "y0": 0.192961,
+        "x1": 0.155531,
+        "y1": 0.21199
+      },
+      "quad": {
+        "p0": {
+          "x": 0.112025,
+          "y": 0.193205
+        },
+        "p1": {
+          "x": 0.155068,
+          "y": 0.192961
+        },
+        "p2": {
+          "x": 0.155531,
+          "y": 0.211743
+        },
+        "p3": {
+          "x": 0.112501,
+          "y": 0.21199
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t14",
+      "page": 1,
+      "text": "ml",
+      "box": {
+        "x0": 0.162235,
+        "y0": 0.19276,
+        "x1": 0.19091,
+        "y1": 0.211701
+      },
+      "quad": {
+        "p0": {
+          "x": 0.162235,
+          "y": 0.19292
+        },
+        "p1": {
+          "x": 0.190458,
+          "y": 0.19276
+        },
+        "p2": {
+          "x": 0.19091,
+          "y": 0.211539
+        },
+        "p3": {
+          "x": 0.162695,
+          "y": 0.211701
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t15",
+      "page": 1,
+      "text": "Milch",
+      "box": {
+        "x0": 0.197623,
+        "y0": 0.192387,
+        "x1": 0.256691,
+        "y1": 0.211498
+      },
+      "quad": {
+        "p0": {
+          "x": 0.197623,
+          "y": 0.19272
+        },
+        "p1": {
+          "x": 0.256259,
+          "y": 0.192387
+        },
+        "p2": {
+          "x": 0.256691,
+          "y": 0.211161
+        },
+        "p3": {
+          "x": 0.198073,
+          "y": 0.211498
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t16",
+      "page": 1,
+      "text": "•",
+      "box": {
+        "x0": 0.092097,
+        "y0": 0.214547,
+        "x1": 0.105876,
+        "y1": 0.233397
+      },
+      "quad": {
+        "p0": {
+          "x": 0.092097,
+          "y": 0.214624
+        },
+        "p1": {
+          "x": 0.105398,
+          "y": 0.214547
+        },
+        "p2": {
+          "x": 0.105876,
+          "y": 0.233319
+        },
+        "p3": {
+          "x": 0.092579,
+          "y": 0.233397
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t17",
+      "page": 1,
+      "text": "1",
+      "box": {
+        "x0": 0.112565,
+        "y0": 0.214423,
+        "x1": 0.12738,
+        "y1": 0.233278
+      },
+      "quad": {
+        "p0": {
+          "x": 0.112565,
+          "y": 0.214506
+        },
+        "p1": {
+          "x": 0.126909,
+          "y": 0.214423
+        },
+        "p2": {
+          "x": 0.12738,
+          "y": 0.233194
+        },
+        "p3": {
+          "x": 0.113041,
+          "y": 0.233278
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t18",
+      "page": 1,
+      "text": "Zwiebel",
+      "box": {
+        "x0": 0.134075,
+        "y0": 0.213873,
+        "x1": 0.222942,
+        "y1": 0.233152
+      },
+      "quad": {
+        "p0": {
+          "x": 0.134075,
+          "y": 0.214382
+        },
+        "p1": {
+          "x": 0.2225,
+          "y": 0.213873
+        },
+        "p2": {
+          "x": 0.222942,
+          "y": 0.232637
+        },
+        "p3": {
+          "x": 0.134544,
+          "y": 0.233152
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t19",
+      "page": 1,
+      "text": "•",
+      "box": {
+        "x0": 0.092643,
+        "y0": 0.235834,
+        "x1": 0.106417,
+        "y1": 0.254672
+      },
+      "quad": {
+        "p0": {
+          "x": 0.092643,
+          "y": 0.235911
+        },
+        "p1": {
+          "x": 0.10594,
+          "y": 0.235834
+        },
+        "p2": {
+          "x": 0.106417,
+          "y": 0.254593
+        },
+        "p3": {
+          "x": 0.093125,
+          "y": 0.254672
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t20",
+      "page": 1,
+      "text": "200",
+      "box": {
+        "x0": 0.113104,
+        "y0": 0.235541,
+        "x1": 0.156579,
+        "y1": 0.254551
+      },
+      "quad": {
+        "p0": {
+          "x": 0.113104,
+          "y": 0.235792
+        },
+        "p1": {
+          "x": 0.156117,
+          "y": 0.235541
+        },
+        "p2": {
+          "x": 0.156579,
+          "y": 0.254296
+        },
+        "p3": {
+          "x": 0.11358,
+          "y": 0.254551
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t21",
+      "page": 1,
+      "text": "g",
+      "box": {
+        "x0": 0.163279,
+        "y0": 0.235415,
+        "x1": 0.178035,
+        "y1": 0.254254
+      },
+      "quad": {
+        "p0": {
+          "x": 0.163279,
+          "y": 0.235499
+        },
+        "p1": {
+          "x": 0.17758,
+          "y": 0.235415
+        },
+        "p2": {
+          "x": 0.178035,
+          "y": 0.254169
+        },
+        "p3": {
+          "x": 0.163739,
+          "y": 0.254254
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t22",
+      "page": 1,
+      "text": "Linsen",
+      "box": {
+        "x0": 0.18474,
+        "y0": 0.234947,
+        "x1": 0.258109,
+        "y1": 0.254127
+      },
+      "quad": {
+        "p0": {
+          "x": 0.18474,
+          "y": 0.235373
+        },
+        "p1": {
+          "x": 0.257678,
+          "y": 0.234947
+        },
+        "p2": {
+          "x": 0.258109,
+          "y": 0.253695
+        },
+        "p3": {
+          "x": 0.185194,
+          "y": 0.254127
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t23",
+      "page": 1,
+      "text": "•",
+      "box": {
+        "x0": 0.093189,
+        "y0": 0.257105,
+        "x1": 0.106958,
+        "y1": 0.275931
+      },
+      "quad": {
+        "p0": {
+          "x": 0.093189,
+          "y": 0.257184
+        },
+        "p1": {
+          "x": 0.106481,
+          "y": 0.257105
+        },
+        "p2": {
+          "x": 0.106958,
+          "y": 0.275852
+        },
+        "p3": {
+          "x": 0.093671,
+          "y": 0.275931
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t24",
+      "page": 1,
+      "text": "1",
+      "box": {
+        "x0": 0.113643,
+        "y0": 0.256978,
+        "x1": 0.128448,
+        "y1": 0.275809
+      },
+      "quad": {
+        "p0": {
+          "x": 0.113643,
+          "y": 0.257063
+        },
+        "p1": {
+          "x": 0.127977,
+          "y": 0.256978
+        },
+        "p2": {
+          "x": 0.128448,
+          "y": 0.275723
+        },
+        "p3": {
+          "x": 0.114118,
+          "y": 0.275809
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t25",
+      "page": 1,
+      "text": "Prise",
+      "box": {
+        "x0": 0.135138,
+        "y0": 0.256611,
+        "x1": 0.19028,
+        "y1": 0.27568
+      },
+      "quad": {
+        "p0": {
+          "x": 0.135138,
+          "y": 0.256936
+        },
+        "p1": {
+          "x": 0.189829,
+          "y": 0.256611
+        },
+        "p2": {
+          "x": 0.19028,
+          "y": 0.275352
+        },
+        "p3": {
+          "x": 0.135607,
+          "y": 0.27568
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t26",
+      "page": 1,
+      "text": "Salz",
+      "box": {
+        "x0": 0.196986,
+        "y0": 0.256295,
+        "x1": 0.243579,
+        "y1": 0.275309
+      },
+      "quad": {
+        "p0": {
+          "x": 0.196986,
+          "y": 0.256569
+        },
+        "p1": {
+          "x": 0.243144,
+          "y": 0.256295
+        },
+        "p2": {
+          "x": 0.243579,
+          "y": 0.275032
+        },
+        "p3": {
+          "x": 0.197436,
+          "y": 0.275309
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t27",
+      "page": 1,
+      "text": "•",
+      "box": {
+        "x0": 0.093735,
+        "y0": 0.278361,
+        "x1": 0.107499,
+        "y1": 0.297176
+      },
+      "quad": {
+        "p0": {
+          "x": 0.093735,
+          "y": 0.278441
+        },
+        "p1": {
+          "x": 0.107022,
+          "y": 0.278361
+        },
+        "p2": {
+          "x": 0.107499,
+          "y": 0.297096
+        },
+        "p3": {
+          "x": 0.094216,
+          "y": 0.297176
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t28",
+      "page": 1,
+      "text": "250",
+      "box": {
+        "x0": 0.114182,
+        "y0": 0.27806,
+        "x1": 0.157626,
+        "y1": 0.297052
+      },
+      "quad": {
+        "p0": {
+          "x": 0.114182,
+          "y": 0.278318
+        },
+        "p1": {
+          "x": 0.157165,
+          "y": 0.27806
+        },
+        "p2": {
+          "x": 0.157626,
+          "y": 0.296791
+        },
+        "p3": {
+          "x": 0.114657,
+          "y": 0.297052
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t29",
+      "page": 1,
+      "text": "g",
+      "box": {
+        "x0": 0.164322,
+        "y0": 0.277931,
+        "x1": 0.179067,
+        "y1": 0.296747
+      },
+      "quad": {
+        "p0": {
+          "x": 0.164322,
+          "y": 0.278017
+        },
+        "p1": {
+          "x": 0.178612,
+          "y": 0.277931
+        },
+        "p2": {
+          "x": 0.179067,
+          "y": 0.29666
+        },
+        "p3": {
+          "x": 0.164781,
+          "y": 0.296747
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t30",
+      "page": 1,
+      "text": "Mehl",
+      "box": {
+        "x0": 0.185768,
+        "y0": 0.277565,
+        "x1": 0.239987,
+        "y1": 0.296617
+      },
+      "quad": {
+        "p0": {
+          "x": 0.185768,
+          "y": 0.277888
+        },
+        "p1": {
+          "x": 0.23955,
+          "y": 0.277565
+        },
+        "p2": {
+          "x": 0.239987,
+          "y": 0.29629
+        },
+        "p3": {
+          "x": 0.186221,
+          "y": 0.296617
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t31",
+      "page": 1,
+      "text": "Zubereitung",
+      "box": {
+        "x0": 0.094628,
+        "y0": 0.312114,
+        "x1": 0.276508,
+        "y1": 0.334896
+      },
+      "quad": {
+        "p0": {
+          "x": 0.094628,
+          "y": 0.313229
+        },
+        "p1": {
+          "x": 0.276016,
+          "y": 0.312114
+        },
+        "p2": {
+          "x": 0.276508,
+          "y": 0.333767
+        },
+        "p3": {
+          "x": 0.095184,
+          "y": 0.334896
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t32",
+      "page": 1,
+      "text": "Alle",
+      "box": {
+        "x0": 0.095259,
+        "y0": 0.337537,
+        "x1": 0.137466,
+        "y1": 0.356496
+      },
+      "quad": {
+        "p0": {
+          "x": 0.095259,
+          "y": 0.337797
+        },
+        "p1": {
+          "x": 0.136999,
+          "y": 0.337537
+        },
+        "p2": {
+          "x": 0.137466,
+          "y": 0.356233
+        },
+        "p3": {
+          "x": 0.095739,
+          "y": 0.356496
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t33",
+      "page": 1,
+      "text": "Zutaten",
+      "box": {
+        "x0": 0.14415,
+        "y0": 0.336935,
+        "x1": 0.233752,
+        "y1": 0.356188
+      },
+      "quad": {
+        "p0": {
+          "x": 0.14415,
+          "y": 0.337492
+        },
+        "p1": {
+          "x": 0.233314,
+          "y": 0.336935
+        },
+        "p2": {
+          "x": 0.233752,
+          "y": 0.355625
+        },
+        "p3": {
+          "x": 0.144615,
+          "y": 0.356188
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t34",
+      "page": 1,
+      "text": "vorbereiten",
+      "box": {
+        "x0": 0.24046,
+        "y0": 0.336076,
+        "x1": 0.371397,
+        "y1": 0.355579
+      },
+      "quad": {
+        "p0": {
+          "x": 0.24046,
+          "y": 0.336891
+        },
+        "p1": {
+          "x": 0.371001,
+          "y": 0.336076
+        },
+        "p2": {
+          "x": 0.371397,
+          "y": 0.354755
+        },
+        "p3": {
+          "x": 0.240896,
+          "y": 0.355579
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t35",
+      "page": 1,
+      "text": "und",
+      "box": {
+        "x0": 0.378139,
+        "y0": 0.335765,
+        "x1": 0.421231,
+        "y1": 0.35471
+      },
+      "quad": {
+        "p0": {
+          "x": 0.378139,
+          "y": 0.336031
+        },
+        "p1": {
+          "x": 0.420851,
+          "y": 0.335765
+        },
+        "p2": {
+          "x": 0.421231,
+          "y": 0.354441
+        },
+        "p3": {
+          "x": 0.378533,
+          "y": 0.35471
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t36",
+      "page": 1,
+      "text": "in",
+      "box": {
+        "x0": 0.427986,
+        "y0": 0.335592,
+        "x1": 0.448819,
+        "y1": 0.354395
+      },
+      "quad": {
+        "p0": {
+          "x": 0.427986,
+          "y": 0.33572
+        },
+        "p1": {
+          "x": 0.448447,
+          "y": 0.335592
+        },
+        "p2": {
+          "x": 0.448819,
+          "y": 0.354266
+        },
+        "p3": {
+          "x": 0.428364,
+          "y": 0.354395
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t37",
+      "page": 1,
+      "text": "einer",
+      "box": {
+        "x0": 0.455581,
+        "y0": 0.33519,
+        "x1": 0.513218,
+        "y1": 0.354221
+      },
+      "quad": {
+        "p0": {
+          "x": 0.455581,
+          "y": 0.335548
+        },
+        "p1": {
+          "x": 0.512866,
+          "y": 0.33519
+        },
+        "p2": {
+          "x": 0.513218,
+          "y": 0.35386
+        },
+        "p3": {
+          "x": 0.45595,
+          "y": 0.354221
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t38",
+      "page": 1,
+      "text": "großen",
+      "box": {
+        "x0": 0.519997,
+        "y0": 0.334651,
+        "x1": 0.599626,
+        "y1": 0.353815
+      },
+      "quad": {
+        "p0": {
+          "x": 0.519997,
+          "y": 0.335146
+        },
+        "p1": {
+          "x": 0.599301,
+          "y": 0.334651
+        },
+        "p2": {
+          "x": 0.599626,
+          "y": 0.353314
+        },
+        "p3": {
+          "x": 0.520347,
+          "y": 0.353815
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t39",
+      "page": 1,
+      "text": "Schüssel",
+      "box": {
+        "x0": 0.606426,
+        "y0": 0.333993,
+        "x1": 0.705022,
+        "y1": 0.353269
+      },
+      "quad": {
+        "p0": {
+          "x": 0.606426,
+          "y": 0.334606
+        },
+        "p1": {
+          "x": 0.704728,
+          "y": 0.333993
+        },
+        "p2": {
+          "x": 0.705022,
+          "y": 0.352648
+        },
+        "p3": {
+          "x": 0.60675,
+          "y": 0.353269
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t40",
+      "page": 1,
+      "text": "gut",
+      "box": {
+        "x0": 0.711848,
+        "y0": 0.333716,
+        "x1": 0.749315,
+        "y1": 0.352603
+      },
+      "quad": {
+        "p0": {
+          "x": 0.711848,
+          "y": 0.333948
+        },
+        "p1": {
+          "x": 0.749035,
+          "y": 0.333716
+        },
+        "p2": {
+          "x": 0.749315,
+          "y": 0.352368
+        },
+        "p3": {
+          "x": 0.712139,
+          "y": 0.352603
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t41",
+      "page": 1,
+      "text": "verrühren.",
+      "box": {
+        "x0": 0.756152,
+        "y0": 0.332935,
+        "x1": 0.874439,
+        "y1": 0.352324
+      },
+      "quad": {
+        "p0": {
+          "x": 0.756152,
+          "y": 0.333672
+        },
+        "p1": {
+          "x": 0.874197,
+          "y": 0.332935
+        },
+        "p2": {
+          "x": 0.874439,
+          "y": 0.351578
+        },
+        "p3": {
+          "x": 0.75643,
+          "y": 0.352324
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t42",
+      "page": 1,
+      "text": "Im",
+      "box": {
+        "x0": 0.095803,
+        "y0": 0.358819,
+        "x1": 0.124821,
+        "y1": 0.377686
+      },
+      "quad": {
+        "p0": {
+          "x": 0.095803,
+          "y": 0.359
+        },
+        "p1": {
+          "x": 0.12435,
+          "y": 0.358819
+        },
+        "p2": {
+          "x": 0.124821,
+          "y": 0.377503
+        },
+        "p3": {
+          "x": 0.096283,
+          "y": 0.377686
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t43",
+      "page": 1,
+      "text": "vorgeheizten",
+      "box": {
+        "x0": 0.1315,
+        "y0": 0.357841,
+        "x1": 0.279326,
+        "y1": 0.377457
+      },
+      "quad": {
+        "p0": {
+          "x": 0.1315,
+          "y": 0.358774
+        },
+        "p1": {
+          "x": 0.278903,
+          "y": 0.357841
+        },
+        "p2": {
+          "x": 0.279326,
+          "y": 0.376514
+        },
+        "p3": {
+          "x": 0.131968,
+          "y": 0.377457
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t44",
+      "page": 1,
+      "text": "Ofen",
+      "box": {
+        "x0": 0.286043,
+        "y0": 0.357457,
+        "x1": 0.340085,
+        "y1": 0.376469
+      },
+      "quad": {
+        "p0": {
+          "x": 0.286043,
+          "y": 0.357796
+        },
+        "p1": {
+          "x": 0.33968,
+          "y": 0.357457
+        },
+        "p2": {
+          "x": 0.340085,
+          "y": 0.376126
+        },
+        "p3": {
+          "x": 0.286465,
+          "y": 0.376469
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t45",
+      "page": 1,
+      "text": "bzw.",
+      "box": {
+        "x0": 0.346817,
+        "y0": 0.357086,
+        "x1": 0.398734,
+        "y1": 0.37608
+      },
+      "quad": {
+        "p0": {
+          "x": 0.346817,
+          "y": 0.357412
+        },
+        "p1": {
+          "x": 0.398347,
+          "y": 0.357086
+        },
+        "p2": {
+          "x": 0.398734,
+          "y": 0.37575
+        },
+        "p3": {
+          "x": 0.34722,
+          "y": 0.37608
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t46",
+      "page": 1,
+      "text": "im",
+      "box": {
+        "x0": 0.405481,
+        "y0": 0.356863,
+        "x1": 0.433952,
+        "y1": 0.375705
+      },
+      "quad": {
+        "p0": {
+          "x": 0.405481,
+          "y": 0.357041
+        },
+        "p1": {
+          "x": 0.433575,
+          "y": 0.356863
+        },
+        "p2": {
+          "x": 0.433952,
+          "y": 0.375525
+        },
+        "p3": {
+          "x": 0.405866,
+          "y": 0.375705
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t47",
+      "page": 1,
+      "text": "Topf",
+      "box": {
+        "x0": 0.440707,
+        "y0": 0.356504,
+        "x1": 0.49063,
+        "y1": 0.375479
+      },
+      "quad": {
+        "p0": {
+          "x": 0.440707,
+          "y": 0.356818
+        },
+        "p1": {
+          "x": 0.490271,
+          "y": 0.356504
+        },
+        "p2": {
+          "x": 0.49063,
+          "y": 0.375162
+        },
+        "p3": {
+          "x": 0.441082,
+          "y": 0.375479
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t48",
+      "page": 1,
+      "text": "garen,",
+      "box": {
+        "x0": 0.4974,
+        "y0": 0.356002,
+        "x1": 0.570053,
+        "y1": 0.375117
+      },
+      "quad": {
+        "p0": {
+          "x": 0.4974,
+          "y": 0.356459
+        },
+        "p1": {
+          "x": 0.569719,
+          "y": 0.356002
+        },
+        "p2": {
+          "x": 0.570053,
+          "y": 0.374654
+        },
+        "p3": {
+          "x": 0.497756,
+          "y": 0.375117
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t49",
+      "page": 1,
+      "text": "bis",
+      "box": {
+        "x0": 0.576843,
+        "y0": 0.355754,
+        "x1": 0.609293,
+        "y1": 0.374609
+      },
+      "quad": {
+        "p0": {
+          "x": 0.576843,
+          "y": 0.355957
+        },
+        "p1": {
+          "x": 0.60897,
+          "y": 0.355754
+        },
+        "p2": {
+          "x": 0.609293,
+          "y": 0.374403
+        },
+        "p3": {
+          "x": 0.577176,
+          "y": 0.374609
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t50",
+      "page": 1,
+      "text": "alles",
+      "box": {
+        "x0": 0.616092,
+        "y0": 0.355382,
+        "x1": 0.668025,
+        "y1": 0.374358
+      },
+      "quad": {
+        "p0": {
+          "x": 0.616092,
+          "y": 0.355709
+        },
+        "p1": {
+          "x": 0.66772,
+          "y": 0.355382
+        },
+        "p2": {
+          "x": 0.668025,
+          "y": 0.374027
+        },
+        "p3": {
+          "x": 0.616413,
+          "y": 0.374358
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t51",
+      "page": 1,
+      "text": "weich",
+      "box": {
+        "x0": 0.674839,
+        "y0": 0.354927,
+        "x1": 0.739931,
+        "y1": 0.373982
+      },
+      "quad": {
+        "p0": {
+          "x": 0.674839,
+          "y": 0.355337
+        },
+        "p1": {
+          "x": 0.739648,
+          "y": 0.354927
+        },
+        "p2": {
+          "x": 0.739931,
+          "y": 0.373567
+        },
+        "p3": {
+          "x": 0.675141,
+          "y": 0.373982
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t52",
+      "page": 1,
+      "text": "ist.",
+      "box": {
+        "x0": 0.746763,
+        "y0": 0.354668,
+        "x1": 0.780799,
+        "y1": 0.373522
+      },
+      "quad": {
+        "p0": {
+          "x": 0.746763,
+          "y": 0.354882
+        },
+        "p1": {
+          "x": 0.780528,
+          "y": 0.354668
+        },
+        "p2": {
+          "x": 0.780799,
+          "y": 0.373306
+        },
+        "p3": {
+          "x": 0.747043,
+          "y": 0.373522
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t53",
+      "page": 1,
+      "text": "Mit",
+      "box": {
+        "x0": 0.787641,
+        "y0": 0.354406,
+        "x1": 0.82219,
+        "y1": 0.37326
+      },
+      "quad": {
+        "p0": {
+          "x": 0.787641,
+          "y": 0.354623
+        },
+        "p1": {
+          "x": 0.821933,
+          "y": 0.354406
+        },
+        "p2": {
+          "x": 0.82219,
+          "y": 0.373041
+        },
+        "p3": {
+          "x": 0.78791,
+          "y": 0.37326
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t54",
+      "page": 1,
+      "text": "Salz",
+      "box": {
+        "x0": 0.829043,
+        "y0": 0.354071,
+        "x1": 0.875138,
+        "y1": 0.372995
+      },
+      "quad": {
+        "p0": {
+          "x": 0.829043,
+          "y": 0.354362
+        },
+        "p1": {
+          "x": 0.874897,
+          "y": 0.354071
+        },
+        "p2": {
+          "x": 0.875138,
+          "y": 0.372702
+        },
+        "p3": {
+          "x": 0.829299,
+          "y": 0.372995
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t55",
+      "page": 1,
+      "text": "und",
+      "box": {
+        "x0": 0.096347,
+        "y0": 0.379913,
+        "x1": 0.139589,
+        "y1": 0.398859
+      },
+      "quad": {
+        "p0": {
+          "x": 0.096347,
+          "y": 0.380187
+        },
+        "p1": {
+          "x": 0.139123,
+          "y": 0.379913
+        },
+        "p2": {
+          "x": 0.139589,
+          "y": 0.398582
+        },
+        "p3": {
+          "x": 0.096826,
+          "y": 0.398859
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t56",
+      "page": 1,
+      "text": "Pfeffer",
+      "box": {
+        "x0": 0.146269,
+        "y0": 0.379392,
+        "x1": 0.220893,
+        "y1": 0.398536
+      },
+      "quad": {
+        "p0": {
+          "x": 0.146269,
+          "y": 0.379867
+        },
+        "p1": {
+          "x": 0.220451,
+          "y": 0.379392
+        },
+        "p2": {
+          "x": 0.220893,
+          "y": 0.398055
+        },
+        "p3": {
+          "x": 0.146733,
+          "y": 0.398536
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t57",
+      "page": 1,
+      "text": "abschmecken",
+      "box": {
+        "x0": 0.227593,
+        "y0": 0.378351,
+        "x1": 0.383346,
+        "y1": 0.398009
+      },
+      "quad": {
+        "p0": {
+          "x": 0.227593,
+          "y": 0.379346
+        },
+        "p1": {
+          "x": 0.382955,
+          "y": 0.378351
+        },
+        "p2": {
+          "x": 0.383346,
+          "y": 0.397002
+        },
+        "p3": {
+          "x": 0.228032,
+          "y": 0.398009
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t58",
+      "page": 1,
+      "text": "und",
+      "box": {
+        "x0": 0.390087,
+        "y0": 0.378031,
+        "x1": 0.43314,
+        "y1": 0.396956
+      },
+      "quad": {
+        "p0": {
+          "x": 0.390087,
+          "y": 0.378305
+        },
+        "p1": {
+          "x": 0.432764,
+          "y": 0.378031
+        },
+        "p2": {
+          "x": 0.43314,
+          "y": 0.39668
+        },
+        "p3": {
+          "x": 0.390477,
+          "y": 0.396956
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t59",
+      "page": 1,
+      "text": "warm",
+      "box": {
+        "x0": 0.439894,
+        "y0": 0.377581,
+        "x1": 0.503392,
+        "y1": 0.396633
+      },
+      "quad": {
+        "p0": {
+          "x": 0.439894,
+          "y": 0.377986
+        },
+        "p1": {
+          "x": 0.503037,
+          "y": 0.377581
+        },
+        "p2": {
+          "x": 0.503392,
+          "y": 0.396224
+        },
+        "p3": {
+          "x": 0.440268,
+          "y": 0.396633
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t60",
+      "page": 1,
+      "text": "servieren.",
+      "box": {
+        "x0": 0.510162,
+        "y0": 0.376816,
+        "x1": 0.622745,
+        "y1": 0.396178
+      },
+      "quad": {
+        "p0": {
+          "x": 0.510162,
+          "y": 0.377535
+        },
+        "p1": {
+          "x": 0.622427,
+          "y": 0.376816
+        },
+        "p2": {
+          "x": 0.622745,
+          "y": 0.395451
+        },
+        "p3": {
+          "x": 0.510515,
+          "y": 0.396178
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t61",
+      "page": 1,
+      "text": "MUSTER",
+      "box": {
+        "x0": 0.060113,
+        "y0": 0.986615,
+        "x1": 0.116017,
+        "y1": 0.998079
+      },
+      "quad": {
+        "p0": {
+          "x": 0.060113,
+          "y": 0.987104
+        },
+        "p1": {
+          "x": 0.115736,
+          "y": 0.986615
+        },
+        "p2": {
+          "x": 0.116017,
+          "y": 0.997588
+        },
+        "p3": {
+          "x": 0.060404,
+          "y": 0.998079
+        }
+      },
+      "role": "marker",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": true,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t62",
+      "page": 1,
+      "text": "·",
+      "box": {
+        "x0": 0.119979,
+        "y0": 0.986541,
+        "x1": 0.1245,
+        "y1": 0.997551
+      },
+      "quad": {
+        "p0": {
+          "x": 0.119979,
+          "y": 0.986578
+        },
+        "p1": {
+          "x": 0.12422,
+          "y": 0.986541
+        },
+        "p2": {
+          "x": 0.1245,
+          "y": 0.997513
+        },
+        "p3": {
+          "x": 0.120259,
+          "y": 0.997551
+        }
+      },
+      "role": "marker",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": true,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_jvst390xb00pa0s873b3:p1:t63",
+      "page": 1,
+      "text": "SYNTHETISCH",
+      "box": {
+        "x0": 0.128462,
+        "y0": 0.985686,
+        "x1": 0.221819,
+        "y1": 0.997476
+      },
+      "quad": {
+        "p0": {
+          "x": 0.128462,
+          "y": 0.986503
+        },
+        "p1": {
+          "x": 0.221558,
+          "y": 0.985686
+        },
+        "p2": {
+          "x": 0.221819,
+          "y": 0.996654
+        },
+        "p3": {
+          "x": 0.128741,
+          "y": 0.997476
+        }
+      },
+      "role": "marker",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": true,
+      "visibility": "visible"
+    }
+  ],
+  "entities": [],
+  "relations": [],
+  "fields": {
+    "document_number": {
+      "state": "not_applicable"
+    },
+    "document_date": {
+      "state": "not_applicable"
+    },
+    "service_period_start": {
+      "state": "not_applicable"
+    },
+    "service_period_end": {
+      "state": "not_applicable"
+    },
+    "due_date": {
+      "state": "not_applicable"
+    },
+    "issuer_name": {
+      "state": "not_applicable"
+    },
+    "issuer_vat_id": {
+      "state": "not_applicable"
+    },
+    "issuer_tax_number": {
+      "state": "not_applicable"
+    },
+    "issuer_iban": {
+      "state": "not_applicable"
+    },
+    "recipient_name": {
+      "state": "not_applicable"
+    },
+    "currency": {
+      "state": "not_applicable"
+    },
+    "net_total": {
+      "state": "not_applicable"
+    },
+    "vat_total": {
+      "state": "not_applicable"
+    },
+    "gross_total": {
+      "state": "not_applicable"
+    },
+    "printed_vat_treatment": {
+      "state": "not_applicable"
+    },
+    "payment_reference": {
+      "state": "not_applicable"
+    },
+    "line_items": [],
+    "vat_breakdown": [],
+    "account_iban": {
+      "state": "not_applicable"
+    },
+    "opening_balance": {
+      "state": "not_applicable"
+    },
+    "closing_balance": {
+      "state": "not_applicable"
+    },
+    "statement_lines": []
+  },
+  "rounding": null,
+  "pricing_mode": null,
+  "deliberately_inconsistent": false,
+  "hard_cases": []
+}

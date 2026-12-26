@@ -1,0 +1,71 @@
+namespace MusicianTax.Schema;
+
+/// <summary>The split names.</summary>
+public static class Splits
+{
+    public const string Train = "train";
+    public const string Validation = "validation";
+    public const string Calibration = "calibration";
+    public const string TestIid = "test_iid";
+    public const string TestUnseenSupplier = "test_unseen_supplier";
+    public const string TestUnseenTemplate = "test_unseen_template";
+    public const string TestUnseenJoint = "test_unseen_joint";
+    public const string TestUnknown = "test_unknown";
+
+    public static readonly IReadOnlyList<string> All =
+    [
+        Train,
+        Validation,
+        Calibration,
+        TestIid,
+        TestUnseenSupplier,
+        TestUnseenTemplate,
+        TestUnseenJoint,
+        TestUnknown,
+    ];
+
+    /// <summary>Whether worlds of this split may use held-out suppliers.</summary>
+    public static bool UsesHeldOutSuppliers(string split) =>
+        split is TestUnseenSupplier or TestUnseenJoint;
+
+    /// <summary>Whether worlds of this split may use held-out layout families.</summary>
+    public static bool UsesHeldOutFamilies(string split) =>
+        split is TestUnseenTemplate or TestUnseenJoint;
+}
+
+/// <summary>One row of <c>splits.jsonl</c>.</summary>
+/// <param name="Kind"><c>world</c> or <c>document</c>.</param>
+/// <param name="Id">The world or document ID.</param>
+/// <param name="Split">The split name.</param>
+public sealed record SplitRecord(string Kind, string Id, string Split)
+{
+    public string SchemaVersion { get; init; } = SchemaVersions.Split;
+}
+
+/// <summary><c>dataset.json</c>: what produced a dataset. It contains nothing time- or machine-dependent.</summary>
+public sealed record DatasetManifest
+{
+    public string SchemaVersion { get; init; } = SchemaVersions.Dataset;
+
+    public required string Name { get; init; }
+
+    public required string GeneratorVersion { get; init; }
+
+    public required ulong Seed { get; init; }
+
+    public required string ConfigSha256 { get; init; }
+
+    public required System.Text.Json.Nodes.JsonNode Config { get; init; }
+
+    public required int WorldCount { get; init; }
+
+    public required int DocumentCount { get; init; }
+
+    public required IReadOnlyDictionary<string, int> DocumentsPerSplit { get; init; }
+
+    public required IReadOnlyDictionary<string, int> DocumentsPerClass { get; init; }
+
+    public required IReadOnlyList<string> HeldOutSuppliers { get; init; }
+
+    public required IReadOnlyList<string> HeldOutFamilies { get; init; }
+}

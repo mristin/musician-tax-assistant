@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0.0",
+  "name": "fixture",
+  "generator_version": "1.0.0",
+  "seed": 20261226,
+  "config_sha256": "455e2095de1466fefc5da061d47e1361e51687d0de676489354903088297ad36",
+  "config": {
+    "name": "fixture",
+    "seed": 20261226,
+    "tax_year": 2026,
+    "split_document_targets": {
+      "train": 24,
+      "test_unknown": 4
+    },
+    "documents_per_world_min": 24,
+    "documents_per_world_max": 24,
+    "unknown_documents_per_world": 4,
+    "ensure_coverage": true,
+    "dpi": 100,
+    "write_page_pngs": false
+  },
+  "world_count": 2,
+  "document_count": 29,
+  "documents_per_split": {
+    "test_unknown": 5,
+    "train": 24
+  },
+  "documents_per_class": {
+    "administrative": 3,
+    "bank_statement": 3,
+    "contract": 1,
+    "insurance": 4,
+    "invoice": 7,
+    "receipt": 3,
+    "royalty_statement": 3,
+    "unknown": 5
+  },
+  "held_out_suppliers": [
+    "pty_03zqpqv7smd1q9j53jyy",
+    "pty_2qxsrjxzn20cbg57qmtc",
+    "pty_35k948gd0sbnmmsxsf0c",
+    "pty_3mppr1epsnfqdd63ncwa",
+    "pty_5s5npej0jz8sdcqzv5b0",
+    "pty_68m13kdmzxf7xxh2kqtt",
+    "pty_6950rapkf67t66jgj0sj",
+    "pty_73b4e5r5qzx9ectr7gzb",
+    "pty_836v1zrnwg1g5e4d546d",
+    "pty_8yytj6505vmb93enw2ka",
+    "pty_9pzwmkv59z885pzz84ae",
+    "pty_9tpkv54r656hbk9dafrh",
+    "pty_as0ydx34x9hzhvj706f7",
+    "pty_ck1cnhswenkckx8prejd",
+    "pty_eawcsfv52g1fm6c0z66r",
+    "pty_exd0fbzj4bw9rr29ssj8",
+    "pty_g25z7f9w4w9gpv5bgvps",
+    "pty_geh20djte95x03krd5jb",
+    "pty_hp2666p47z5x9vhza5y8",
+    "pty_jmkd301sk8fqgq568zvs",
+    "pty_kq53245sr9www4pqp2r2",
+    "pty_r7fhp0b3we1ydzzmxh1p",
+    "pty_rwcak2x0m65m96pqyf8z",
+    "pty_syqqh55kyn9df5kk1kgj",
+    "pty_x69jx8bngt5fg32wcny5",
+    "pty_xkp5kza2gpt51kqm628e",
+    "pty_y9p5dg6rthgxh02k3j48"
+  ],
+  "held_out_families": [
+    "admin_contribution",
+    "contract_prose",
+    "insurance_letter",
+    "invoice_table_heavy",
+    "receipt_thermal",
+    "royalty_portrait",
+    "statement_boxed"
+  ]
+}

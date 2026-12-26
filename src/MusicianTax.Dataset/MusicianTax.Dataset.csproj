@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>MusicianTax.Dataset</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MusicianTax.Schema\MusicianTax.Schema.csproj" />
+    <ProjectReference Include="..\MusicianTax.Synthesis\MusicianTax.Synthesis.csproj" />
+    <ProjectReference Include="..\MusicianTax.Rendering\MusicianTax.Rendering.csproj" />
+    <ProjectReference Include="..\MusicianTax.Degradation\MusicianTax.Degradation.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" />
+    <PackageReference Include="PdfPig" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="MusicianTax.UnitTests" />
+    <InternalsVisibleTo Include="MusicianTax.IntegrationTests" />
+  </ItemGroup>
+</Project>

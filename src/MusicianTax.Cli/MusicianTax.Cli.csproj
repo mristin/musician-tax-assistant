@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>MusicianTax.Cli</RootNamespace>
+    <AssemblyName>mtax</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MusicianTax.Schema\MusicianTax.Schema.csproj" />
+    <ProjectReference Include="..\MusicianTax.Synthesis\MusicianTax.Synthesis.csproj" />
+    <ProjectReference Include="..\MusicianTax.Rendering\MusicianTax.Rendering.csproj" />
+    <ProjectReference Include="..\MusicianTax.Dataset\MusicianTax.Dataset.csproj" />
+  </ItemGroup>
+</Project>

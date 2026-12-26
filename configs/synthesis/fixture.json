@@ -1,0 +1,15 @@
+{
+  "name": "fixture",
+  "seed": 20261226,
+  "tax_year": 2026,
+  "split_document_targets": {
+    "train": 24,
+    "test_unknown": 4
+  },
+  "documents_per_world_min": 24,
+  "documents_per_world_max": 24,
+  "unknown_documents_per_world": 4,
+  "ensure_coverage": true,
+  "dpi": 100,
+  "write_page_pngs": false
+}

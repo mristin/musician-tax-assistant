@@ -1,0 +1,20 @@
+{
+  "name": "smoke",
+  "seed": 20261226,
+  "tax_year": 2026,
+  "split_document_targets": {
+    "train": 110,
+    "validation": 20,
+    "calibration": 20,
+    "test_iid": 20,
+    "test_unseen_supplier": 20,
+    "test_unseen_template": 20,
+    "test_unseen_joint": 20,
+    "test_unknown": 15
+  },
+  "documents_per_world_min": 20,
+  "documents_per_world_max": 30,
+  "unknown_documents_per_world": 10,
+  "ensure_coverage": true,
+  "dpi": 150
+}

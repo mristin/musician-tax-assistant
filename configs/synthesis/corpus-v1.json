@@ -1,0 +1,24 @@
+{
+  "name": "corpus-v1",
+  "seed": 20261226,
+  "tax_year": 2026,
+  "split_document_targets": {
+    "train": 2400,
+    "validation": 300,
+    "calibration": 300,
+    "test_iid": 400,
+    "test_unseen_supplier": 200,
+    "test_unseen_template": 150,
+    "test_unseen_joint": 100,
+    "test_unknown": 150
+  },
+  "documents_per_world_min": 30,
+  "documents_per_world_max": 50,
+  "unknown_documents_per_world": 10,
+  "degraded_share": 0.25,
+  "raster_share": 0.10,
+  "mixed_share": 0.05,
+  "xml_share": 0.08,
+  "hard_case_share": 0.08,
+  "dpi": 150
+}
