@@ -568,7 +568,7 @@ public sealed class PaddleOcrEngine : IOcrEngine, IDisposable
             var prob = chars.Skip(start).Take(end - start + 1).Average(ch => ch.Prob);
             words.Add(
                 new OcrWord(
-                    text.Normalize(NormalizationForm.FormC),
+                    UnicodeNormalizer.ToNfc(text),
                     Lerp(top0, top1, f0),
                     Lerp(top0, top1, Math.Min(f1, 1)),
                     Lerp(bottom0, bottom1, Math.Min(f1, 1)),

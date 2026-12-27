@@ -88,6 +88,98 @@ internal static class IngestCommands
     }
 
     /// <summary>
+    /// Ingest every document of a dataset into <c>&lt;out&gt;/&lt;doc_id&gt;.json</c> (an
+    /// <see cref="IngestedDocument"/>), so later phases can read the text without running OCR
+    /// again. Existing files of the same pipeline version are kept (resumable); there is no time
+    /// limit, so the output does not depend on machine load.
+    /// </summary>
+    public static int Batch(Args a)
+    {
+        var dir = a.Positional(0);
+        var outDir = a.Required("--out");
+        var splits = a.Optional("--split") is { } s
+            ? s.Split(',', StringSplitOptions.RemoveEmptyEntries)
+            : [];
+        var options = Options(a);
+        options = options with { Limits = options.Limits with { PageTimeout = TimeSpan.MaxValue } };
+        var pipeline = Ingestor.PipelineVersion(options);
+        var docs = Json.ReadJsonLines<DocumentRecord>(Path.Combine(dir, "documents.jsonl"))
+            .Where(d => splits.Length == 0 || splits.Contains(d.Split))
+            .OrderBy(d => d.Id, StringComparer.Ordinal)
+            .ToList();
+        Directory.CreateDirectory(outDir);
+        var done = 0;
+        var failed = new System.Collections.Concurrent.ConcurrentBag<string>();
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        Parallel.ForEach(
+            docs,
+            new ParallelOptions
+            {
+                MaxDegreeOfParallelism = a.Optional("--threads") is { } t
+                    ? Int(t)
+                    : Environment.ProcessorCount,
+            },
+            doc =>
+            {
+                var target = Path.Combine(outDir, doc.Id + ".json");
+                if (!IsCurrent(target, pipeline))
+                {
+                    try
+                    {
+                        var result = Ingestor.Ingest(
+                            System.IO.File.ReadAllBytes(Path.Combine(dir, doc.File)),
+                            options
+                        );
+                        AtomicFile.Write(target, Json.ToBytes(result, indented: false));
+                    }
+                    catch (IngestionException e)
+                    {
+                        failed.Add($"{doc.Id}: {e.Message}");
+                    }
+                }
+
+                var n = Interlocked.Increment(ref done);
+                if (n % 10 == 0 || n == docs.Count)
+                {
+                    lock (Console.Error)
+                    {
+                        Console.Error.Write(
+                            $"\r{n}/{docs.Count} documents, {clock.Elapsed.TotalSeconds:F0} s   "
+                        );
+                    }
+                }
+            }
+        );
+        Console.Error.WriteLine();
+        foreach (var f in failed.Order(StringComparer.Ordinal))
+        {
+            Console.WriteLine(f);
+        }
+
+        Console.WriteLine(
+            $"{docs.Count - failed.Count} of {docs.Count} documents ingested ({pipeline}) → {outDir}"
+        );
+        return failed.IsEmpty ? 0 : 1;
+    }
+
+    private static bool IsCurrent(string path, string pipeline)
+    {
+        if (!System.IO.File.Exists(path))
+        {
+            return false;
+        }
+
+        try
+        {
+            return Json.Read<IngestedDocument>(path).PipelineVersion == pipeline;
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return false;
+        }
+    }
+
+    /// <summary>
     /// Export the pages that need OCR as PNG, with <c>index.jsonl</c>, for external engines
     /// (dev/ocr_benchmark/run_tesseract.py).
     /// </summary>

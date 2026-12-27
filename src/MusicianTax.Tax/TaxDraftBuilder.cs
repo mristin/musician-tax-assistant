@@ -1,0 +1,349 @@
+using System.Globalization;
+using System.Text;
+using MusicianTax.Schema;
+
+namespace MusicianTax.Tax;
+
+/// <summary>What is known about the payment of a document.</summary>
+public enum PaymentStatus
+{
+    /// <summary>Nothing is known: the document date stands in for the payment date.</summary>
+    Unknown,
+
+    /// <summary>A payment was found; <see cref="DraftItem.PaymentDate"/> holds its date.</summary>
+    Paid,
+
+    /// <summary>
+    /// No payment was found although the bank statements cover the time after the document:
+    /// unpaid, or paid from another account. EÜR counts money received or paid, so the
+    /// document is left out and listed for review.
+    /// </summary>
+    NotFound,
+}
+
+/// <summary>
+/// What a tax draft needs of one document. Documents with an equal <c>Group</c> evidence
+/// one transaction (§7.8); one of them is counted. <c>PaymentDate</c> comes from
+/// reconciliation and is preferred over <c>DocumentDate</c>. <c>Reverses</c> marks a
+/// cancellation (Storno), which is subtracted however its amounts are printed.
+/// <c>PaidEur</c> is the EUR amount booked for a foreign-currency document, when known.
+/// </summary>
+public sealed record DraftItem(
+    string Id,
+    string Direction,
+    string? Purpose,
+    DateOnly? DocumentDate,
+    DateOnly? PaymentDate,
+    Money? Net,
+    Money? Vat,
+    Money? Gross,
+    bool Reviewed,
+    string Group,
+    PaymentStatus Payment = PaymentStatus.Unknown,
+    bool Reverses = false,
+    Money? PaidEur = null
+);
+
+/// <summary>Builds tax drafts (DESIGN.md §7.11.2). Pure: no I/O, no clock.</summary>
+public static class TaxDraftBuilder
+{
+    public static TaxDraft Build(
+        TaxMapping mapping,
+        IReadOnlyList<DraftItem> items,
+        bool includeUnreviewed,
+        ExchangeRateTable? rates = null
+    )
+    {
+        rates ??= ExchangeRateTable.Empty;
+        var excluded = new List<TaxExclusion>();
+        var byDocument = new List<string>();
+        var warnings = new List<string>();
+        if (mapping.Status != "reviewed")
+        {
+            warnings.Add(
+                "mapping_unreviewed: the totals must not be used until the mapping is reviewed"
+            );
+        }
+
+        var totals = mapping.Positions.ToDictionary(
+            p => p.Key,
+            _ => (Net: 0L, Vat: 0L, Gross: 0L, Docs: new List<string>()),
+            StringComparer.Ordinal
+        );
+        var vat = new SortedDictionary<(string, string), (long Net, long Vat)>();
+        var contributions = new List<TaxContribution>();
+        foreach (
+            var group in items
+                .GroupBy(i => i.Group, StringComparer.Ordinal)
+                .OrderBy(g => g.Key, StringComparer.Ordinal)
+        )
+        {
+            var ordered = group
+                .OrderByDescending(i => i.Reviewed)
+                .ThenBy(i => i.Id, StringComparer.Ordinal)
+                .ToList();
+            var item = ordered[0];
+            foreach (var other in ordered.Skip(1))
+            {
+                excluded.Add(new TaxExclusion(other.Id, $"same transaction as {item.Id}"));
+            }
+
+            string? reason = null;
+            var date = item.PaymentDate ?? item.DocumentDate;
+            var amounts = Amounts(item, date, rates);
+            if (item.Direction is not ("income" or "expense"))
+            {
+                reason = "neither income nor expense";
+            }
+            else if (!item.Reviewed && !includeUnreviewed)
+            {
+                reason = "not reviewed";
+            }
+            else if (item.Payment == PaymentStatus.NotFound && item.PaymentDate is null)
+            {
+                reason =
+                    "no payment found on the bank statements (unpaid, or paid from another account)";
+            }
+            else if (date is null)
+            {
+                reason = "no date";
+            }
+            else if (date.Value.Year != mapping.TaxYear)
+            {
+                reason =
+                    $"paid or dated in {date.Value.Year.ToString(CultureInfo.InvariantCulture)}";
+            }
+            else if (amounts is null)
+            {
+                reason = "no amount";
+            }
+            else if (amounts.Value.Currency != Currency.Eur)
+            {
+                reason =
+                    $"amount in {amounts.Value.Currency.Code} (no exchange rate for {date.Value:yyyy-MM-dd}: run mtax fx fetch)";
+            }
+
+            var position = mapping.Positions.FirstOrDefault(p =>
+                p.Direction == item.Direction
+                && item.Purpose is not null
+                && p.Purposes.Contains(item.Purpose)
+            );
+            if (reason is null && position is null)
+            {
+                reason = item.Purpose is null or "mixed"
+                    ? "mixed or unknown purpose (split by hand)"
+                    : $"no position for {item.Purpose}";
+            }
+
+            if (reason is not null)
+            {
+                excluded.Add(new TaxExclusion(item.Id, reason));
+                continue;
+            }
+
+            var (net, tax, gross, currency, vatKnown, conversion) = amounts!.Value;
+            if (item.PaymentDate is null)
+            {
+                byDocument.Add(item.Id);
+            }
+
+            if (!vatKnown)
+            {
+                warnings.Add($"vat_unknown:{item.Id}");
+            }
+
+            var t = totals[position!.Key];
+            t.Docs.Add(item.Id);
+            totals[position.Key] = (t.Net + net, t.Vat + tax, t.Gross + gross, t.Docs);
+            var side = item.Direction == "income" ? "output" : "input";
+            var rate =
+                !vatKnown ? "unknown"
+                : tax == 0 ? "0%"
+                : Math.Abs((decimal)tax - (net * 0.19m)) <= 1 + (Math.Abs(net) / 1000m) ? "19%"
+                : Math.Abs((decimal)tax - (net * 0.07m)) <= 1 + (Math.Abs(net) / 1000m) ? "7%"
+                : "mixed";
+            var v = vat.GetValueOrDefault((side, rate));
+            vat[(side, rate)] = (v.Net + net, v.Vat + tax);
+            contributions.Add(
+                new TaxContribution(
+                    item.Id,
+                    position.Key,
+                    date!.Value,
+                    net,
+                    tax,
+                    gross,
+                    rate,
+                    conversion
+                )
+            );
+        }
+
+        return new TaxDraft
+        {
+            MappingId = mapping.Id,
+            MappingVersion = mapping.Version,
+            MappingStatus = mapping.Status,
+            TaxYear = mapping.TaxYear,
+            Lines =
+            [
+                .. mapping.Positions.Select(p => new TaxLine(
+                    p.Key,
+                    p.Label,
+                    totals[p.Key].Net,
+                    totals[p.Key].Vat,
+                    totals[p.Key].Gross,
+                    totals[p.Key].Docs
+                )),
+            ],
+            Vat =
+            [
+                .. vat.Select(kv => new VatLine(
+                    kv.Key.Item1,
+                    kv.Key.Item2,
+                    kv.Value.Net,
+                    kv.Value.Vat
+                )),
+            ],
+            Contributions = contributions,
+            Excluded = excluded,
+            DatedByDocument = byDocument,
+            Warnings = warnings,
+        };
+    }
+
+    /// <summary>
+    /// Net, VAT and gross in EUR minor units, signed: negative for a cancellation or a
+    /// document printed with negative amounts. A foreign-currency document is converted with
+    /// the EUR amount actually booked, else with the reference rate of <paramref name="date"/>;
+    /// without either its currency stays foreign and it is excluded.
+    /// </summary>
+    private static (
+        long Net,
+        long Vat,
+        long Gross,
+        Currency Currency,
+        bool VatKnown,
+        string? Conversion
+    )? Amounts(DraftItem i, DateOnly? date, ExchangeRateTable rates)
+    {
+        Money? net = i.Net,
+            vat = i.Vat,
+            gross = i.Gross;
+        var c = (gross ?? net ?? vat)?.Currency;
+        if (c is null || new[] { net, vat, gross }.Any(m => m is { } x && x.Currency != c))
+        {
+            return null;
+        }
+
+        var negative = i.Reverses || new[] { net, gross }.Any(m => m is { IsNegative: true });
+        long Abs(Money m) => Math.Abs(m.Minor);
+        (long Net, long Vat, long Gross, bool Known)? raw =
+            net is { } n && vat is { } v ? (Abs(n), Abs(v), Abs(n) + Abs(v), true)
+            : gross is { } g && vat is { } v2 ? (Abs(g) - Abs(v2), Abs(v2), Abs(g), true)
+            : gross is { } g2 && net is { } n2 ? (Abs(n2), Abs(g2) - Abs(n2), Abs(g2), true)
+            : gross is { } g3 ? (Abs(g3), 0, Abs(g3), false)
+            : null;
+        if (raw is not { } r)
+        {
+            return null;
+        }
+
+        var currency = c;
+        string? conversion = null;
+        if (c != Currency.Eur)
+        {
+            decimal? factor = null;
+            if (i.PaidEur is { } paid && paid.Currency == Currency.Eur && r.Gross != 0)
+            {
+                // The booked amount is what was really received or paid.
+                factor = Math.Abs(paid.Minor) / (decimal)r.Gross;
+                conversion = string.Create(
+                    CultureInfo.InvariantCulture,
+                    $"{r.Gross / (decimal)c.MinorPerMajor:0.00} {c.Code} booked as {Math.Abs(paid.Minor) / 100m:0.00} EUR"
+                );
+            }
+            else if (date is { } d && rates.Lookup(c, d) is { } rate)
+            {
+                factor = 100m / c.MinorPerMajor / rate.Rate;
+                conversion =
+                    ExchangeRateTable.Describe(c, rate.Rate, rate.Date) + ", " + rates.Source;
+            }
+
+            if (factor is { } f)
+            {
+                long Eur(long minor) => (long)Math.Round(minor * f, MidpointRounding.AwayFromZero);
+                var eurGross = Eur(r.Gross);
+                var eurVat = Eur(r.Vat);
+                r = (eurGross - eurVat, eurVat, eurGross, r.Known);
+                currency = Currency.Eur;
+            }
+        }
+
+        var sign = negative ? -1 : 1;
+        return (sign * r.Net, sign * r.Vat, sign * r.Gross, currency, r.Known, conversion);
+    }
+
+    public static string ToMarkdown(TaxDraft d)
+    {
+        static string E(long minor) =>
+            (minor / 100m).ToString("#,##0.00", CultureInfo.InvariantCulture);
+        var sb = new StringBuilder();
+        sb.AppendLine(
+            CultureInfo.InvariantCulture,
+            $"# ENTWURF – Steuerjahr {d.TaxYear} – nicht zur Abgabe"
+        );
+        sb.AppendLine();
+        sb.AppendLine(
+            CultureInfo.InvariantCulture,
+            $"Zuordnung `{d.MappingId}` Version {d.MappingVersion}, Status **{d.MappingStatus}**. Beträge in EUR. Eine Prüfung durch eine Steuerberaterin oder einen Steuerberater ersetzt dieser Entwurf nicht."
+        );
+        foreach (var w in d.Warnings.Where(w => w.StartsWith("mapping_", StringComparison.Ordinal)))
+        {
+            sb.AppendLine();
+            sb.AppendLine(CultureInfo.InvariantCulture, $"> **Warnung:** {w}");
+        }
+
+        sb.AppendLine();
+        sb.AppendLine("| Position | Netto | USt | Brutto | Belege |");
+        sb.AppendLine("|---|---:|---:|---:|---:|");
+        foreach (var l in d.Lines)
+        {
+            sb.AppendLine(
+                CultureInfo.InvariantCulture,
+                $"| {l.Label} | {E(l.Net)} | {E(l.Vat)} | {E(l.Gross)} | {l.Documents.Count} |"
+            );
+        }
+
+        sb.AppendLine();
+        sb.AppendLine("| Umsatzsteuer | Satz | Netto | Steuer |");
+        sb.AppendLine("|---|---|---:|---:|");
+        foreach (var v in d.Vat)
+        {
+            sb.AppendLine(
+                CultureInfo.InvariantCulture,
+                $"| {(v.Side == "output" ? "Umsatzsteuer" : "Vorsteuer")} | {v.Rate} | {E(v.Net)} | {E(v.Vat)} |"
+            );
+        }
+
+        sb.AppendLine();
+        sb.AppendLine(
+            CultureInfo.InvariantCulture,
+            $"{d.DatedByDocument.Count} Belege ohne gefundene Zahlung sind nach Belegdatum zugeordnet. {d.Excluded.Count} Belege sind nicht enthalten:"
+        );
+        sb.AppendLine();
+        foreach (
+            var g in d
+                .Excluded.GroupBy(e =>
+                    e.Reason.StartsWith("same transaction", StringComparison.Ordinal)
+                        ? "same transaction as another document"
+                        : e.Reason
+                )
+                .OrderBy(g => g.Key, StringComparer.Ordinal)
+        )
+        {
+            sb.AppendLine(CultureInfo.InvariantCulture, $"- {g.Key}: {g.Count()}");
+        }
+
+        return sb.ToString();
+    }
+}

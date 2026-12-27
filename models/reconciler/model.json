@@ -1,0 +1,106 @@
+{
+  "schema_version": "1.0.0",
+  "model_version": "r1-de2eef3ddea1",
+  "dataset": "corpus-v1",
+  "evidence": {
+    "comparisons": [
+      "number",
+      "amount",
+      "date",
+      "issuer"
+    ],
+    "weights": {
+      "amount": {
+        "currency": -3.902321,
+        "differ": -6.407847,
+        "equal": 2.944976,
+        "na": -0.906589
+      },
+      "date": {
+        "far": -3.614639,
+        "month": 1.172853,
+        "na": 0.77981,
+        "same": -0.009346
+      },
+      "issuer": {
+        "high": 2.420982,
+        "na": -0.452583,
+        "none": -6.46385
+      },
+      "number": {
+        "differ": -2.370756,
+        "equal": 3.804801,
+        "na": -0.650653
+      }
+    },
+    "threshold": 0,
+    "matches": 714,
+    "non_matches": 54
+  },
+  "lines": {
+    "comparisons": [
+      "amount",
+      "date",
+      "counterparty",
+      "reference"
+    ],
+    "weights": {
+      "amount": {
+        "equal": 0
+      },
+      "counterparty": {
+        "high": 0
+      },
+      "date": {
+        "same": 0
+      },
+      "reference": {
+        "equal": -0.183297,
+        "na": 0.154847
+      }
+    },
+    "threshold": -1,
+    "matches": 6972,
+    "non_matches": 0
+  },
+  "payment": {
+    "comparisons": [
+      "amount",
+      "days",
+      "name",
+      "reference"
+    ],
+    "weights": {
+      "amount": {
+        "differ": 2.881046,
+        "equal": 1.871371,
+        "na": 1.725738,
+        "near": -5.137717
+      },
+      "days": {
+        "before": -5.449514,
+        "four_months": -1.149045,
+        "later": -4.226604,
+        "na": 0.244218,
+        "same": 3.261929,
+        "six_weeks": -0.885166,
+        "two_weeks": 2.081519,
+        "week_before": -5.386994
+      },
+      "name": {
+        "high": 5.123597,
+        "na": -0.353703,
+        "none": -7.050737,
+        "some": -4.265726
+      },
+      "reference": {
+        "contains": 4.973558,
+        "na": -0.162154,
+        "no": -6.666176
+      }
+    },
+    "threshold": 0,
+    "matches": 2396,
+    "non_matches": 333
+  }
+}

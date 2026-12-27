@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "UserProfile",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "names": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "ibans": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "vat_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "tax_numbers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false
+}

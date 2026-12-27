@@ -3,8 +3,10 @@
 This file describes the code as it is. `DESIGN.md` describes intent and decisions;
 deviations from it are listed at the end and in `docs/decisions/`.
 
-Phase 1 (synthetic data synthesis) and Phase 2 (ingestion, DESIGN.md §7.3) are
-implemented.
+Phases 1–10 are implemented: synthesis, ingestion (DESIGN.md §7.3), classification
+(§7.4), extraction (§7.5), constraints (§7.6), templates (§7.7), reconciliation (§7.8),
+uncertainty (§7.9), the application core and CLI (§7.10) and tax drafts (§7.11). The
+Avalonia UI is not built.
 
 ## Projects
 
@@ -23,14 +25,43 @@ MusicianTax.Dataset       generator (planning, parallel rendering, writing), var
 MusicianTax.Ingestion     file sniffing and limits, PdfPig text layers, layout (words, lines,
                           blocks, reading order), CII and UBL e-invoice readers, embedded
                           files, discrepancy check, PDFium renderer, PaddleOCR via ONNX Runtime
+MusicianTax.Features      text normalization (markers out, digits masked, profile mentions
+                          as placeholders), vocabularies, TF-IDF, dense layout and profile
+                          features, labels, .npy reader/writer, `features export`
+MusicianTax.Classification  model loading (model.json, .npy, ONNX), linear heads, LightGBM
+                          fusion, e-invoice and VAT-statement rules, nearest-neighbour
+                          out-of-scope detector, DocumentClassifier
+MusicianTax.Extraction    value parsers (amounts, dates, rates, IBAN, VAT ID, tax number),
+                          word labels from annotations, word graph and node/edge features,
+                          keyword lexicon, rule tagger (M0), ONNX tagger, decoder (entities,
+                          field states, table rows), DocumentExtractor, `extract export`
+MusicianTax.Constraints   checks over integer minor units, choice among value candidates,
+                          derivable values, ConstraintChecker (§7.6)
+MusicianTax.Templates     fingerprints, IDF word weights, single-linkage clusters, learning,
+                          locating and applying templates (§7.7)
+MusicianTax.Reconciliation  Fellegi–Sunter pair models, blocking, grouping of evidence and of
+                          statement lines, one-to-one payment assignment (§7.8)
+MusicianTax.Uncertainty   isotonic calibration, split conformal sets, review risk (§7.9)
+MusicianTax.Archive       application core: SQLite store with migrations and audit log, add
+                          pipeline, corrections, file names, CSV/XLSX export, backup (§7.10)
+MusicianTax.Tax           tax mapping and pure draft builder (§7.11)
 MusicianTax.Evaluation    matching of words to tokens, CER/WER, box recall, field accuracy,
-                          strata, reports
+                          strata, reports; classification metrics, bootstrap, AUROC;
+                          extraction metrics (field values, states, cells, exact rows);
+                          constraint, template, reconciliation, uncertainty and tax evaluators
 MusicianTax.Cli           `mtax synth generate|validate|report|fixtures|compare`,
-                          `mtax ingest file|pages|eval`, `mtax schema export`
+                          `mtax ingest file|pages|eval|batch`, `mtax features export`,
+                          `mtax classify file|eval|check`, `mtax extract export|file|eval|check`,
+                          `mtax check file|eval`, `mtax template fingerprint|eval`,
+                          `mtax reconcile train|eval`, `mtax calibrate fit|eval`,
+                          `mtax archive init|add|list|show|correct|export|backup|restore|audit`,
+                          `mtax tax draft|eval`, `mtax schema export`
 ```
 
 Dependencies point downwards: Schema ← Synthesis ← Rendering ← Degradation ←
-Dataset ← Cli, and Schema ← Ingestion ← Evaluation ← Cli; Dataset uses Ingestion's PDFium
+Dataset ← Cli, Schema ← Ingestion ← Evaluation ← Cli, and Schema ← Features ←
+Classification ← Extraction ← (Constraints, Templates) ← Archive ← Cli, with
+Reconciliation, Uncertainty and Tax depending on Schema (and Features) only; Dataset uses Ingestion's PDFium
 renderer for the renderability gate. Schema and Synthesis are fully managed.
 
 ## Pipeline
@@ -75,6 +106,64 @@ for CER/WER, one-to-one IoU ≥ 0.5 for box recall; `FieldComparer` for e-invoic
 Evaluations switch off the page time limit, which would make scores depend on machine
 load.
 
+## Classification (`DocumentClassifier.Classify`)
+
+1. `TextNormalizer`: words in reading order (for XML-only e-invoices, words from the
+   parsed fields); generator-only words out (D21); the user's name, IBAN and tax IDs
+   become `⟨self⟩`, `⟨self_iban⟩`, `⟨self_taxid⟩`; NFKC, lower case, digits → `0`.
+2. `Featurizer`: TF-IDF of word uni/bigrams and char 3–5-grams over the shipped
+   `vocabulary.json` (built on `train`), and 36 dense layout and profile features.
+3. Linear SVM heads (class, subtype, purpose: `W·x + b` from `.npy` weights); where
+   `model.json` has fusion heads, LightGBM (ONNX Runtime) over all SVM scores and the dense
+   features replaces them.
+4. An e-invoice decides class and subtype (type code; seller vs. profile). The subtype
+   is chosen among the subtypes of the class; direction comes from the subtype (D19).
+5. `VatRules`: the printed VAT statement with the matching words as evidence.
+6. Out of scope: mean cosine similarity to the 5 nearest training documents, below the
+   threshold fixed on `calibration`.
+7. Review reasons (out of scope, low margins, no profile, VAT statement, e-invoice
+   discrepancies) and explanations (the n-grams that added most to each linear score).
+
+Training (`dev/training/train_classifier.py`) reads what `mtax features export` wrote,
+fits the heads, writes `models/doc-classifier/`, and accepts the model only if
+`mtax classify check` reproduces every score in C#.
+
+## Extraction (`DocumentExtractor.Extract`)
+
+1. An e-invoice's XML fields are the result (hybrids: evidence from the PDF is not yet
+   attached).
+2. `GraphBuilder`: the words (marker out, "(fiktiv)" kept) become nodes; visual rows are
+   rebuilt from the boxes after removing the page's skew; edges join row neighbours,
+   vertical neighbours with horizontal overlap and the 6 nearest words. 171 node features
+   (geometry, value types, keyword groups of the word and of the labels to its left and
+   above, neighbours' types, predicted class) and 9 edge features.
+3. The tagger gives each word a probability per tag (30 fields + `O`): LightGBM (M1) or
+   the graph network (M2, which also scores whether two words are one value and one row),
+   both through ONNX Runtime; `RuleTagger` (M0) is the baseline.
+4. `Decoder`: adjacent words with the same tag form entities (M2: its edge head); each
+   header field takes the best entity that parses as its type → present / ambiguous
+   (a rival value within 0.8 of the score) / illegible (nothing parses) / absent, and
+   `not_applicable` for fields never seen on the class in `train`. Table rows start at
+   each anchor cell (line total, amount, VAT amount); other cells join the row of the
+   nearest anchor on the same deskewed line, else the one above.
+5. The VAT statement comes from Phase 3's `VatRules`, with its words as evidence.
+
+Training (`dev/training/train_extractor.py`) reads what `mtax extract export` wrote and
+accepts a model only if `mtax extract check` reproduces its outputs in C#.
+
+## Application (`ArchiveService`)
+
+`Add`: SHA-256 (duplicates are audited, not added) → original copied to `originals/` →
+ingest → classify → fingerprint and best stored template at ≥ 0.55 → extract (with the
+template's `resolve` policy) → `ConstraintChecker` → risk (`ReviewPriority`, calibrated
+when `models/calibration` matches the model versions) → named copy → one row and one
+audit entry in a transaction. `Correct`: parse and locate each typed value
+(`Corrections`), mark reviewed, `TemplateLearner.Learn` (new template version), rename the
+named copy, audit before/after. `ArchiveStore` owns SQLite: migrations from embedded
+`Migrations/NNNN_*.sql` (version in `PRAGMA user_version`), online backup into a zip,
+verified restore. The tax draft (`TaxDraftBuilder`) is pure; `mtax tax draft` feeds it
+from the archive.
+
 ## Determinism
 
 - Own PCG64 with hierarchical streams seeded from SHA-256 of seed and path; DetMath for
@@ -110,5 +199,9 @@ load.
 - **OCR speed**: about 15–20 s per A4 page on one core (detection at full page size is
   about half). Sessions use one thread for determinism; parallelism is across pages.
 - **No worker process** yet for untrusted files (postponed to Phase 9, DESIGN.md §7.3.7).
+- **Direction** is a table from the subtype, not a learned head (D19); **payment status**
+  is not a head (D20).
+- **No FastText or thumbnail CNN** in Phase 3 (DESIGN.md §7.4.4: deferred until the
+  validation errors show a need).
 - Coverage of every family and of every class per split is required only for datasets
   with ≥ 200 documents (not for the ~30-document fixture).

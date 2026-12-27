@@ -1,0 +1,338 @@
+using MusicianTax.Evaluation;
+using MusicianTax.Extraction;
+using MusicianTax.Schema;
+
+namespace MusicianTax.UnitTests;
+
+public class ExtractionTests
+{
+    /// <summary>A one-page document; each word is (text, x0, y0, width).</summary>
+    internal static IngestedDocument Doc(
+        params (string Text, double X, double Y, double W)[] words
+    ) =>
+        new()
+        {
+            PipelineVersion = "test",
+            SourceSha256 = new string('0', 64),
+            SourceKind = SourceKind.Pdf,
+            FileSize = 1,
+            Pages =
+            [
+                new IngestedPage
+                {
+                    Index = 1,
+                    WidthPt = 595,
+                    HeightPt = 842,
+                    Rotation = 0,
+                    Source = TextSource.PdfText,
+                    HasImages = false,
+                },
+            ],
+            Words =
+            [
+                .. words.Select(
+                    (w, i) =>
+                        new IngestedWord
+                        {
+                            Id = $"p1:w{i}",
+                            Page = 1,
+                            Text = w.Text,
+                            Box = new BBox(w.X, w.Y, w.X + w.W, w.Y + 0.012),
+                            Source = TextSource.PdfText,
+                            Confidence = 1,
+                            // Separate ingestion lines on purpose: rows come from geometry.
+                            Line = $"p1:l{i}",
+                        }
+                ),
+            ],
+            Lines = [],
+            Blocks = [],
+            Discrepancies = [],
+            Problems = [],
+        };
+
+    [Theory]
+    [InlineData("1.234,56 €", 123456, "EUR")]
+    [InlineData("1,234.56", 123456, "EUR")]
+    [InlineData("1 234,56", 123456, "EUR")]
+    [InlineData("-17,18", -1718, "EUR")]
+    [InlineData("17,18-", -1718, "EUR")]
+    [InlineData("(17.18)", -1718, "EUR")]
+    [InlineData("EUR 5,00", 500, "EUR")]
+    [InlineData("£ 12.50", 1250, "GBP")]
+    [InlineData("¥ 1,200", 1200, "JPY")]
+    [InlineData("11,50", 1150, "EUR")]
+    [InlineData("44.95", 4495, "EUR")]
+    [InlineData("1.234", 123400, "EUR")]
+    public void Amounts_parse(string text, long minor, string currency)
+    {
+        var m = ValueParsers.Amount(text, Currency.Eur);
+        Assert.NotNull(m);
+        Assert.Equal(minor, m.Value.Minor);
+        Assert.Equal(currency, m.Value.Currency.Code);
+    }
+
+    [Theory]
+    [InlineData("Rechnung")]
+    [InlineData("12,345,6")]
+    [InlineData("1,2345")]
+    [InlineData("0,001 €")]
+    [InlineData("26/781")]
+    public void Non_amounts_do_not_parse(string text) =>
+        Assert.Null(ValueParsers.Amount(text, Currency.Eur));
+
+    [Theory]
+    [InlineData("23.09.2026", "2026-09-23")]
+    [InlineData("23.09.26", "2026-09-23")]
+    [InlineData("27. Mai 2026", "2026-05-27")]
+    [InlineData("2026-09-23", "2026-09-23")]
+    [InlineData("Mar 5, 2026", "2026-03-05")]
+    [InlineData("March 5, 2026", "2026-03-05")]
+    [InlineData("15/09/2026", "2026-09-15")]
+    [InlineData("09/15/2026", "2026-09-15")]
+    public void Dates_parse(string text, string iso)
+    {
+        var d = Assert.Single(ValueParsers.Dates(text));
+        Assert.Equal(DateOnly.Parse(iso, System.Globalization.CultureInfo.InvariantCulture), d);
+    }
+
+    [Fact]
+    public void Swappable_slash_dates_give_two_readings()
+    {
+        var d = ValueParsers.Dates("03/04/2026");
+        Assert.Equal([new DateOnly(2026, 4, 3), new DateOnly(2026, 3, 4)], d);
+        Assert.Empty(ValueParsers.Dates("31.02.2026"));
+    }
+
+    [Fact]
+    public void Identifiers_need_valid_checksums()
+    {
+        Assert.Equal("DE08900400409724100841", ValueParsers.IbanOf("DE08 9004 0040 9724 1008 41"));
+        Assert.Null(ValueParsers.IbanOf("DE09 9004 0040 9724 1008 41"));
+        Assert.Equal("DE923920017", ValueParsers.VatIdOf("DE923920017"));
+        Assert.Null(ValueParsers.VatIdOf("DE923920018"));
+        Assert.Equal("44/358/70337", ValueParsers.TaxNumberOf("44/358/70337"));
+        Assert.Equal(0.19m, ValueParsers.Rate("19 %"));
+        Assert.Equal(0.07m, ValueParsers.Rate("7,0%"));
+        Assert.Equal(2.5m, ValueParsers.Number("2,5 Std."));
+        Assert.Null(ValueParsers.Number("2 Konzerte"));
+    }
+
+    [Theory]
+    [InlineData("line_items[3].line_total", "line_items[].line_total")]
+    [InlineData("gross_total", "gross_total")]
+    [InlineData("gross_total#struck", "O")]
+    [InlineData("carry_over", "O")]
+    public void Field_paths_map_to_tags(string path, string tag) =>
+        Assert.Equal(tag, ExtractionLabels.TagOf(path));
+
+    [Fact]
+    public void Rows_are_rebuilt_across_blocks()
+    {
+        // A label column and a value column at the same height are one row.
+        var doc = Doc(
+            ("Datum", 0.1, 0.2, 0.08),
+            ("01.09.2026", 0.5, 0.2005, 0.1),
+            ("Summe", 0.1, 0.3, 0.08)
+        );
+        var g = GraphBuilder.Build(doc, null, "invoice");
+        Assert.Equal(2, g.Lines.Count);
+        Assert.Equal([0, 1], g.Lines[0]);
+        Assert.Equal(g.Count * GraphBuilder.NodeNames.Count, g.Dense.Length);
+        var leftDate = GraphBuilder.NodeNames.ToList().IndexOf("left_kw:date");
+        Assert.Equal(1f, g.Dense[1 * GraphBuilder.NodeNames.Count + leftDate]);
+        // Edges are symmetric.
+        var edges = g.EdgeFrom.Zip(g.EdgeTo).ToHashSet();
+        Assert.All(edges, e => Assert.Contains((e.Second, e.First), edges));
+    }
+
+    [Fact]
+    public void Synthetic_marker_is_not_a_node_but_fiktiv_is()
+    {
+        var doc = Doc(
+            ("MUSTER", 0.1, 0.05, 0.1),
+            ("·", 0.21, 0.05, 0.01),
+            ("SYNTHETISCH", 0.23, 0.05, 0.15),
+            ("Finanzamt", 0.1, 0.1, 0.1),
+            ("(fiktiv)", 0.21, 0.1, 0.08)
+        );
+        var g = GraphBuilder.Build(doc, null, "administrative");
+        Assert.Equal(["Finanzamt", "(fiktiv)"], g.Words.Select(w => w.Text));
+    }
+
+    private static float[] Probabilities(WordGraph g, params (int Node, string Tag, float P)[] tags)
+    {
+        var t = Tags.All.Count;
+        var p = new float[g.Count * t];
+        for (var i = 0; i < g.Count; i++)
+        {
+            p[i * t] = 1;
+        }
+
+        foreach (var (node, tag, prob) in tags)
+        {
+            p[node * t] = 1 - prob;
+            p[node * t + Tags.Index(tag)] = prob;
+        }
+
+        return p;
+    }
+
+    [Fact]
+    public void Decoder_joins_words_and_sets_states()
+    {
+        var doc = Doc(
+            ("Viertel", 0.1, 0.1, 0.08),
+            ("GmbH", 0.185, 0.1, 0.05),
+            ("Summe", 0.1, 0.5, 0.08),
+            ("549,78", 0.5, 0.5, 0.08),
+            ("Datum", 0.1, 0.2, 0.08),
+            ("x7.1z.2026", 0.5, 0.2, 0.1)
+        );
+        var g = GraphBuilder.Build(doc, null, "invoice");
+        var node = g.Words.Select((w, i) => (w.Text, i)).ToDictionary(x => x.Text, x => x.i);
+        var p = Probabilities(
+            g,
+            (node["Viertel"], "issuer_name", 0.9f),
+            (node["GmbH"], "issuer_name", 0.9f),
+            (node["549,78"], "gross_total", 0.95f),
+            (node["x7.1z.2026"], "document_date", 0.7f)
+        );
+        var d = Decoder.Decode(g, p, null, doc.Words, null);
+        var issuer = Assert.IsType<FieldValue<string>.Present>(d.Fields.IssuerName);
+        Assert.Equal("Viertel GmbH", issuer.Value);
+        Assert.Equal(
+            54978,
+            Assert.IsType<FieldValue<Money>.Present>(d.Fields.GrossTotal).Value.Minor
+        );
+        Assert.IsType<FieldValue<DateOnly>.Illegible>(d.Fields.DocumentDate);
+        Assert.IsType<FieldValue<Money>.Absent>(d.Fields.NetTotal);
+        Assert.Contains("illegible:document_date", d.Review);
+    }
+
+    [Fact]
+    public void Decoder_reports_rival_values_as_ambiguous_and_respects_applicability()
+    {
+        var doc = Doc(
+            ("10,00", 0.5, 0.5, 0.08),
+            ("12,00", 0.5, 0.7, 0.08),
+            ("DE08", 0.1, 0.9, 0.05)
+        );
+        var g = GraphBuilder.Build(doc, null, "invoice");
+        var p = Probabilities(
+            g,
+            (0, "gross_total", 0.9f),
+            (1, "gross_total", 0.85f),
+            (2, "account_iban", 0.9f)
+        );
+        var d = Decoder.Decode(
+            g,
+            p,
+            null,
+            doc.Words,
+            new HashSet<string>(StringComparer.Ordinal) { "gross_total" }
+        );
+        var amb = Assert.IsType<FieldValue<Money>.Ambiguous>(d.Fields.GrossTotal);
+        Assert.Equal(2, amb.Candidates.Count);
+        Assert.IsType<FieldValue<string>.NotApplicable>(d.Fields.AccountIban);
+        Assert.Contains("not_applicable_value_found:account_iban", d.Review);
+        Assert.Empty(d.Fields.LineItems);
+    }
+
+    [Fact]
+    public void Decoder_builds_table_rows_from_anchors()
+    {
+        var doc = Doc(
+            ("Saiten", 0.1, 0.30, 0.08),
+            ("2", 0.4, 0.30, 0.02),
+            ("11,50", 0.7, 0.30, 0.06),
+            ("Kolophonium", 0.1, 0.34, 0.1),
+            ("extra", 0.1, 0.36, 0.05),
+            ("4,20", 0.7, 0.34, 0.06)
+        );
+        var g = GraphBuilder.Build(doc, null, "receipt");
+        var n = g.Words.Select((w, i) => (w.Text, i)).ToDictionary(x => x.Text, x => x.i);
+        var p = Probabilities(
+            g,
+            (n["Saiten"], "line_items[].description", 0.9f),
+            (n["2"], "line_items[].quantity", 0.9f),
+            (n["11,50"], "line_items[].line_total", 0.9f),
+            (n["Kolophonium"], "line_items[].description", 0.9f),
+            (n["extra"], "line_items[].description", 0.9f),
+            (n["4,20"], "line_items[].line_total", 0.9f)
+        );
+        var rows = Decoder.Decode(g, p, null, doc.Words, null).Fields.LineItems;
+        Assert.Equal(2, rows.Count);
+        Assert.Equal(
+            "Saiten",
+            Assert.IsType<FieldValue<string>.Present>(rows[0].Description).Value
+        );
+        Assert.Equal(2m, Assert.IsType<FieldValue<decimal>.Present>(rows[0].Quantity).Value);
+        Assert.Equal(
+            "Kolophonium extra",
+            Assert.IsType<FieldValue<string>.Present>(rows[1].Description).Value
+        );
+        Assert.Equal(420, Assert.IsType<FieldValue<Money>.Present>(rows[1].LineTotal).Value.Minor);
+        Assert.IsType<FieldValue<decimal>.Absent>(rows[1].Quantity);
+    }
+
+    [Fact]
+    public void Evaluation_scores_values_states_and_rows()
+    {
+        var truth = Fixtures.EmptyFields() with
+        {
+            GrossTotal = new FieldValue<Money>.Present(new Money(1150, Currency.Eur), "11,50", []),
+            IssuerName = new FieldValue<string>.Present("A  GmbH", "A GmbH", []),
+            DueDate = new FieldValue<DateOnly>.Present(new DateOnly(2026, 1, 2), "02.01.2026", []),
+            LineItems =
+            [
+                new LineItemFields
+                {
+                    Description = new FieldValue<string>.Present("Saiten", "Saiten", []),
+                    Quantity = FieldValue<decimal>.AbsentValue,
+                    UnitPrice = FieldValue<decimal>.AbsentValue,
+                    VatRate = FieldValue<decimal>.AbsentValue,
+                    LineTotal = new FieldValue<Money>.Present(
+                        new Money(1150, Currency.Eur),
+                        "11,50",
+                        []
+                    ),
+                },
+            ],
+        };
+        var predicted = Fixtures.EmptyFields() with
+        {
+            GrossTotal = new FieldValue<Money>.Present(
+                new Money(1150, Currency.Eur),
+                "11,50 €",
+                []
+            ),
+            IssuerName = new FieldValue<string>.Present("A GmbH", "A GmbH", []),
+            NetTotal = new FieldValue<Money>.Present(new Money(1000, Currency.Eur), "10,00", []),
+            LineItems =
+            [
+                new LineItemFields
+                {
+                    Description = new FieldValue<string>.Present("Saiten", "Saiten", []),
+                    Quantity = new FieldValue<decimal>.Present(1.0m, "1", []),
+                    UnitPrice = FieldValue<decimal>.AbsentValue,
+                    VatRate = FieldValue<decimal>.AbsentValue,
+                    LineTotal = new FieldValue<Money>.Present(
+                        new Money(1150, Currency.Eur),
+                        "11,50",
+                        []
+                    ),
+                },
+            ],
+        };
+        var o = ExtractionEvaluator.Score("d", truth, predicted);
+        var c = o
+            .Fields.Select(DocumentOutcome.FieldCounts)
+            .Aggregate(Counts.Zero, (a, b) => a + b);
+        Assert.Equal(new Counts(2, 1, 1), c); // gross and issuer right; net extra; due date missed
+        Assert.Equal(new Counts(1, 0, 0), o.Cells["line_items.description"]);
+        Assert.Equal(new Counts(0, 1, 0), o.Cells["line_items.quantity"]);
+        Assert.Equal(new Counts(1, 0, 0), o.Rows["line_items"]); // extra cells do not break a row
+        Assert.Equal(new Counts(4, 2, 1), o.Total()); // + description and line total; + quantity
+    }
+}

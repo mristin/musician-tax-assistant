@@ -107,7 +107,8 @@ public static class PageMatcher
     /// the scores on both sides and only counted.
     /// </summary>
     public static bool IsRule(string text) =>
-        text.Length >= 3 && text.All(c => c is '-' or '=' or '_' or '*' or '~' or '.' or '·' or '–' or '—');
+        text.Length >= 3
+        && text.All(c => c is '-' or '=' or '_' or '*' or '~' or '.' or '·' or '–' or '—');
 
     public static PageCounts Score(
         IReadOnlyList<TokenAnnotation> allTokens,

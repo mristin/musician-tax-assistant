@@ -84,7 +84,86 @@ and bump `SynthesisConfig.GeneratorVersion` if datasets made before are no longe
 reproducible. To add a character the generator draws, extend `UNICODES` in
 `dev/subset_fonts.py` and regenerate the font subsets (see `assets/fonts/README.md`).
 
-## Training dependencies (from Phase 3)
+Whole-corpus configurations live in `configs/synthesis/`. `corpus-v2.json` (generator 2.x)
+is the current one. Its distributions follow `docs/research/german-musician-paperwork.md`,
+and it adds the split `validation_unseen_template` (D30).
 
-Heavy training dependencies (PyTorch, LightGBM, skl2onnx) are installed separately and
-are not part of `dev/requirements.txt`; this section will list them when Phase 3 starts.
+## Unicode tables
+
+The product runs with `InvariantGlobalization`, so `string.Normalize` does nothing. Text is
+normalized by `UnicodeNormalizer`. Its data is generated from Python's `unicodedata`:
+
+```sh
+python3 dev/generate_unicode_tables.py          # rewrite src/MusicianTax.Schema/UnicodeData.g.cs
+python3 dev/generate_unicode_tables.py --check  # fail if it is out of date
+```
+
+The Python version decides the Unicode version (the generated file names it). Regenerate
+only on purpose: changed tables change features, so every model must be retrained.
+
+## Exchange rates
+
+`mtax fx fetch` is the only command that uses the network (D27). It is never run
+implicitly:
+
+```sh
+mtax fx fetch --out ~/.mtax/rates.json --period 90d   # today | 90d | all; merges into the file
+mtax fx show ~/.mtax/rates.json --currency USD --date 2026-12-24 --amount 99.00
+mtax tax draft ... --rates ~/.mtax/rates.json
+```
+
+Synthetic datasets carry their own fictional rates (`exchange_rates.json`).
+
+## Training (from Phase 3)
+
+Training dependencies are pinned in `dev/training/requirements.txt` and installed
+separately (they are large and not needed for building or testing):
+
+```sh
+python3 -m venv .venv
+.venv/bin/pip install -r dev/requirements.txt -r dev/training/requirements.txt
+```
+
+The classifier is trained on features computed in C# from ingested documents:
+
+```sh
+mtax ingest batch artifacts/datasets/corpus-v1 --out artifacts/ingested/corpus-v1   # OCR: 1–2 h
+mtax features export artifacts/datasets/corpus-v1 --ingested artifacts/ingested/corpus-v1 \
+  --out artifacts/features/corpus-v1
+.venv/bin/python dev/training/train_classifier.py --features artifacts/features/corpus-v1 \
+  --out models/doc-classifier --fusion
+mtax classify eval artifacts/datasets/corpus-v1 --ingested artifacts/ingested/corpus-v1 --split validation
+```
+
+The training script runs `mtax classify check` and rejects the model if C# does not
+reproduce its scores. Choose settings on `validation` only; the test splits are run once
+per shipped model (EVALUATION.md), and their results go into the model card.
+
+`dev/training/requirements.txt` includes PyTorch (CPU build, from the PyTorch package index
+it names) for the graph network; it is only needed for `--model graph`.
+
+The field extractor (Phase 4) is trained on word graphs exported by C#:
+
+```sh
+mtax extract export artifacts/datasets/corpus-v1 --ingested artifacts/ingested/corpus-v1 \
+  --out artifacts/features/extraction-v1
+.venv/bin/python dev/training/train_extractor.py --model lightgbm \
+  --features artifacts/features/extraction-v1 --out artifacts/models/extractor-m1 \
+  --mtax "dotnet src/MusicianTax.Cli/bin/Debug/net10.0/mtax.dll"
+mtax extract eval artifacts/datasets/corpus-v1 --ingested artifacts/ingested/corpus-v1 \
+  --split validation --model artifacts/models/extractor-m1 --label val-m1
+```
+
+`--model graph` trains the graph network instead. Both scripts check the ONNX export
+against Python and run `mtax extract check`.
+
+The later models need no Python:
+
+```sh
+mtax reconcile train artifacts/datasets/corpus-v1 --out models/reconciler --thresholds 0,-1,0
+mtax calibrate fit artifacts/datasets/corpus-v1 --ingested artifacts/ingested/corpus-v1   # calibration split
+```
+
+Evaluations of the later phases: `mtax check eval`, `mtax template eval`,
+`mtax reconcile eval` (add `--ingested` for pipeline fields), `mtax calibrate eval` and
+`mtax tax eval`, each with `--split`.

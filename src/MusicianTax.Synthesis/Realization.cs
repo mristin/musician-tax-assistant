@@ -405,27 +405,58 @@ public static class Labels
     public static IEnumerable<string> Keys => Vocabulary.Keys;
 
     /// <summary>The printed wording of a VAT treatment (empty when nothing is printed).</summary>
-    public static string VatTreatment(PrintedVatTreatment t, LocaleStyle style) =>
-        (t, style.Language == "en") switch
+    public static string VatTreatment(PrintedVatTreatment t, LocaleStyle style)
+    {
+        // Wordings seen on real invoices (docs/research/german-musician-paperwork.md §1.3);
+        // the issuer's label variant picks one, so an issuer always prints the same.
+        string[] options = (t, style.Language == "en") switch
         {
-            (PrintedVatTreatment.SmallBusinessNoVat, false) => style.LabelVariant % 2 == 0
-                ? "Gemäß § 19 UStG wird keine Umsatzsteuer berechnet."
-                : "Kein Ausweis der Umsatzsteuer aufgrund der Kleinunternehmerregelung (§ 19 UStG).",
+            (PrintedVatTreatment.SmallBusinessNoVat, false) =>
+            [
+                "Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.",
+                "Kein Ausweis der Umsatzsteuer aufgrund der Kleinunternehmerregelung (§ 19 UStG).",
+                "Steuerbefreit als Kleinunternehmer nach § 19 Abs. 1 UStG.",
+                "Im ausgewiesenen Betrag ist gemäß § 19 UStG keine Umsatzsteuer enthalten.",
+            ],
             (PrintedVatTreatment.SmallBusinessNoVat, true) =>
+            [
                 "No VAT charged (small business, § 19 UStG).",
-            (PrintedVatTreatment.ExemptTeaching, false) => "Umsatzsteuerfrei nach § 4 Nr. 21 UStG.",
-            (PrintedVatTreatment.ExemptTeaching, true) => "VAT exempt under § 4 No. 21 UStG.",
-            (PrintedVatTreatment.ExemptCultural, false) => "Umsatzsteuerfrei nach § 4 Nr. 20 UStG.",
-            (PrintedVatTreatment.ExemptCultural, true) => "VAT exempt under § 4 No. 20 UStG.",
+                "Small business exemption under § 19 UStG: no VAT is charged.",
+            ],
+            (PrintedVatTreatment.ExemptTeaching, false) =>
+            [
+                "Umsatzsteuerfrei nach § 4 Nr. 21 UStG.",
+                "Die Unterrichtsleistung ist gemäß § 4 Nr. 21 UStG von der Umsatzsteuer befreit.",
+                "Steuerfreie Leistung gem. § 4 Nr. 21 a) bb) UStG.",
+            ],
+            (PrintedVatTreatment.ExemptTeaching, true) => ["VAT exempt under § 4 No. 21 UStG."],
+            (PrintedVatTreatment.ExemptCultural, false) =>
+            [
+                "Umsatzsteuerfrei nach § 4 Nr. 20 UStG.",
+                "Steuerfrei gemäß § 4 Nr. 20a UStG; die Bescheinigung der zuständigen Landesbehörde liegt vor.",
+                "Die Leistung ist nach § 4 Nr. 20 a) UStG umsatzsteuerfrei (Bescheinigung anbei).",
+            ],
+            (PrintedVatTreatment.ExemptCultural, true) => ["VAT exempt under § 4 No. 20 UStG."],
             (PrintedVatTreatment.ReverseCharge, false) =>
+            [
                 "Steuerschuldnerschaft des Leistungsempfängers (Reverse Charge).",
+                "Steuerschuldnerschaft des Leistungsempfängers gemäß § 13b UStG.",
+                "Reverse Charge – die Umsatzsteuer schuldet der Leistungsempfänger.",
+            ],
             (PrintedVatTreatment.ReverseCharge, true) =>
+            [
                 "Reverse charge: VAT to be accounted for by the recipient.",
+                "Reverse charge – recipient liable for VAT (Art. 196 VAT Directive).",
+            ],
             (PrintedVatTreatment.InsuranceTax, false) =>
+            [
                 "Der Beitrag enthält Versicherungsteuer; keine Umsatzsteuer.",
-            (PrintedVatTreatment.InsuranceTax, true) => "Premium includes insurance tax; no VAT.",
-            _ => "",
+            ],
+            (PrintedVatTreatment.InsuranceTax, true) => ["Premium includes insurance tax; no VAT."],
+            _ => [],
         };
+        return options.Length == 0 ? "" : options[style.LabelVariant % options.Length];
+    }
 
     /// <summary>The canonical key of a treatment, as stored in field values.</summary>
     public static string TreatmentKey(PrintedVatTreatment t) =>

@@ -77,7 +77,10 @@ public class EvaluationTests
         Assert.True(PageMatcher.IsRule("==="));
         Assert.False(PageMatcher.IsRule("--"));
         Assert.False(PageMatcher.IsRule("-12,50"));
-        var counts = PageMatcher.Score([Token("Summe", 0.1, 0.2), Token("-------", 0.3, 0.6)], [Word("Summe", 0.1, 0.2)]);
+        var counts = PageMatcher.Score(
+            [Token("Summe", 0.1, 0.2), Token("-------", 0.3, 0.6)],
+            [Word("Summe", 0.1, 0.2)]
+        );
         Assert.Equal(0, counts.Buckets[Bucket.Visible].CharEdits);
         Assert.Equal(1, counts.Buckets[Bucket.Visible].Tokens);
         Assert.Equal(1, counts.RuleTokens);

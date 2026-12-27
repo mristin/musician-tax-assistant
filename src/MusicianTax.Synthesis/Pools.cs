@@ -585,6 +585,28 @@ public static class Pools
             ("USB-Mikrofon", 80, 300, 0.19m, "Stk."),
             ("Festplatte extern 2 TB", 60, 140, 0.19m, "Stk."),
         ],
+        ["telecom"] =
+        [
+            ("Mobilfunk Grundgebühr", 15, 45, 0.19m, "Monat"),
+            ("Internet-Anschluss Monatspauschale", 30, 55, 0.19m, "Monat"),
+            ("Datenvolumen Zusatzpaket", 5, 15, 0.19m, "Stk."),
+            ("Verbindungen Ausland", 2, 20, 0.19m, "pauschal"),
+        ],
+        ["fuel_station"] =
+        [
+            ("Super E10", 45, 95, 0.19m, "Füllung"),
+            ("Diesel", 45, 95, 0.19m, "Füllung"),
+            ("Scheibenreiniger", 4, 9, 0.19m, "Stk."),
+            ("Autowäsche", 8, 18, 0.19m, "Stk."),
+        ],
+        ["office_supplies"] =
+        [
+            ("Druckerpapier A4, 500 Blatt", 4, 9, 0.19m, "Pkg."),
+            ("Tonerkartusche", 30, 95, 0.19m, "Stk."),
+            ("Briefumschläge DIN lang", 3, 8, 0.19m, "Pkg."),
+            ("Ordner breit", 2, 5, 0.19m, "Stk."),
+            ("Notenmappe", 6, 18, 0.19m, "Stk."),
+        ],
         ["print_shop"] =
         [
             ("Flyer DIN A6, 500 Stk.", 25, 90, 0.19m, "Auftrag"),
@@ -614,6 +636,9 @@ public static class Pools
         ("taxi", Schema.Purpose.Travel, true, 1),
         ("electronics", Schema.Purpose.Mixed, true, 0.8),
         ("print_shop", Schema.Purpose.Advertising, false, 0.8),
+        ("telecom", Schema.Purpose.Office, false, 1.2),
+        ("fuel_station", Schema.Purpose.Travel, true, 1.2),
+        ("office_supplies", Schema.Purpose.Office, true, 0.8),
     ];
 
     public static readonly IReadOnlyList<string> WorkTitles =

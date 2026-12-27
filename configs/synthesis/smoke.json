@@ -5,6 +5,7 @@
   "split_document_targets": {
     "train": 110,
     "validation": 20,
+    "validation_unseen_template": 20,
     "calibration": 20,
     "test_iid": 20,
     "test_unseen_supplier": 20,

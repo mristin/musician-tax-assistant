@@ -650,37 +650,15 @@ separately, as documented in `CONTRIBUTING.md`, not in `dev/requirements.txt`.
 ### 7.2 Phases
 
 - **Phase 2 – Ingestion:** detailed in §7.3.
-- **Phase 3 – Classification:** TF-IDF n-grams (vocabulary and features in
-  C#) + linear SVM baseline first. Then FastText features, spatial and
-  structural features, MobileNetV3/ResNet-18 thumbnails via ONNX Runtime, and
-  LightGBM fusion, all trained in `dev/` and exported to ONNX. Document type,
-  direction, purpose, payment status and tax treatment are separate heads.
-  Tax treatment stays rule-driven and reviewed. Unknown detection.
-- **Phase 4 – Extraction:** regex/checksum and spatial key-value baselines in
-  C#, a CRF baseline, then a GAT/relational GNN on a sparse k-NN / row-column
-  graph with node and edge heads (graph built in C#, trained in `dev/`,
-  exported to ONNX). Candidates come with scores and evidence.
-- **Phase 5 – Constraints:** CP-SAT over integer minor units (OR-Tools, once
-  its macOS natives are verified; otherwise a small custom solver).
-  Abstention and explicit conflicts; decisions are recorded.
-- **Phase 6 – Templates:** layout fingerprints, MinHash, perceptual hashes,
-  HDBSCAN, versioned templates learned from reviewed corrections.
-- **Phase 7 – Reconciliation:** blocking, Fellegi–Sunter or supervised pair
-  scores, assignment and min-cost flow, and an evidence-vs-transaction
-  distinction against double counting.
-- **Phase 8 – Uncertainty:** calibration and split conformal sets on the
-  calibration split (computed in C# from ONNX outputs); review
-  prioritization; active learning; versioned models with rollback.
-- **Phase 9 – Application:** SQLite store with migrations and an audit log,
-  CLI, then an Avalonia UI. Filenames like
-  `2026-12-15_Ausgabe_<Supplier>_273.70-EUR_RE-0042.pdf`, sanitized for all
-  three filesystems (Windows reserved names and characters, length limits,
-  Unicode normalization on macOS), collision-safe, created as derived copies.
-  CSV/XLSX export with formula-injection protection. Backup and restore.
-  Self-contained packages for every RID, as in hajde-ano.
-- **Phase 10 – Tax drafts:** a versioned, independently reviewed mapping to
-  tax-year EÜR/VAT fields. No unverified thresholds. Drafts only; ELSTER is
-  out of scope.
+- **Phase 3 – Classification:** detailed in §7.4.
+- **Phase 4 – Extraction:** detailed in §7.5.
+- **Phase 5 – Constraints:** detailed in §7.6.
+- **Phase 6 – Templates:** detailed in §7.7.
+- **Phase 7 – Reconciliation:** detailed in §7.8.
+- **Phase 8 – Uncertainty:** detailed in §7.9.
+- **Phase 9 – Application:** detailed in §7.10 (core library and CLI; the Avalonia
+  UI and self-contained packages for every RID are still open).
+- **Phase 10 – Tax drafts:** detailed in §7.11.
 
 ### 7.3 Phase 2 — Ingestion (detailed)
 
@@ -869,6 +847,684 @@ mtax ingest eval  <dataset> [--split <s>…] [--kind <k>…] [--engine <label> |
 6. Tesseract reference via `mtax ingest pages` and `dev/ocr_benchmark/`; benchmark on
    the test splits of `corpus-v1`; results in the model card and the progress report.
 
+### 7.4 Phase 3 — Classification (detailed)
+
+Date: 2026-12-27. Classification reads an `IngestedDocument` (§7.3.2) and, optionally,
+the user's profile, and says what the document is: its class and subtype, the economic
+direction, the business purpose, the VAT treatment it prints, and whether it is out of
+scope. Every answer carries raw scores and its evidence; calibration is Phase 8.
+
+#### 7.4.1 Heads
+
+| Head | Values (corpus-v1) | Labels from | Method |
+|---|---|---|---|
+| `class` | 7 in-scope classes | `documents.jsonl` | learned |
+| `subtype` | 16 (e.g. `invoice_incoming`, `credit_note`, `hotel_folio`) | `documents.jsonl` | learned; restricted to the subtypes of the predicted class |
+| `direction` | income, expense, neutral | the transaction | fixed table from the subtype (D19) |
+| `purpose` | 17 of the 21 `Purpose` values occur | the transaction (documents with a transaction; not statements) | learned |
+| `printed_vat_treatment` | the printed statement (`small_business_no_vat`, `exempt_teaching`, `reverse_charge`, …) or `none` | annotation field `printed_vat_treatment` | rules with evidence |
+| `unknown` | in scope / out of scope | `class = unknown` | similarity to the training documents (§7.4.5) |
+
+**Payment status is not a head** (D20). Whether something was paid, partly paid or
+written off is shown by the bank statement, not by the invoice: it is decided by
+reconciliation (Phase 7). What a document itself says about payment ("Betrag dankend
+erhalten", a till receipt) follows from its subtype. **Tax treatment** stays rule-driven:
+the head reports only what the document prints, never a legal judgment, and any
+non-standard treatment is marked for review.
+
+**Direction** depends on who the user is: an invoice is income if the user issued it.
+The classifier therefore receives a `UserProfile` (names, IBANs, VAT IDs, tax numbers;
+in the dataset taken from the world's musician). Mentions of the profile are replaced
+by a placeholder token before text features are computed (so names do not become
+vocabulary), and their position becomes a feature (§7.4.3). Without a profile, the
+direction of invoices is reported as unknown.
+
+#### 7.4.2 Input text
+
+Training uses the same input as run time: `mtax ingest batch` ingests every document
+of the dataset once (OCR included, no time limit) into `artifacts/ingested/<dataset>/`,
+and features are computed from those records, never from the annotations. Training on
+annotation tokens would teach the model text that OCR never delivers.
+
+Normalization (C#, `MusicianTax.Features`): words in reading order; NFKC, lower case;
+every digit becomes `0` (amounts, dates and numbers do not become vocabulary, their
+shape does); the synthetic marker ("MUSTER · SYNTHETISCH") and other words only the
+generator prints ("(fiktiv)", "synthetisches Muster ohne Rechtswirkung") are removed,
+since real documents do not have them and some are specific to a class (D21); profile mentions become `⟨self⟩`. XML-only e-invoices have no
+words: their text is built from the parsed fields (party names, line descriptions,
+printed notes) so the same text models can score their purpose.
+
+#### 7.4.3 Features (computed in C#, exported for training)
+
+- **Text**: word unigrams and bigrams, and character 3–5-grams inside words (robust to
+  OCR errors). Vocabularies are built on `train` only (document frequency ≥ 3, at most
+  65,536 entries per block); weights are sublinear TF (1 + log tf) × smoothed IDF,
+  L2-normalized per block, blocks concatenated with equal weight.
+- **Layout and structure** (dense, about 40 values): page count, landscape share, words
+  per page, share of OCR pages and mean OCR confidence, share of numeric, amount-shaped
+  and date-shaped tokens, number of lines with two or more amounts (tables), checksum-
+  valid IBANs and VAT IDs, share of bold words, share of text in the top fifth of page 1,
+  e-invoice present and its type code.
+- **Profile**: whether the user is mentioned, the vertical position and the region of
+  the first mention on page 1 (letterhead, address window, footer), whether the user's
+  IBAN or tax identifiers appear (an outgoing invoice asks to be paid to the user's IBAN).
+
+`mtax features export <dataset> --ingested <dir> --out <dir>` writes, per split, the
+sparse TF-IDF matrix (CSR: `data`, `indices`, `indptr` as `.npy`), the dense matrix, the
+labels and a `meta.json` (document IDs, worlds, strata, feature names, vocabulary hash).
+The vocabulary and IDF are written once (`vocabulary.json`) and ship with the model, so
+training and run time compute identical inputs.
+
+#### 7.4.4 Models
+
+1. **Rules for e-invoices**: an XML e-invoice (standalone or embedded) is class
+   `invoice`; the type code gives the subtype (380 invoice, 381 credit note, 384
+   cancellation), and the seller compared with the profile gives incoming or outgoing.
+   Purpose still comes from the text model.
+2. **Baseline (M1)**: one linear SVM per learned head (one-vs-rest, `LinearSVC`, `C`
+   chosen on `validation` from a fixed grid), trained in `dev/training/` on the exported
+   TF-IDF and profile features, exported as JSON metadata + `.npy` weights and scored in C#
+   (§7.1, "very simple models … as versioned JSON weights"). Linear weights also give the
+   explanation: the n-grams that contributed most to the winning class.
+3. **Fusion (M2)**: LightGBM per head over out-of-fold SVM scores (5 folds grouped by
+   world on `train`), the layout and the profile features; exported to ONNX with
+   `onnxmltools` and run with ONNX Runtime. M2 ships only if it beats M1 on `validation`
+   (EVALUATION.md, "Baselines"); otherwise M1 ships and M2's numbers are reported.
+4. **Deferred, by evidence**: FastText embeddings (the license of the German vectors is
+   unresolved, §11, and they are gigabytes) and page-thumbnail CNNs (layout signals risk
+   learning our 32 hand-written families; pretrained weights need a license review). They
+   are added only if the validation errors of M1/M2 show a need that text cannot cover.
+
+`subtype` is predicted among the subtypes of the predicted class, so the two heads never
+disagree; `direction` follows from the subtype (and, for invoice subtypes, from the
+profile features the subtype model already uses).
+
+#### 7.4.5 Out-of-scope documents
+
+corpus-v1 has no out-of-scope documents outside `test_unknown` (strict OOD, §6.12), so
+the detector is not trained on them, and no split before the test splits can choose
+between detectors. The method is therefore fixed here, before any result: the **score
+is the mean cosine similarity of the document's TF-IDF vector to its 5 nearest
+`train` documents**; the **threshold** is the 5th percentile of that score on the
+in-scope `calibration` documents (so about 95 % of in-scope documents are accepted).
+The reference vectors ship with the model. Reported: AUROC (`test_unknown` against the
+in-scope test splits), recall of unknowns at the threshold, and recall of unknowns when
+95 % of in-scope documents are kept (EVALUATION.md). The maximum SVM margin is reported next to it as a diagnostic
+only; it does not replace the pre-registered score after the fact.
+
+#### 7.4.6 Printed VAT treatment (rules)
+
+The annotations mark `printed_vat_treatment` as present only where the document prints a
+statement about its VAT treatment; ordinary VAT lines are amounts, extracted in Phase 4.
+The head therefore says which statement is printed, or `none`. Ordered patterns over the
+normalized text: reverse charge ("Steuerschuldnerschaft des Leistungsempfängers",
+"reverse charge", § 13b), small business (§ 19 UStG, "Kleinunternehmer"), exempt teaching
+(§ 4 Nr. 21), exempt cultural (§ 4 Nr. 20), insurance tax ("Versicherungsteuer"),
+otherwise `none`. The matched words are the evidence. Scored against the annotation:
+`present` → its value, `absent` → `none`; `illegible` and `not_applicable` are not
+scored.
+
+#### 7.4.7 Output record (`classification.schema.json`)
+
+```text
+DocumentClassification
+  schema_version, model_version, source_sha256
+  class      {value, scores{class: raw score}}       subtype {value, scores}
+  direction  {value | unknown, basis (subtype | profile | none)}
+  purpose    {value, scores} | null for statements (out of scope: best guess, flagged)
+  printed_vat_treatment {value, evidence[word ids]}
+  out_of_scope {score, threshold, is_out_of_scope}
+  explanation[]: head, class, top n-grams and features with their contribution
+  review[]: reasons (out of scope, low margin, non-standard VAT treatment, no profile)
+```
+
+Scores are raw (margins or LightGBM probabilities), never presented as calibrated
+probabilities. The record quotes document text only in `explanation` (n-grams), which
+stays on the user's machine like the document.
+
+#### 7.4.8 Evaluation (`mtax classify eval`)
+
+Per head: accuracy, macro-F1 with a 95 % bootstrap interval (1,000 resamples over
+worlds), per-class precision and recall, confusion matrix; strata kind, severity tier,
+class and split, as in EVALUATION.md. Out of scope: §7.4.5. Each head is scored on the
+documents where it applies (purpose: documents with a transaction; VAT: where the field
+is present). Output: `reports/classification-<model>.{json,md}`. Model selection uses
+`validation` only; the test splits are run once for the shipped model, and the results
+go into the model card (`models/doc-classifier/README.md`).
+
+#### 7.4.9 Projects and CLI
+
+```text
+MusicianTax.Features        normalization, profile matching, vocabularies, TF-IDF, dense
+                            features, labels, .npy writer, `features export`
+MusicianTax.Classification  model loading (JSON, .npy, ONNX), linear scorer, fusion,
+                            e-invoice and VAT rules, out-of-scope detector, classifier
+```
+
+Dependencies: Schema ← Features ← Classification ← Evaluation ← Cli.
+
+```text
+mtax ingest batch    <dataset> --out <dir> [--split <s>…] [--threads <n>]
+mtax features export <dataset> --ingested <dir> --out <dir>
+mtax classify file   <file.pdf|file.xml|ingested.json> [--profile <profile.json>] [--model <dir>]
+mtax classify eval   <dataset> --ingested <dir> [--split <s>…] [--model <dir>]
+mtax classify check  --model <dir> --features <dir> --expected <file.npy>   # equivalence test (§7.1)
+```
+
+Training: `dev/training/train_classifier.py` (dependencies pinned in
+`dev/training/requirements.txt`, installed separately).
+
+#### 7.4.10 Phase 3 milestones
+
+1. `mtax ingest batch`; `Features` project: normalization, profile, labels, vocabularies,
+   TF-IDF, dense features; `mtax features export`; classification schema.
+2. Training environment and M1 (linear SVM per head) in `dev/training/`; `Classification`
+   project: linear scorer, e-invoice and VAT rules, out-of-scope detector;
+   `mtax classify file`.
+3. `mtax classify eval`: metrics, bootstrap intervals, strata, out of scope; M1 on
+   `validation`.
+4. M2 (LightGBM fusion, ONNX) and the equivalence test; ship decision on `validation`.
+5. Test splits once for the shipped model; model card, progress report, documentation.
+
+### 7.5 Phase 4 — Extraction (detailed)
+
+Date: 2026-12-27. Extraction reads an `IngestedDocument` and its classification and
+fills `DocumentFields` (§5.1): every field gets one of the five states, every present
+value its evidence (page, box, word IDs) and a raw score. Arithmetic checks across
+fields are Phase 5; calibration is Phase 8.
+
+#### 7.5.1 Fields
+
+| Group | Fields | Type |
+|---|---|---|
+| header | document number, payment reference, issuer name, recipient name | text |
+| header | document date, service period start and end, due date | date |
+| header | issuer VAT ID, issuer tax number, issuer IBAN, account IBAN | identifier (checksum where one exists) |
+| header | net, VAT and gross total, opening and closing balance | money |
+| header | printed VAT treatment | the Phase 3 rule (§7.4.6), with its evidence |
+| header | currency | from the currency of the amounts read; absent if none is printed |
+| table | line items: description, quantity, unit price, VAT rate, line total | rows |
+| table | VAT breakdown: rate, net, VAT, gross | rows |
+| table | statement lines: booking date, counterparty, reference, amount | rows |
+
+E-invoices are not extracted: their XML fields (Phase 2) are the result, and for hybrids
+the PDF is searched for each XML value only to attach evidence.
+
+#### 7.5.2 Labels
+
+Each ingested word (never an annotation token, §7.4.2) gets the field of the annotation
+value token it covers: a word and a token are linked if their overlap is at least half
+of the smaller box (the Phase 2 rule, §7.3.8); with several, the largest overlap wins.
+The tag is the field path without indices (`line_items[].line_total`), or `O`. Values
+the generator marks as distractors (`#alt`, `#struck`) and `carry_over` are `O`. Two
+more targets come from the annotation: whether two words belong to the same entity, and
+whether two table words belong to the same row.
+
+#### 7.5.3 Word graph and features (C#)
+
+Nodes are the words of a document (the synthetic marker removed, §7.4.2). Lines are
+visual rows rebuilt from the boxes after removing the page's skew (median baseline
+angle), because the ingestion's lines stop at block borders (D22). Edges: the
+left and right neighbour on the same row, the nearest word above and below whose
+horizontal extent overlaps, and the 6 nearest words by box-centre distance, made
+symmetric. Node features: box geometry, page, font size and bold where known, OCR
+confidence, the value type (amount, date, IBAN and VAT ID with valid checksum, tax
+number shape, percent, integer, currency sign), the keyword group of the word and of
+the nearest label word to its left and above (a small German/English lexicon: "Rechnung
+Nr.", "Datum", "fällig", "Summe", "MwSt", "IBAN", "Kontostand", …), whether the word is
+part of the user's name, the predicted class, and the same type features of the four
+neighbours. Words also carry an ID in a train-only vocabulary (folded, digits masked,
+document frequency ≥ 3) and a shape ID. Edge features: dx, dy, distance, same line,
+horizontal overlap. `mtax extract export` writes them as `.npy` per split.
+
+#### 7.5.4 Models
+
+1. **Rules (M0, C#)**: for each header field, candidates are the words of the right
+   value type to the right of or below a label of that field (lexicon), scored by
+   distance; the issuer is the first line of the letterhead block. Header fields only;
+   M0 is the floor and is reported, not shipped.
+2. **Node tagger (M1)**: LightGBM over the node features (own and neighbours'),
+   exported to ONNX. It replaces the CRF baseline planned in §7.2 (D22): no CRF library in our
+   stack exports to ONNX or plain weights, and a linear chain over reading order fits
+   two-dimensional layouts poorly; neighbour features give the tagger the same context.
+3. **Graph network (M2)**: word and shape embeddings plus the node features, three
+   attention message-passing layers over the edges (written with `index_add`, §7.1),
+   a node head (tag) and an edge head (same entity, same row). PyTorch, exported to ONNX
+   (opset 17).
+
+Ship rule, fixed now: the model with the higher micro-F1 of field values on
+`validation` (header fields and table cells together, §7.5.6) ships; a tie keeps the
+simpler model.
+
+#### 7.5.5 Decoding (C#, shared by M1 and M2)
+
+- **Entities**: words with the same tag that are adjacent in a line (gap below 1.5 word
+  heights) form an entity; with M2, the edge head may join or split them (probability
+  0.5). The entity score is the mean tag probability of its words.
+- **Header fields**: each entity of the field's tag whose text parses as the field's
+  type is a candidate. No candidate → `absent`; the best candidate → `present`; a second
+  candidate with a different value scoring at least 0.8 of the best → `ambiguous` with
+  both. Words of a field's tag that do not parse are `illegible` if no candidate parses.
+  A field never seen on the predicted class in `train` is `not_applicable` (the table
+  ships with the model).
+- **Tables**: each entity of a table's anchor (line total, amount, VAT amount) starts a
+  row; every other cell of that table joins the row whose anchor is closest vertically
+  on the same page (multi-line descriptions are joined). Rows are ordered by page and
+  position.
+- **Parsing**: German and English amounts ("1.234,56", "1,234.56", "-17,18", "17,18-",
+  "€"), dates ("23.09.2026", "23.09.26", "27. Mai 2026", "2026-09-23", "March 5, 2026"),
+  rates, quantities; IBANs and VAT IDs are kept only with a valid checksum, compacted.
+
+#### 7.5.6 Evaluation (`mtax extract eval`)
+
+- **Header fields**, per field and micro-averaged: a predicted present value is correct
+  if it equals the annotation's present value (text exactly, after joining whitespace);
+  precision over predicted present values, recall over annotated present values, F1.
+  The state is also scored (5×5 confusion), so `absent`, `illegible` and `ambiguous`
+  are measured, not hidden.
+- **Tables**, per column: multiset F1 of the cell values per document (order-free), and
+  exact-row F1 (all annotated cells of a row equal).
+- **Evidence**: share of correct values whose evidence box overlaps the annotation's
+  (IoU ≥ 0.5).
+- **Headline**: micro-F1 over header values and table cells, with a 95 % bootstrap
+  interval over worlds; strata split, kind, severity and class. `test_unknown` is not
+  scored; in-scope documents the classifier flags as out of scope are scored (extraction
+  uses their best class), so classification errors count against extraction. Table rows
+  that show no cell cannot be found and are not scored.
+
+Model selection uses `validation`; the test splits are run once for the shipped model.
+
+#### 7.5.7 Output record (`extraction.schema.json`)
+
+```text
+DocumentExtraction
+  schema_version, model_version, source_sha256, class (from classification)
+  fields: DocumentFields (§5.1), with evidence
+  scores{field path: raw score}       source (einvoice | model | rules)
+  review[]: ambiguous and illegible fields, not-applicable values found, low scores
+```
+
+#### 7.5.8 Projects and CLI
+
+```text
+MusicianTax.Extraction  value parsers, labels, word graph and features, rules (M0),
+                        ONNX tagger, decoder, extractor
+```
+
+Dependencies: Schema ← Features ← Classification ← Extraction ← Evaluation ← Cli.
+
+```text
+mtax extract export <dataset> --ingested <dir> --classifier <dir> --out <dir>
+mtax extract file   <file|ingested.json> [--profile <p>] [--model <dir>]
+mtax extract eval   <dataset> --ingested <dir> [--split <s>…] [--model <dir>|--rules]
+mtax extract check  --model <dir> --features <dir> --expected <file.npy>
+```
+
+Training: `dev/training/train_extractor.py` (adds PyTorch, CPU build, to
+`dev/training/requirements.txt`).
+
+#### 7.5.9 Phase 4 milestones
+
+1. Extraction schema, value parsers, labels, word graph, `mtax extract export`.
+2. M0 rules, decoder, `mtax extract eval` on `validation`.
+3. M1 (LightGBM tagger) with the equivalence test.
+4. M2 (graph network) with the equivalence test; ship decision on `validation`.
+5. Test splits once for the shipped model; model card, progress report, documentation.
+
+### 7.6 Phase 5 — Constraints (detailed)
+
+Date: 2026-12-27. The checks read a `DocumentExtraction` (§7.5.7) and test whether its
+amounts and dates agree with each other. Where exactly one combination of the readings
+the extractor found satisfies every check, it is chosen; where none does, the conflict is
+reported and nothing is changed. No value is ever invented: an amount that could be
+computed but is not printed stays `absent` (it is listed as derivable).
+
+#### 7.6.1 Checks (integer minor units)
+
+| Check | Rule | Tolerance |
+|---|---|---|
+| `net_vat_gross` | net + VAT = gross | 0 |
+| `lines_sum` | Σ line totals = net (net pricing) or gross (gross pricing); either is accepted when the pricing mode is unknown. A total below the sum (by at most half) is accepted: a document discount is printed outside the table and is not a field | 1 minor unit per two lines |
+| `line_product` | quantity × unit price = line total, per line; a smaller total of the same sign is accepted (line discount, not a field) | 1 minor unit |
+| `vat_rate` | euro amounts: VAT = 7 % or 19 % of the net, or the VAT included in the gross at one of these rates; with several VAT groups, at most 19 % (a group may be zero-rated) | 1 minor unit + ½ per line |
+| `vat_groups_sum` | Σ group VAT = VAT total; Σ group net = net total | 1 minor unit per group |
+| `group_rate` | group net × rate = group VAT | 1 minor unit |
+| `statement_balance` | opening + Σ amounts = closing | 0 |
+| `period_order` | service period start ≤ end; document date ≤ due date | — |
+
+A check is `satisfied`, `violated`, or `not_checkable` (a value it needs is not present).
+The rounding policy of a real document is unknown; the tolerances admit any of the
+policies the dataset models (§5.2) and no more.
+
+#### 7.6.2 Choosing readings
+
+The candidates of a header amount or date are the readings in `alternatives` (every
+entity of that field's tag that parsed, with its score). The search enumerates the
+combinations of the top three readings of each field involved (and "keep as extracted"),
+discards those that violate a checkable check, and keeps the combination with the highest
+sum of log scores. A reading replaces the extracted value only if (a) every check that was
+checkable stays satisfied, (b) at least one check goes from violated to satisfied, and (c)
+the combination is unique among those with all checks satisfied. An `ambiguous` field is
+resolved if exactly one of its candidates satisfies the checks. Every change is recorded
+(field, old value, new value, the checks that decided it). The problem is tiny (a few
+fields, three readings each), so an exact enumeration is used instead of a CP-SAT solver
+(D23).
+
+#### 7.6.3 Output (`constraints.schema.json`)
+
+```text
+ConstraintReport
+  schema_version, source_sha256
+  checks[]: name, status, fields[], detail (amounts in minor units)
+  decisions[]: field, from, to, checks[]
+  derivable[]: field, value, formula        (never written into the fields)
+  fields: DocumentFields after the decisions
+  review[]: violated checks (conflict:<check>)
+```
+
+#### 7.6.4 Evaluation (`mtax check eval`)
+
+On `validation` and then once on the test splits, with the shipped extractor:
+- field values before and after the checks (precision, recall and F1 of header values,
+  §7.5.6): decisions must not lower precision;
+- conflicts: documents with a violated check against the annotation's
+  `deliberately_inconsistent` documents (precision and recall), and the share of
+  consistent documents with a false conflict, split into extraction errors and checks
+  that are wrong on correct values (the latter must be zero on annotation fields);
+- the checks run on the annotation's own fields: every consistent document must pass.
+
+#### 7.6.5 Projects and CLI
+
+```text
+MusicianTax.Constraints   checks, candidate search, derivations, ConstraintChecker
+mtax check file <ingested.json|file> [--profile <p>]
+mtax check eval <dataset> --ingested <dir> [--split <s>…]
+```
+
+#### 7.6.6 Phase 5 milestones
+
+1. Checks and their unit tests; checks on the annotation fields of corpus-v1 (must pass).
+2. Candidate search and decisions; `mtax check file`.
+3. `mtax check eval` on `validation`; test splits once; progress report and docs.
+
+### 7.7 Phase 6 — Templates (detailed)
+
+Date: 2026-12-27. A template is the house style of one issuer for one layout family
+(§6.3). Once the user has corrected one document of a template, later documents of the
+same template can be read by position relative to the same labels. Templates never
+contain values of the documents they were learned from: only label words and boxes.
+
+#### 7.7.1 Fingerprints and clusters (D24)
+
+- Fingerprint: the hashed distinct words of page 1 with letters and no digits, and a
+  64-bit difference hash of an 8 × 9 grid of word area on page 1.
+- Similarity: 0.8 × Jaccard of the word sets weighted by log(N/df) (words in one document
+  only weigh 0), plus 0.2 × agreement of the layout bits. Document frequencies come from
+  the documents being clustered (the user's store).
+- Clusters: single-linkage components at threshold 0.55. The weights, the 0.8 and the
+  threshold were chosen on `validation` by B-cubed F1 against issuer × family.
+
+#### 7.7.2 Learning a template
+
+For each present header field of the reviewed document, a `FieldRule`:
+- `left`: up to three letter words directly before the value in its visual row (§7.5.3),
+  at most half a page width away;
+- else `above`: a label in one of the four rows above that overlaps the value
+  horizontally, with the value's offset from it;
+- else `position`: the value's box.
+
+A later review of the same template replaces the rules of the fields it covers and adds
+one to the version; the id derives from the first reviewed document.
+
+#### 7.7.3 Applying a template
+
+`Locate` finds each rule's label (exact folded words; the occurrence nearest the learned
+position) and takes the words after it (`left`) or at the learned offset (`above`), or the
+words in the learned box. `Adjust` gives these words their field's tag before the shared
+decoder runs (§7.5.5), so values are parsed exactly as for the model. Policy:
+- `resolve` (default): the template's value is used only for a field the model read as
+  `ambiguous` or `illegible`;
+- `override`: every located value replaces the model's.
+
+The policy was chosen on `validation`: `override` lowered header F1 from 97.75 to 95.04
+(repeated labels such as VAT in lines and totals, statement balances that move with the
+list length); filling fields the model found absent also added errors.
+
+#### 7.7.4 Evaluation (`mtax template eval`)
+
+Per split, clusters are formed over the split's in-scope documents with words. Reported:
+B-cubed precision, recall and F1 against issuer × family for a sweep of thresholds; then,
+in every cluster with at least two documents, the first document (by id) plays the
+reviewed one (its annotation is the correction) and the others are read with and without
+its template: header micro-F1 (§7.5.6), and fields fixed and broken. The threshold and
+the policy are frozen from `validation`; the test splits run once.
+
+#### 7.7.5 Projects and CLI
+
+```text
+MusicianTax.Templates   Fingerprints, WordWeights, TemplateLearner (Learn, Locate, Adjust, Extract)
+mtax template fingerprint <ingested.json>
+mtax template eval <dataset> --ingested <dir> [--split <s>…] [--threshold <t>]
+```
+
+Storage of templates and their versions belongs to the application store (Phase 9).
+
+### 7.8 Phase 7 — Reconciliation (detailed)
+
+Date: 2026-12-27. Within one archive (one user; one world in the dataset),
+reconciliation answers three questions. Which invoices and receipts evidence the same
+transaction (a scan of a printed invoice, an invoice and its receipt)? Which statement
+lines show the same payment (overlapping or re-scanned statements)? Which payment pays
+which transaction? A transaction is booked once, however many documents evidence it
+(the evidence-vs-transaction distinction).
+
+#### 7.8.1 Inputs
+
+`Evidence` (document number, date, gross, issuer and recipient name) of every document
+classified as invoice or receipt, and `StatementEntry` (booking date, amount,
+counterparty, reference) of every line of every bank statement, all taken from the
+extracted fields (or from the annotations, to measure reconciliation alone).
+
+#### 7.8.2 Pair models (Fellegi–Sunter)
+
+| Pairs | Blocking | Comparisons (levels) |
+|---|---|---|
+| evidence ↔ evidence | equal absolute gross, equal number, or equal date | number (equal/differ/na), amount (equal/near ≤ 1 %/differ/currency/na), date (same/≤ 31 days/far/na), issuer name (token Jaccard ≥ 0.5 high/> 0 some/none/na) |
+| line ↔ line | different statements, equal amount and booking date | amount, date, counterparty, reference |
+| evidence ↔ line | booked 30 days before to 180 days after the document date, and amount within 1 % or the number in the reference | amount, days (before/week before/same/≤ 14/≤ 45/≤ 120/later), name (issuer or recipient against counterparty), reference contains number |
+
+Weights are log(m/u) with add-one smoothing, counted on the blocked candidate pairs of
+`train` with the annotation's fields (`mtax reconcile train`, no Python). A pair is a match
+if its summed weight reaches the threshold of its model. Thresholds were chosen on
+`validation` (best F1; among ties the one nearest 0): evidence 0, lines −1, payment 0.
+
+#### 7.8.3 Grouping and assignment (D25)
+
+Matched evidence pairs and matched line pairs form connected components: transaction
+groups and payment groups. A group pair scores the best evidence ↔ line score among its
+members. Group pairs at or above the threshold are assigned one-to-one, best score first
+(ties by index). Partial payments (several lines for one transaction) and combined
+payments (one line for two transactions) are therefore not matched in full.
+
+#### 7.8.4 Evaluation (`mtax reconcile eval`)
+
+Pairwise precision, recall and F1 for each task, counted over all pairs in each archive
+(blocking misses count as missed): evidence of one transaction, lines of one payment,
+and line pays evidence (truth: the payment's allocations share a transaction with the
+document). Also double counting: transactions whose evidence falls into more than one
+group, and their gross. Two modes: the annotation's fields (reconciliation alone), and
+the shipped classifier and extractor (end to end). Threshold sweeps on candidate pairs
+are reported for each model.
+
+#### 7.8.5 Projects and CLI
+
+```text
+MusicianTax.Reconciliation   PairModel (Fellegi–Sunter), Reconciler (comparisons, blocking, grouping, assignment)
+mtax reconcile train <dataset> --out <dir> [--thresholds e,l,p]
+mtax reconcile eval <dataset> [--ingested <dir>] [--split <s>…] [--model <dir>]
+models/reconciler/model.json  the three pair models and thresholds
+```
+
+### 7.9 Phase 8 — Uncertainty (detailed)
+
+Date: 2026-12-27. Everything is fitted once on the `calibration` split for one pair of
+classifier and extractor versions, and computed in C# from their outputs.
+`models/calibration/model.json` names both versions; evaluation refuses a mismatch.
+
+#### 7.9.1 Conformal prediction sets
+
+For the class, subtype and purpose heads, nonconformity is the best score minus the
+true label's score. The set holds every label within the ⌈(n + 1)(1 − α)⌉-th smallest
+calibration nonconformity of the best score, for α = 0.1 and α = 0.05. Coverage holds when
+calibration and use are exchangeable; unseen layouts break that (§7.9.4).
+
+#### 7.9.2 Field confidence
+
+Isotonic regression (pool-adjacent-violators) maps the raw score of a present header
+value to the probability that it is correct. Present values with a calibrated
+probability ≥ `accept_threshold` may skip review. The threshold is the lowest value whose
+accepted calibration values reach 99 % precision.
+
+#### 7.9.3 Review priority
+
+Risk of a document = 1 − Π calibrated probabilities of its present header values, raised
+to 1 by a constraint conflict, an ambiguous or illegible field, an out-of-scope flag or a
+class set of more than one label. Documents are reviewed in order of risk. Active
+learning uses the same order: the documents reviewed first are also the most informative
+corrections for the next training round and for templates (§7.7).
+
+#### 7.9.4 Evaluation (`mtax calibrate eval`)
+
+Coverage and mean set size per head and α. ECE (10 bins) and Brier score of field
+confidence, raw and calibrated. The share and precision of auto-accepted values. AUROC
+of the risk against "the document has a wrong, missed or spurious header value
+(currency excepted)", and the share of such documents caught when reviewing the riskiest
+5–50 %. Validation selected the risk signals; test ran once.
+
+#### 7.9.5 Projects and CLI
+
+```text
+MusicianTax.Uncertainty   Isotonic, ConformalHead, CalibrationModel, ReviewPriority
+mtax calibrate fit <dataset> --ingested <dir> [--out <dir>]
+mtax calibrate eval <dataset> --ingested <dir> [--split <s>…]
+```
+
+Versioned models with rollback belong to the application (Phase 9): the store records
+which model versions produced every value, and a release keeps the previous versions'
+files.
+
+### 7.10 Phase 9 — Application (detailed)
+
+Date: 2026-12-27. The application core is a library (`MusicianTax.Archive`) with a CLI
+front end. The desktop UI (Avalonia) will call the same `ArchiveService` and is not
+built yet.
+
+#### 7.10.1 Flow of one file (`ArchiveService.Add`)
+
+SHA-256 (an equal file is not added twice; the attempt is audited) → copy into
+`originals/` → ingest → classify → fingerprint and match a stored template (§7.7, policy
+`resolve`) → extract → check (§7.6) → risk (§7.9, with `models/calibration` when its
+versions match) → named copy in `named/` → one database row and one audit entry, in one
+transaction.
+
+#### 7.10.2 Store
+
+```text
+<archive>/archive.db    SQLite: foreign keys on, WAL, PRAGMA user_version = schema version
+<archive>/originals/    files as added, named <sha256><ext>; never changed
+<archive>/named/        derived copies with readable names (§7.10.3)
+<archive>/profile.json  optional user profile (names, IBANs, VAT IDs) for direction
+```
+
+Tables: `documents` (one per original; JSON of every stage's versioned record, current
+fields, model versions, template id, risk, reviewed), `templates` (id, version, JSON;
+every version is kept), `audit_log` (time, document, action, JSON detail). Migrations are
+numbered SQL files embedded in the assembly, applied in one transaction each. A
+database newer than the program is refused. Every value records the model versions that
+produced it, so a model release never silently changes old documents. Rolling back means
+pointing the CLI at the previous model directory.
+
+#### 7.10.3 Names of derived copies
+
+`<date>_<kind>_<party>_<gross>-<currency>_<number>.<ext>`, for example
+`2026-12-15_Ausgabe_Notenhaus-Lindenberg_273.70-EUR_RE-0042.pdf`. Kind comes from the
+direction (Einnahme, Ausgabe) or else the class (Rechnung, Beleg, Kontoauszug, …). Party
+is the recipient for income and the issuer otherwise. Missing parts are left out. The
+name is sanitized for all three filesystems: Latin letters composed to NFC (macOS hands
+out NFD; `string.Normalize` does nothing under invariant globalization, so a table is
+used); `< > : " / \ | ? *`, control characters and whitespace become `-`; no trailing dot
+or space; reserved device names (CON, PRN, AUX, NUL, COM1–9, LPT1–9) get a `_` prefix; at
+most 120 characters. Collisions get `_2`, `_3`, … (case-insensitive). A correction
+renames the copy; the original never moves.
+
+#### 7.10.4 Export
+
+CSV (UTF-8 with BOM, RFC 4180 quoting) and XLSX (D26), one row per document: id, date,
+kind, class, party, number, net, VAT, gross, currency, file, reviewed, risk. Text cells
+beginning with `= + - @`, tab or CR get a leading apostrophe; amounts are numbers.
+
+#### 7.10.5 Corrections
+
+`mtax archive correct <dir> <id> --set field=value …` parses the typed value like a printed
+one, searches the page for words that show it (up to six words in a visual row), and
+stores the value with that evidence (none if not found). The document becomes reviewed;
+its template is learned or updated (§7.7.2, new version). The named copy is renamed.
+Every change (before, after, evidence found) goes to the audit log.
+
+#### 7.10.6 Backup and restore
+
+`backup` writes a zip with a consistent copy of the database (SQLite online backup) and
+all files. `restore` needs an empty directory, rejects entries outside it, runs
+`PRAGMA integrity_check` and compares every original's SHA-256 with the database.
+
+#### 7.10.7 CLI
+
+`mtax archive init | add | list [--by-risk] | show | correct | export | backup | restore | audit`.
+
+### 7.11 Phase 10 — Tax drafts (detailed)
+
+Date: 2026-12-27. Drafts only. Nothing here files, signs or submits; ELSTER stays out of
+scope. No tax threshold is encoded anywhere.
+
+#### 7.11.1 Mapping
+
+`mappings/de/euer-2026.json` (schema `tax-mapping.schema.json`) maps (direction, purpose)
+to neutral positions with German labels, such as `expense.rent` for rehearsal and studio
+rental. It is versioned and carries `status` and `reviewed_by`. Shipped status:
+**unreviewed**. Positions are not official form lines: the official Anlage EÜR and its
+line numbers change by year and cannot be verified offline. A qualified reviewer must
+check the mapping and set `status: reviewed`; until then every draft carries a warning
+that its totals must not be used.
+
+#### 7.11.2 Draft (`TaxDraftBuilder`, pure)
+
+Per transaction group (§7.8), one document counts (reviewed first, then by id); the others
+are listed as "same transaction". Exclusions, each listed with its reason: neither income
+nor expense, not reviewed (unless `--include-unreviewed`), no date, dated outside the tax
+year, no amount, a foreign currency (no exchange rates offline), a mixed or unknown
+purpose (to be split by hand), a purpose without a position. The date is the payment
+date where reconciliation found one, else the document date; the latter documents are
+listed. Net and VAT are completed from gross where two of three are known; a gross alone
+counts with VAT unknown (warning). VAT is summed by side (output, input) and inferred
+rate (19 %, 7 %, 0 %, mixed). Amounts are taken as absolute values, so credit notes and
+cancellations are not yet subtracted (open).
+
+#### 7.11.3 Evaluation (`mtax tax eval`)
+
+Per archive (world) of a split: a draft from the pipeline (classifier, extractor, checks,
+reconciliation of every draft class for grouping and payment dates) against a draft from
+the annotations (labels, annotated fields, the generator's transactions and payment
+dates), with all documents counted as reviewed. Reported: the relative absolute error of
+gross per position, the share of exact position totals, and the relative error of output
+and input VAT.
+
+#### 7.11.4 CLI
+
+```text
+mtax tax draft <archive> [--mapping <file>] [--include-unreviewed] [--out <draft.json>]
+mtax tax eval <dataset> --ingested <dir> [--split <s>…]
+```
+
 ## 8. Security and privacy
 
 - No logging of document contents or extracted values (as in hajde-ano:
@@ -936,3 +1592,18 @@ mtax ingest eval  <dataset> [--split <s>…] [--kind <k>…] [--engine <label> |
   - whether PaddleOCR models export and run cleanly with ONNX Runtime on all
     three systems;
   - a final license check of every pinned package version.
+- **Found while building Phases 4–10 (2026-12-27):**
+  - `string.Normalize` is a no-op under `InvariantGlobalization` (Directory.Build.props):
+    NFKC folding of text features, NFC of OCR text and of the e-invoice discrepancy check
+    do nothing. Training and inference agree (both C#), but ligatures and decomposed
+    accents in real PDFs are not folded. A fix changes features and needs retraining.
+  - The tax mapping (`mappings/de/euer-2026.json`) needs a qualified reviewer; credit notes
+    and cancellations are not yet subtracted in drafts (§7.11.2).
+  - VAT breakdown columns (rate, net, gross) are not annotated by the generator, so they
+    cannot be learned (§7.5).
+  - A VAT total on a document whose printed VAT statement says no VAT should be a
+    constraint conflict (§7.6); not yet checked.
+  - Templates: switching to the `override` policy per template when its reviewed documents
+    show the model erring (large gains on unseen layouts, §7.7) needs a rule that can be
+    chosen without test data.
+  - Avalonia UI and self-contained packages per RID (§7.10).

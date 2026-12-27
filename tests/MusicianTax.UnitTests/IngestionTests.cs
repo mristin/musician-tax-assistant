@@ -107,11 +107,11 @@ public class IngestionTests
     [Fact]
     public void Native_fixture_page_is_read_from_the_text_layer_exactly()
     {
-        var pdf = Fixture("pdf", "doc_221rtxgf46caz7xzjjr6.pdf");
+        var pdf = Fixture("pdf", "doc_6d8xtcjje72vqf75gtxx.pdf");
         RepoPaths.AssertNotLfsPointer(pdf);
         var result = Ingestor.Ingest(File.ReadAllBytes(pdf), new IngestionOptions());
         var annotation = Json.Read<DocumentAnnotation>(
-            Fixture("annotations", "doc_221rtxgf46caz7xzjjr6.json")
+            Fixture("annotations", "doc_6d8xtcjje72vqf75gtxx.json")
         );
 
         Assert.Equal(TextSource.PdfText, Assert.Single(result.Pages).Source);
@@ -128,7 +128,7 @@ public class IngestionTests
     [Fact]
     public void Ingestion_output_is_deterministic()
     {
-        var bytes = File.ReadAllBytes(Fixture("pdf", "doc_28gbt3jbzk0qt7fpzb2b.pdf"));
+        var bytes = File.ReadAllBytes(Fixture("pdf", "doc_dv318kjvyaqbr357cez1.pdf"));
         var a = Json.ToBytes(Ingestor.Ingest(bytes, new IngestionOptions()));
         var b = Json.ToBytes(Ingestor.Ingest(bytes, new IngestionOptions()));
         Assert.Equal(a, b);
@@ -138,7 +138,7 @@ public class IngestionTests
     public void Raster_page_without_ocr_is_reported_not_guessed()
     {
         var result = Ingestor.Ingest(
-            File.ReadAllBytes(Fixture("pdf", "doc_3dktvhvpmj3wa1b6bcht.pdf")),
+            File.ReadAllBytes(Fixture("pdf", "doc_18maczqeaaab4ah4mnsy.pdf")),
             new IngestionOptions()
         );
         var page = Assert.Single(result.Pages);
@@ -153,7 +153,7 @@ public class IngestionTests
     [Fact]
     public void Limits_reject_oversized_files()
     {
-        var bytes = File.ReadAllBytes(Fixture("pdf", "doc_221rtxgf46caz7xzjjr6.pdf"));
+        var bytes = File.ReadAllBytes(Fixture("pdf", "doc_6d8xtcjje72vqf75gtxx.pdf"));
         var options = new IngestionOptions { Limits = new IngestionLimits { MaxFileBytes = 100 } };
         Assert.Throws<IngestionException>(() => Ingestor.Ingest(bytes, options));
     }
@@ -171,11 +171,11 @@ public class IngestionTests
     public void Xml_einvoice_fields_equal_the_annotation()
     {
         var result = Ingestor.Ingest(
-            File.ReadAllBytes(Fixture("xml", "doc_wja5y8acp4w5mghsmrht.xml")),
+            File.ReadAllBytes(Fixture("xml", "doc_gt4g6yrgp2apyqzqwgvz.xml")),
             new IngestionOptions()
         );
         var annotation = Json.Read<DocumentAnnotation>(
-            Fixture("annotations", "doc_wja5y8acp4w5mghsmrht.json")
+            Fixture("annotations", "doc_gt4g6yrgp2apyqzqwgvz.json")
         );
         var invoice = Assert.IsType<EInvoice>(result.EInvoice);
         Assert.Equal(EInvoiceSource.Xml, invoice.Source);
@@ -206,7 +206,14 @@ public class IngestionTests
         );
         var ubl = Ingestor.Ingest(File.ReadAllBytes(path), new IngestionOptions());
         var cii = Ingestor.Ingest(
-            File.ReadAllBytes(Fixture("xml", "doc_wja5y8acp4w5mghsmrht.xml")),
+            File.ReadAllBytes(
+                RepoPaths.Combine(
+                    "tests",
+                    "fixtures",
+                    "einvoice",
+                    "cii-doc_wja5y8acp4w5mghsmrht.xml"
+                )
+            ),
             new IngestionOptions()
         );
         var invoice = Assert.IsType<EInvoice>(ubl.EInvoice);
@@ -223,7 +230,12 @@ public class IngestionTests
             Assert.True(o.Correct, o.Path)
         );
         var annotation = Json.Read<DocumentAnnotation>(
-            Fixture("annotations", "doc_wja5y8acp4w5mghsmrht.json")
+            RepoPaths.Combine(
+                "tests",
+                "fixtures",
+                "einvoice",
+                "annotation-doc_wja5y8acp4w5mghsmrht.json"
+            )
         );
         Assert.All(Evaluation.FieldComparer.Compare(annotation.Fields, invoice.Fields), o =>
             Assert.True(o.Correct, o.Path)
@@ -297,8 +309,8 @@ public class IngestionTests
     public void Embedded_einvoice_is_found_and_checked_against_the_text()
     {
         // Build a hybrid from fixture files: the native invoice and an XML of the same invoice.
-        var pdf = File.ReadAllBytes(Fixture("pdf", "doc_221rtxgf46caz7xzjjr6.pdf"));
-        var xml = File.ReadAllBytes(Fixture("xml", "doc_wja5y8acp4w5mghsmrht.xml"));
+        var pdf = File.ReadAllBytes(Fixture("pdf", "doc_6d8xtcjje72vqf75gtxx.pdf"));
+        var xml = File.ReadAllBytes(Fixture("xml", "doc_gt4g6yrgp2apyqzqwgvz.xml"));
         var hybrid = Dataset.HybridPdf.Embed(pdf, xml);
         var result = Ingestor.Ingest(hybrid, new IngestionOptions());
         var invoice = Assert.IsType<EInvoice>(result.EInvoice);
@@ -325,7 +337,7 @@ public class IngestionTests
     [Fact]
     public void Pdfium_renders_a_fixture_page_with_the_expected_size()
     {
-        var bytes = File.ReadAllBytes(Fixture("pdf", "doc_221rtxgf46caz7xzjjr6.pdf"));
+        var bytes = File.ReadAllBytes(Fixture("pdf", "doc_6d8xtcjje72vqf75gtxx.pdf"));
         using var renderer = PdfiumRenderer.Open(bytes);
         Assert.Equal(1, renderer.PageCount);
         var (w, h) = renderer.PageSize(1);

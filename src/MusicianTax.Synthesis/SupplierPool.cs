@@ -8,11 +8,19 @@ namespace MusicianTax.Synthesis;
 /// </summary>
 public sealed class SupplierPool
 {
-    private SupplierPool(IReadOnlyList<Party> suppliers, IReadOnlyList<string> heldOutFamilies)
+    private SupplierPool(
+        IReadOnlyList<Party> suppliers,
+        IReadOnlyList<string> heldOutFamilies,
+        IReadOnlyList<string> validationFamilies
+    )
     {
         Suppliers = suppliers;
         HeldOutFamilies = heldOutFamilies;
+        ValidationFamilies = validationFamilies;
     }
+
+    /// <summary>Families held out from training for validation and calibration.</summary>
+    public IReadOnlyList<string> ValidationFamilies { get; }
 
     public IReadOnlyList<Party> Suppliers { get; }
 
@@ -26,7 +34,10 @@ public sealed class SupplierPool
     public static SupplierPool Build(SynthesisConfig config)
     {
         var heldOutFamilies = Families.ChooseHeldOut(config.Seed);
-        var heldOutSet = heldOutFamilies.ToHashSet(StringComparer.Ordinal);
+        var validationFamilies = Families.ChooseValidationHeldOut(config.Seed);
+        var heldOutSet = heldOutFamilies
+            .Concat(validationFamilies)
+            .ToHashSet(StringComparer.Ordinal);
         var suppliers = new List<Party>();
         for (var i = 0; i < config.SupplierPoolSize; i++)
         {
@@ -79,7 +90,7 @@ public sealed class SupplierPool
             );
         }
 
-        return new SupplierPool(suppliers, heldOutFamilies);
+        return new SupplierPool(suppliers, heldOutFamilies, validationFamilies);
     }
 
     /// <summary>The currency a supplier bills in.</summary>

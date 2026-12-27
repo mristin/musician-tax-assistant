@@ -483,6 +483,7 @@ public static class DatasetValidator
         Unique("content", d.Documents.Select(x => (x.Sha256, x.Split)));
         var heldOutSuppliers = d.Manifest.HeldOutSuppliers.ToHashSet(StringComparer.Ordinal);
         var heldOutFamilies = d.Manifest.HeldOutFamilies.ToHashSet(StringComparer.Ordinal);
+        var validationFamilies = d.Manifest.ValidationFamilies.ToHashSet(StringComparer.Ordinal);
         foreach (var doc in d.Documents)
         {
             var supplier = doc.SupplierId is { } s && heldOutSuppliers.Contains(s);
@@ -494,6 +495,13 @@ public static class DatasetValidator
             if (heldOutFamilies.Contains(doc.Family) && !Splits.UsesHeldOutFamilies(doc.Split))
             {
                 problems.Add($"{doc.Id}: held-out family {doc.Family} in {doc.Split}");
+            }
+
+            if (
+                validationFamilies.Contains(doc.Family) && !Splits.UsesValidationFamilies(doc.Split)
+            )
+            {
+                problems.Add($"{doc.Id}: validation family {doc.Family} in {doc.Split}");
             }
         }
 

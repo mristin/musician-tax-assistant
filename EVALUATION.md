@@ -1,8 +1,13 @@
 # Evaluation
 
-How models trained on the synthetic data will be evaluated. No model exists yet
-(Phase 1); this file fixes the protocol before the first result, so the numbers cannot
-be shaped after the fact.
+How models trained on the synthetic data are evaluated. This file fixed the protocol
+before the first result (Phase 1), so the numbers cannot be shaped after the fact. Results
+so far: OCR in [models/ppocr-v5-latin/README.md](models/ppocr-v5-latin/README.md),
+classification in [models/doc-classifier/README.md](models/doc-classifier/README.md),
+extraction in [models/field-extractor/README.md](models/field-extractor/README.md),
+reconciliation in [models/reconciler/README.md](models/reconciler/README.md); constraints,
+templates, uncertainty and tax drafts in [docs/progress/](docs/progress/) (phases 5–10).
+The protocol for each later phase is in DESIGN.md §7.6–§7.11.
 
 ## Principles
 
@@ -16,7 +21,8 @@ be shaped after the fact.
    |---|---|
    | `train` | fitting |
    | `validation` | model selection, early stopping, hyperparameters |
-   | `calibration` | probability calibration and conformal thresholds only |
+   | `validation_unseen_template` | choosing settings that matter on new layouts (template policy); its layout family is never in train or test (D30, generator ≥ 2.0) |
+   | `calibration` | probability calibration and conformal thresholds only; includes the validation-held-out family, so the sets also cover unseen layouts |
    | `test_iid` | headline numbers on seen suppliers and layouts |
    | `test_unseen_supplier` | generalization to new issuers (held-out supplier pool) |
    | `test_unseen_template` | generalization to new layouts (one held-out family per class) |
@@ -39,7 +45,7 @@ be shaped after the fact.
 | Task (phase) | Metrics |
 |---|---|
 | OCR (2) | CER and WER on tokens with visibility `visible`; box IoU ≥ 0.5 recall; reported separately for `partially_clipped`; `degraded` tokens are excluded from CER but counted; decorative rules (`-----`) are left out on both sides; e-invoice fields: exact match per field (`mtax ingest eval`, DESIGN.md §7.3.8) |
-| Classification (3) | macro-F1 over classes, per-class precision/recall, confusion matrix; unknown: AUROC and recall at 95 % in-scope precision |
+| Classification (3) | per head: accuracy and macro-F1 (bootstrap interval over worlds), per-class precision/recall, confusion matrix; unknown: AUROC, recall of unknowns at the threshold fixed on `calibration`, and recall of unknowns when 95 % of in-scope documents are kept (TNR at 95 % TPR, from the test scores themselves) (DESIGN.md §7.4.5, §7.4.8) |
 | Field extraction (4) | per field: exact-match accuracy of the normalized value (Money in minor units, dates as ISO), precision/recall of `present` vs. `absent`; correct handling of `illegible`/`ambiguous` (abstain or return candidates) counts as correct |
 | Line items (4) | line-level F1 with Hungarian matching on (description, amount) |
 | Constraints (5) | share of documents whose extracted totals satisfy arithmetic; abstention rate |

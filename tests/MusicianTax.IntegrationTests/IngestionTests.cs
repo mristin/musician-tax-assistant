@@ -48,7 +48,7 @@ public sealed class IngestionTests
     [Fact]
     public void Ocr_of_a_clean_scan_is_nearly_exact_and_deterministic()
     {
-        const string Doc = "doc_c3vk5h61wtwtqydn135x";
+        const string Doc = "doc_ewepw2tvcsfka9p7drh2";
         var models = Path.Combine(Root, "models", "ppocr-v5-latin");
         using var engine = PaddleOcrEngine.Load(models);
         var options = new IngestionOptions { Ocr = engine };
@@ -85,7 +85,7 @@ public sealed class IngestionTests
         }
     }
 
-    private static string FindRoot()
+    internal static string FindRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
         while (dir is not null && !File.Exists(Path.Combine(dir.FullName, "MusicianTax.slnx")))

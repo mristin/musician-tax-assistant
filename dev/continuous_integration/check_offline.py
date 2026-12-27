@@ -45,6 +45,13 @@ FORBIDDEN: List[Tuple[str, str]] = [
 ALLOWED: Dict[str, Set[str]] = {
     # Unique temporary file names next to the target; never part of any output.
     "src/MusicianTax.Dataset/AtomicFile.cs": {"random GUIDs"},
+    # The one network access, on explicit request only: `mtax fx fetch` downloads the ECB
+    # reference rates (DESIGN.md D27). It sends no document data.
+    "src/MusicianTax.ExchangeRates/EcbClient.cs": {
+        "HTTP client",
+        "HTTP namespace",
+        "wall-clock time",
+    },
 }
 
 ALLOWED_SUFFIXES = {".cs", ".axaml", ".csproj"}

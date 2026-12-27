@@ -191,7 +191,8 @@ public static class AnnotationBuilder
         var (toks, entities, relations) = Entities(tokens, docId);
         var fields = Fields(spec, toks, entities);
         var t = spec.Transaction;
-        var inconsistent = hardCases.Contains("vat_mismatch");
+        var inconsistent =
+            hardCases.Contains("vat_mismatch") || hardCases.Contains("vat_despite_exemption");
         return new DocumentAnnotation
         {
             DocumentId = docId,
@@ -395,7 +396,10 @@ public static class AnnotationBuilder
         if (
             t is not null
             && Applicable(c, "vat_breakdown")
-            && t.PrintedVatTreatment == PrintedVatTreatment.Standard
+            && (
+                t.PrintedVatTreatment == PrintedVatTreatment.Standard
+                || spec.HardCases.Contains("vat_despite_exemption")
+            )
         )
         {
             for (var i = 0; i < t.VatGroups.Count; i++)

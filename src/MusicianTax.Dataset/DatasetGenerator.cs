@@ -184,6 +184,10 @@ public static class DatasetGenerator
                 plan.Worlds.SelectMany(w => w.Payments).OrderBy(p => p.Id, StringComparer.Ordinal)
             )
         );
+        AtomicFile.Write(
+            Path.Combine(outDir, "exchange_rates.json"),
+            Json.ToBytes(SyntheticRates.For(plan.Config.Seed, plan.Config.TaxYear))
+        );
         AtomicFile.Write(Path.Combine(outDir, "documents.jsonl"), Json.ToJsonLines(records));
         var splits = plan
             .Worlds.OrderBy(w => w.Id, StringComparer.Ordinal)
@@ -226,6 +230,7 @@ public static class DatasetGenerator
                 .. plan.Pool.HeldOut.Select(s => s.Id).Order(StringComparer.Ordinal),
             ],
             HeldOutFamilies = [.. plan.Pool.HeldOutFamilies.Order(StringComparer.Ordinal)],
+            ValidationFamilies = [.. plan.Pool.ValidationFamilies.Order(StringComparer.Ordinal)],
         };
         AtomicFile.Write(Path.Combine(outDir, "dataset.json"), Json.ToBytes(manifest));
         return manifest;

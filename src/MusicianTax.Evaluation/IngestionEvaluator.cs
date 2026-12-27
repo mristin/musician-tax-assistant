@@ -171,7 +171,10 @@ public static class IngestionEvaluator
                 Directory.CreateDirectory(save);
                 File.WriteAllBytes(
                     Path.Combine(save, doc.Id + ".json"),
-                    Json.ToBytes(new ExternalPrediction(doc.Id, request.Engine, ocrPages), indented: false)
+                    Json.ToBytes(
+                        new ExternalPrediction(doc.Id, request.Engine, ocrPages),
+                        indented: false
+                    )
                 );
             }
         }

@@ -91,6 +91,9 @@ public sealed record DocumentSpec
     public IReadOnlyList<string> HardCases { get; init; } = [];
 
     /// <summary>For the <c>vat_mismatch</c> hard case: the (wrong) VAT total printed.</summary>
+    /// <summary>Whether the totals show a VAT breakdown table (rate, net, VAT, gross per rate).</summary>
+    public bool VatTable { get; init; }
+
     public Money? PrintedVatTotal { get; init; }
 
     public string? SupplierId { get; init; }

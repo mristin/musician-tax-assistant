@@ -25,6 +25,9 @@ public enum Purpose
     BookingCommission,
     Software,
     Advertising,
+
+    /// <summary>Phone, internet, office supplies and postage.</summary>
+    Office,
     Subcontractor,
     Insurance,
     SocialInsurance,
@@ -197,6 +200,12 @@ public sealed record PaymentEvent
     public required Money Amount { get; init; }
 
     public required IReadOnlyList<PaymentAllocation> Allocations { get; init; }
+
+    /// <summary>
+    /// For a payment in a foreign currency booked on the musician's EUR account: the EUR
+    /// amount on the statement (signed like <see cref="Amount"/>). Null otherwise.
+    /// </summary>
+    public Money? BookedAmount { get; init; }
 
     /// <summary>The musician's account; null for cash and non-payments.</summary>
     public string? AccountIban { get; init; }

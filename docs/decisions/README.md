@@ -7,3 +7,15 @@ D1–D15 are in DESIGN.md §10. Later decisions are one file each.
 | D16 | Drop PDFsharp; embed CII XML with our own incremental PDF update | [0016-no-pdfsharp.md](0016-no-pdfsharp.md) |
 | D17 | Bundle font subsets; rename Liberation subsets | [0017-font-subsets.md](0017-font-subsets.md) |
 | D18 | Visibility of degraded tokens is computed from parameters, not pixels | [0018-analytic-visibility.md](0018-analytic-visibility.md) |
+| D19 | Direction follows from the subtype; the user profile decides incoming vs. outgoing | [0019-direction-from-subtype.md](0019-direction-from-subtype.md) |
+| D20 | Payment status is not a classification head (reconciliation decides it) | [0020-no-payment-status-head.md](0020-no-payment-status-head.md) |
+| D21 | Words only the generator prints are removed before features | [0021-generator-only-words.md](0021-generator-only-words.md) |
+| D22 | A LightGBM word tagger replaces the CRF baseline; rows are rebuilt from geometry | [0022-tagger-instead-of-crf.md](0022-tagger-instead-of-crf.md) |
+| D23 | The constraint checks choose readings by exact enumeration, not with CP-SAT | [0023-enumeration-instead-of-cp-sat.md](0023-enumeration-instead-of-cp-sat.md) |
+| D24 | Templates are found with IDF-weighted word sets and single linkage, not MinHash and HDBSCAN | [0024-weighted-jaccard-single-linkage.md](0024-weighted-jaccard-single-linkage.md) |
+| D25 | Payments are assigned one-to-one, best score first, without min-cost flow | [0025-greedy-one-to-one-assignment.md](0025-greedy-one-to-one-assignment.md) |
+| D26 | XLSX export is written by a small in-house writer, not DocumentFormat.OpenXml or ClosedXML | [0026-minimal-xlsx-writer.md](0026-minimal-xlsx-writer.md) |
+| D27 | Exchange rates come from the ECB, fetched only on an explicit command | [0027-ecb-rates-opt-in-fetch.md](0027-ecb-rates-opt-in-fetch.md) |
+| D28 | Partial and combined payments are matched by unique subset sums after the 1:1 pass | [0028-subset-sum-payments.md](0028-subset-sum-payments.md) |
+| D29 | Unpaid documents and cancellations are decided in the tax draft, not by a model | [0029-payment-status-and-signs.md](0029-payment-status-and-signs.md) |
+| D30 | A held-out validation family for choosing settings on unseen layouts | [0030-validation-unseen-template.md](0030-validation-unseen-template.md) |

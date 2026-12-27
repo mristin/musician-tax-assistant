@@ -1,0 +1,254 @@
+using MusicianTax.Schema;
+using MusicianTax.Tax;
+
+namespace MusicianTax.UnitTests;
+
+public class TaxTests
+{
+    private static readonly TaxMapping Mapping = new()
+    {
+        Id = "test",
+        Version = "0.1.0",
+        TaxYear = 2026,
+        Status = "unreviewed",
+        Note = "",
+        Positions =
+        [
+            new TaxPosition("income.services", "Honorare", "income", ["performance_fee"]),
+            new TaxPosition("expense.material", "Noten", "expense", ["sheet_music"]),
+        ],
+    };
+
+    private static Money Eur(long m) => new(m, Currency.Eur);
+
+    [Fact]
+    public void Drafts_count_each_transaction_once_and_explain_exclusions()
+    {
+        var day = new DateOnly(2026, 3, 1);
+        DraftItem[] items =
+        [
+            new(
+                "pdf",
+                "expense",
+                "sheet_music",
+                day,
+                null,
+                Eur(10000),
+                Eur(700),
+                Eur(10700),
+                true,
+                "t1"
+            ),
+            new(
+                "scan",
+                "expense",
+                "sheet_music",
+                day,
+                null,
+                Eur(10000),
+                Eur(700),
+                Eur(10700),
+                false,
+                "t1"
+            ),
+            new(
+                "gig",
+                "income",
+                "performance_fee",
+                new DateOnly(2025, 12, 20),
+                day,
+                null,
+                null,
+                Eur(50000),
+                true,
+                "t2"
+            ),
+            new(
+                "old",
+                "income",
+                "performance_fee",
+                new DateOnly(2025, 12, 20),
+                null,
+                null,
+                null,
+                Eur(1000),
+                true,
+                "t3"
+            ),
+            new(
+                "usd",
+                "expense",
+                "sheet_music",
+                day,
+                null,
+                null,
+                null,
+                new Money(500, Currency.Usd),
+                true,
+                "t4"
+            ),
+            new("todo", "expense", "sheet_music", day, null, null, null, Eur(100), false, "t5"),
+        ];
+        var d = TaxDraftBuilder.Build(Mapping, items, includeUnreviewed: false);
+        var material = d.Lines.Single(l => l.Key == "expense.material");
+        Assert.Equal((10000L, 700L, 10700L), (material.Net, material.Vat, material.Gross));
+        Assert.Equal(["pdf"], material.Documents);
+
+        // Paid in the tax year, invoiced in the year before: the payment date counts.
+        Assert.Equal(50000, d.Lines.Single(l => l.Key == "income.services").Gross);
+        Assert.Contains(new VatLine("input", "7%", 10000, 700), d.Vat);
+        Assert.Contains(d.Excluded, e =>
+            e.Document == "scan" && e.Reason == "same transaction as pdf"
+        );
+        Assert.Contains(d.Excluded, e =>
+            e.Document == "old" && e.Reason.Contains("2025", StringComparison.Ordinal)
+        );
+        Assert.Contains(d.Excluded, e =>
+            e.Document == "usd" && e.Reason.Contains("USD", StringComparison.Ordinal)
+        );
+        Assert.Contains(d.Excluded, e => e.Document == "todo" && e.Reason == "not reviewed");
+        Assert.Contains(d.Warnings, w =>
+            w.StartsWith("mapping_unreviewed", StringComparison.Ordinal)
+        );
+        Assert.Contains("ENTWURF", TaxDraftBuilder.ToMarkdown(d), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Shipped_mapping_loads_and_stays_unreviewed_until_signed()
+    {
+        var m = Json.Read<TaxMapping>(RepoPaths.Combine("mappings", "de", "euer-2026.json"));
+        Assert.Equal(SchemaVersions.TaxDraft, m.SchemaVersion);
+        Assert.True(m.Status == "unreviewed" || m.ReviewedBy is { Length: > 0 });
+        var keys = m.Positions.SelectMany(p => p.Purposes.Select(x => (p.Direction, x))).ToList();
+        Assert.Equal(keys.Count, keys.Distinct().Count());
+    }
+}
+
+public class TaxDraftSignAndCurrencyTests
+{
+    private static readonly TaxMapping Mapping = new()
+    {
+        Id = "test",
+        Version = "0.1.0",
+        TaxYear = 2026,
+        Status = "unreviewed",
+        Note = "",
+        Positions =
+        [
+            new TaxPosition("income.services", "Honorare", "income", ["performance_fee"]),
+            new TaxPosition("expense.software", "Software", "expense", ["software"]),
+        ],
+    };
+
+    private static readonly DateOnly Day = new(2026, 5, 4);
+
+    private static DraftItem Gig(string id, long net, long vat, bool reverses = false) =>
+        new(
+            id,
+            "income",
+            "performance_fee",
+            Day,
+            null,
+            new Money(net, Currency.Eur),
+            new Money(vat, Currency.Eur),
+            new Money(net + vat, Currency.Eur),
+            true,
+            id,
+            Reverses: reverses
+        );
+
+    [Fact]
+    public void A_cancellation_is_subtracted_however_it_is_printed()
+    {
+        // The Storno prints positive amounts; it still cancels the invoice.
+        var d = TaxDraftBuilder.Build(
+            Mapping,
+            [Gig("invoice", 50000, 3500), Gig("storno", 50000, 3500, reverses: true)],
+            includeUnreviewed: false
+        );
+        Assert.Equal(0, d.Lines.Single(l => l.Key == "income.services").Gross);
+        Assert.Equal(0, d.Vat.Where(v => v.Side == "output").Sum(v => v.Vat));
+
+        var negative = TaxDraftBuilder.Build(Mapping, [Gig("credit", -20000, -1400)], false);
+        Assert.Equal(-21400, negative.Lines.Single(l => l.Key == "income.services").Gross);
+    }
+
+    [Fact]
+    public void A_document_without_a_payment_on_covering_statements_is_left_out()
+    {
+        var unpaid = Gig("open", 10000, 700) with { Payment = PaymentStatus.NotFound };
+        var d = TaxDraftBuilder.Build(Mapping, [unpaid], false);
+        Assert.Equal(0, d.Lines.Single(l => l.Key == "income.services").Gross);
+        Assert.Contains(
+            "no payment found",
+            Assert.Single(d.Excluded).Reason,
+            StringComparison.Ordinal
+        );
+    }
+
+    private static DraftItem Plugin(Money? paidEur) =>
+        new(
+            "plugin",
+            "expense",
+            "software",
+            Day,
+            Day,
+            null,
+            null,
+            new Money(9900, Currency.Usd),
+            true,
+            "plugin",
+            PaymentStatus.Paid,
+            PaidEur: paidEur
+        );
+
+    [Fact]
+    public void Foreign_currency_uses_the_booked_amount_then_the_reference_rate()
+    {
+        var rates = new ExchangeRateTable(
+            new ExchangeRateSet
+            {
+                Source = "test rates",
+                Days = [new DailyRates(Day, new Dictionary<string, decimal> { ["USD"] = 1.1m })],
+            }
+        );
+        var booked = TaxDraftBuilder.Build(
+            Mapping,
+            [Plugin(new Money(-9310, Currency.Eur))],
+            false,
+            rates
+        );
+        var c = Assert.Single(booked.Contributions);
+        Assert.Equal(9310, c.Gross);
+        Assert.Contains("booked", c.Conversion, StringComparison.Ordinal);
+
+        var byRate = TaxDraftBuilder.Build(Mapping, [Plugin(null)], false, rates);
+        Assert.Equal(9000, Assert.Single(byRate.Contributions).Gross);
+
+        var none = TaxDraftBuilder.Build(Mapping, [Plugin(null)], false);
+        Assert.Contains(
+            "mtax fx fetch",
+            Assert.Single(none.Excluded).Reason,
+            StringComparison.Ordinal
+        );
+    }
+
+    [Fact]
+    public void Statement_coverage_merges_adjacent_periods()
+    {
+        static DocumentFields Statement(DateOnly from, DateOnly to) =>
+            Fixtures.EmptyFields() with
+            {
+                ServicePeriodStart = new FieldValue<DateOnly>.Present(from, "", []),
+                ServicePeriodEnd = new FieldValue<DateOnly>.Present(to, "", []),
+            };
+        var coverage = StatementCoverage.Of([
+            Statement(new DateOnly(2026, 7, 1), new DateOnly(2026, 12, 31)),
+            Statement(new DateOnly(2026, 1, 1), new DateOnly(2026, 6, 30)),
+        ]);
+        Assert.Single(coverage);
+        Assert.True(
+            StatementCoverage.Covers(coverage, new DateOnly(2026, 3, 1), new DateOnly(2026, 12, 31))
+        );
+    }
+}

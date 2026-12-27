@@ -107,14 +107,22 @@ public sealed class FixtureTests : IClassFixture<FixtureTests.Generated>
         try
         {
             CopyDirectory(_generated.Dir, copy);
-            var doc = Json.ReadJsonLines<DocumentRecord>(Path.Combine(copy, "documents.jsonl"))
-                .First(d => d.Kind == DocumentKind.Native);
-            var path = Path.Combine(copy, "annotations", doc.Id + ".json");
-            var node = JsonNode.Parse(File.ReadAllText(path))!;
-            var token = node["tokens"]!
-                .AsArray()
-                .First(t => t!["role"]!.GetValue<string>() == "value")!;
-            token["box"]!["x0"] = token["box"]!["x0"]!.GetValue<double>() + 0.05;
+            // The first native document with a value token (out-of-scope documents have none).
+            var (path, node, token) = Json.ReadJsonLines<DocumentRecord>(
+                    Path.Combine(copy, "documents.jsonl")
+                )
+                .Where(d => d.Kind == DocumentKind.Native)
+                .Select(d =>
+                {
+                    var p = Path.Combine(copy, "annotations", d.Id + ".json");
+                    var n = JsonNode.Parse(File.ReadAllText(p))!;
+                    var t = n["tokens"]!
+                        .AsArray()
+                        .FirstOrDefault(t => t!["role"]!.GetValue<string>() == "value");
+                    return (p, n, t);
+                })
+                .First(x => x.t is not null);
+            token!["box"]!["x0"] = token["box"]!["x0"]!.GetValue<double>() + 0.05;
             File.WriteAllBytes(path, Json.ToBytes(node));
             var gates = DatasetValidator.Validate(copy);
             Assert.Equal(

@@ -23,7 +23,57 @@ public static class Program
           mtax ingest eval <dataset> [--split <s>[,<s>…]] [--engine paddle|text]
                            [--predictions <dir> --engine <label>] [--save-predictions <dir>] [--kind <k>[,<k>…]] [--threads <n>] [--limit <n>]
                                                score ingestion against the annotations
+          mtax ingest batch <dataset> --out <dir> [--split <s>[,<s>…]] [--threads <n>] [--no-ocr]
+                                               ingest every document into <dir>/<doc_id>.json (resumable)
           OCR options: --dpi <n> --det-max-side <n> --word-height <f> --unclip <f> --box-threshold <f>
+          mtax features export <dataset> --ingested <dir> --out <dir>
+                                               vocabulary from train; TF-IDF, dense features and labels per split
+          mtax classify file <file.pdf|file.xml|ingested.json> [--profile <profile.json>] [--model <dir>] [--linear] [--out <file.json>]
+                                               classify one document (OCR options apply to PDFs)
+          mtax classify eval <dataset> --ingested <dir> [--split <s>[,<s>…]] [--model <dir>] [--linear] [--label <l>] [--threads <n>] [--skip-missing]
+                                               score the classifier against the dataset's labels
+          mtax classify check --features <dir> --expected <file.npy> [--split <s>] [--model <dir>]
+                                               equivalence test: C# scores against the training script's
+          mtax extract export <dataset> --ingested <dir> --out <dir> [--classifier <dir>]
+                                               word graphs, features and labels per split for training
+          mtax extract file <file.pdf|file.xml|ingested.json> [--profile <profile.json>] [--model <dir>] [--rules] [--out <file.json>]
+                                               extract the fields of one document
+          mtax extract eval <dataset> --ingested <dir> [--split <s>[,<s>…]] [--model <dir>] [--rules] [--label <l>] [--threads <n>] [--skip-missing]
+                                               score extracted fields against the annotations
+          mtax extract check --features <dir> --expected <file.npy> [--expected-edges <file.npy>] [--split <s>] [--model <dir>]
+                                               equivalence test: C# tagger outputs against the training script's
+          mtax check file <file.pdf|file.xml|ingested.json> [--profile <profile.json>] [--model <dir>] [--out <file.json>]
+                                               check the amounts and dates of one document
+          mtax check eval <dataset> --ingested <dir> [--split <s>[,<s>…]] [--model <dir>] [--label <l>] [--threads <n>]
+                                               score the checks against the annotations
+          mtax template fingerprint <ingested.json>
+                                               print the layout fingerprint of a document
+          mtax template eval <dataset> --ingested <dir> [--split <s>[,<s>…]] [--threshold <t>] [--model <dir>] [--label <l>]
+                                               score template discovery and transfer
+          mtax reconcile train <dataset> --out <dir> [--thresholds <evidence>,<lines>,<payment>]
+                                               fit the pair models on the train annotations
+          mtax reconcile eval <dataset> [--ingested <dir>] [--split <s>[,<s>…]] [--model <dir>] [--label <l>]
+                                               score grouping, duplicates and payment matching
+          mtax calibrate fit <dataset> --ingested <dir> [--out <dir>]
+                                               fit conformal sets and field calibration on the calibration split
+          mtax calibrate eval <dataset> --ingested <dir> [--split <s>[,<s>…]] [--model <dir>] [--label <l>]
+                                               score coverage, calibration and review priority
+          mtax archive init <dir>              create an archive (SQLite store and folders)
+          mtax archive add <dir> <file>…       read, classify, extract, check and store files
+          mtax archive list <dir> [--by-risk]  list documents (riskiest unreviewed first)
+          mtax archive show <dir> <id>         print a document's fields (JSON)
+          mtax archive correct <dir> <id> [--set <field>=<value>]…
+                                               correct header fields, mark reviewed, learn the template
+          mtax archive export <dir> <file.csv|file.xlsx>
+          mtax archive backup <dir> <file.zip> / mtax archive restore <file.zip> <empty dir>
+          mtax archive audit <dir>             print the audit log
+          mtax tax draft <archive> [--mapping <file>] [--include-unreviewed] [--rates <rates.json>] [--out <draft.json>]
+                                               a tax draft (never for filing as it stands)
+          mtax tax eval <dataset> --ingested <dir> [--split <s>[,<s>…]] [--label <l>] [--details <file.jsonl>]
+                                               drafts from the pipeline against drafts from the annotations
+          mtax fx fetch --out <rates.json> [--period today|90d|all]
+                                               download ECB reference rates (the only network access)
+          mtax fx show <rates.json> --currency <ISO> --date <yyyy-mm-dd> [--amount <n>]
           mtax schema export --out <dir>       write the JSON schemas
         """;
 
@@ -65,8 +115,133 @@ public static class Program
                 "file" => IngestCommands.File(rest),
                 "eval" => IngestCommands.Eval(rest),
                 "pages" => IngestCommands.Pages(rest),
+                "batch" => IngestCommands.Batch(rest),
                 _ => throw new UsageException($"Unknown command: ingest {args[1]}"),
             };
+        }
+
+        if (args.Length >= 2 && args[0] == "classify")
+        {
+            var rest = new Args(args[2..]);
+            return args[1] switch
+            {
+                "file" => ClassifyCommands.File(rest),
+                "eval" => ClassifyCommands.Eval(rest),
+                "check" => ClassifyCommands.Check(rest),
+                _ => throw new UsageException($"Unknown command: classify {args[1]}"),
+            };
+        }
+
+        if (args.Length >= 2 && args[0] == "tax")
+        {
+            var rest = new Args(args[2..]);
+            return args[1] switch
+            {
+                "draft" => TaxCommands.Draft(rest),
+                "eval" => TaxCommands.Eval(rest),
+                _ => throw new UsageException($"Unknown command: tax {args[1]}"),
+            };
+        }
+
+        if (args.Length >= 2 && args[0] == "archive")
+        {
+            var rest = new Args(args[2..]);
+            return args[1] switch
+            {
+                "init" => ArchiveCommands.Init(rest),
+                "add" => ArchiveCommands.Add(rest),
+                "list" => ArchiveCommands.List(rest),
+                "show" => ArchiveCommands.Show(rest),
+                "correct" => ArchiveCommands.Correct(rest),
+                "export" => ArchiveCommands.Export(rest),
+                "backup" => ArchiveCommands.Backup(rest),
+                "restore" => ArchiveCommands.Restore(rest),
+                "audit" => ArchiveCommands.Audit(rest),
+                _ => throw new UsageException($"Unknown command: archive {args[1]}"),
+            };
+        }
+
+        if (args.Length >= 2 && args[0] == "fx")
+        {
+            var rest = new Args(args[2..]);
+            return args[1] switch
+            {
+                "fetch" => FxCommands.Fetch(rest),
+                "show" => FxCommands.Show(rest),
+                _ => throw new UsageException($"Unknown command: fx {args[1]}"),
+            };
+        }
+
+        if (args.Length >= 2 && args[0] == "calibrate")
+        {
+            var rest = new Args(args[2..]);
+            return args[1] switch
+            {
+                "fit" => CalibrateCommands.Fit(rest),
+                "eval" => CalibrateCommands.Eval(rest),
+                _ => throw new UsageException($"Unknown command: calibrate {args[1]}"),
+            };
+        }
+
+        if (args.Length >= 2 && args[0] == "reconcile")
+        {
+            var rest = new Args(args[2..]);
+            return args[1] switch
+            {
+                "train" => ReconcileCommands.Train(rest),
+                "eval" => ReconcileCommands.Eval(rest),
+                _ => throw new UsageException($"Unknown command: reconcile {args[1]}"),
+            };
+        }
+
+        if (args.Length >= 2 && args[0] == "template")
+        {
+            var rest = new Args(args[2..]);
+            return args[1] switch
+            {
+                "fingerprint" => TemplateCommands.Fingerprint(rest),
+                "eval" => TemplateCommands.Eval(rest),
+                _ => throw new UsageException($"Unknown command: template {args[1]}"),
+            };
+        }
+
+        if (args.Length >= 2 && args[0] == "check")
+        {
+            var rest = new Args(args[2..]);
+            return args[1] switch
+            {
+                "file" => CheckCommands.File(rest),
+                "eval" => CheckCommands.Eval(rest),
+                _ => throw new UsageException($"Unknown command: check {args[1]}"),
+            };
+        }
+
+        if (args.Length >= 2 && args[0] == "extract")
+        {
+            var rest = new Args(args[2..]);
+            return args[1] switch
+            {
+                "export" => ExtractCommands.Export(rest),
+                "file" => ExtractCommands.File(rest),
+                "eval" => ExtractCommands.Eval(rest),
+                "check" => ExtractCommands.Check(rest),
+                _ => throw new UsageException($"Unknown command: extract {args[1]}"),
+            };
+        }
+
+        if (args.Length >= 2 && args[0] == "features" && args[1] == "export")
+        {
+            var rest = new Args(args[2..]);
+            var manifest = Features.FeatureExport.Run(
+                rest.Positional(0),
+                rest.Required("--ingested"),
+                rest.Required("--out"),
+                msg => Console.Error.WriteLine(msg)
+            );
+            Console.WriteLine(
+                $"{manifest.Documents.Values.Sum()} documents, text dimension {manifest.TextDimension}, {manifest.DenseNames.Count} dense features, {manifest.Missing.Count} without an ingested record → {rest.Required("--out")}"
+            );
+            return manifest.Missing.Count == 0 ? 0 : 1;
         }
 
         if (args.Length >= 2 && args[0] == "schema" && args[1] == "export")
@@ -229,6 +404,7 @@ internal sealed class Args
     private readonly Dictionary<string, string> _options = new(StringComparer.Ordinal);
     private readonly HashSet<string> _flags = new(StringComparer.Ordinal);
     private readonly List<string> _positionals = [];
+    private readonly List<(string Key, string Value)> _all = [];
 
     public Args(string[] args)
     {
@@ -239,10 +415,20 @@ internal sealed class Args
                 if (
                     i + 1 < args.Length
                     && !args[i + 1].StartsWith("--", StringComparison.Ordinal)
-                    && args[i] is not ("--json-only" or "--no-ocr")
+                    && args[i]
+                        is not (
+                            "--json-only"
+                            or "--no-ocr"
+                            or "--linear"
+                            or "--skip-missing"
+                            or "--rules"
+                            or "--by-risk"
+                            or "--include-unreviewed"
+                        )
                 )
                 {
-                    _options[args[i]] = args[++i];
+                    _options[args[i]] = args[i + 1];
+                    _all.Add((args[i], args[++i]));
                 }
                 else
                 {
@@ -262,6 +448,12 @@ internal sealed class Args
     public string? Optional(string key) => _options.GetValueOrDefault(key);
 
     public bool Flag(string key) => _flags.Contains(key);
+
+    /// <summary>Every value of an option given more than once, in order.</summary>
+    public IReadOnlyList<string> All(string key) =>
+        [.. _all.Where(o => o.Key == key).Select(o => o.Value)];
+
+    public int PositionalCount => _positionals.Count;
 
     public string Positional(int i) =>
         i < _positionals.Count ? _positionals[i] : throw new UsageException("Missing argument.");

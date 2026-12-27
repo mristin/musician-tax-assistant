@@ -101,7 +101,7 @@ public static class DiscrepancyCheck
     internal static string Squash(string s)
     {
         var sb = new StringBuilder(s.Length);
-        foreach (var c in s.Normalize(NormalizationForm.FormC))
+        foreach (var c in UnicodeNormalizer.ToNfc(s))
         {
             if (!char.IsWhiteSpace(c))
             {

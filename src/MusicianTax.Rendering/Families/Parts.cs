@@ -41,6 +41,21 @@ public sealed class RenderContext
 
     public bool Hard(string name) => Spec.HardCases.Contains(name);
 
+    /// <summary>
+    /// Whether VAT amounts are printed: under standard treatment, and on the deliberately
+    /// inconsistent documents that print VAT next to a "no VAT" statement.
+    /// </summary>
+    public bool ShowsVat =>
+        Txn.PrintedVatTreatment == PrintedVatTreatment.Standard || Hard("vat_despite_exemption");
+
+    /// <summary>Whether the totals carry a VAT breakdown table.</summary>
+    public bool VatTable =>
+        Spec.VatTable
+        && ShowsVat
+        && Spec.PrintedVatTotal is null
+        && !Hard("two_totals")
+        && !Hard("correction_overlay");
+
     /// <summary>The (possibly deliberately wrong) VAT total that is printed.</summary>
     public Money PrintedVat => Spec.PrintedVatTotal ?? Txn.VatTotal;
 }
@@ -389,7 +404,13 @@ public static class Parts
         var fmt = ctx.Fmt;
         var f = ctx.Font;
         var lh = Composer.LineHeight(size);
-        var showVat = t.PrintedVatTreatment == PrintedVatTreatment.Standard;
+        var showVat = ctx.ShowsVat;
+        var table = ctx.VatTable;
+        if (table)
+        {
+            VatBreakdownTable(c, ctx, labelX, right, size);
+        }
+
         var rows = new List<(string Label, string Value, string? Field, bool Bold)>();
         if (t.PricingMode == PricingMode.Net)
         {
@@ -411,6 +432,10 @@ public static class Parts
                             false
                         )
                     );
+                }
+                else if (table)
+                {
+                    rows.Add((ctx.L("vat"), fmt.Money(t.VatTotal), FieldPaths.VatTotal, false));
                 }
                 else
                 {
@@ -446,6 +471,12 @@ public static class Parts
                         FieldPaths.VatTotal,
                         false
                     )
+                );
+            }
+            else if (table)
+            {
+                rows.Add(
+                    (ctx.L("vat_contained"), fmt.Money(t.VatTotal), FieldPaths.VatTotal, false)
                 );
             }
             else
@@ -564,6 +595,59 @@ public static class Parts
         }
     }
 
+    /// <summary>
+    /// A VAT breakdown table between <paramref name="left"/> and <paramref name="right"/>:
+    /// rate, net, VAT and gross of every VAT group, each cell labelled.
+    /// </summary>
+    public static void VatBreakdownTable(
+        Composer c,
+        RenderContext ctx,
+        double left,
+        double right,
+        double size
+    )
+    {
+        var t = ctx.Txn;
+        var fmt = ctx.Fmt;
+        var width = Math.Max(right - left, 150);
+        var x = right - width;
+        var cols = new List<Column>
+        {
+            new(ctx.L("vat_rate"), width * 0.19, Align.Right),
+            new(ctx.L("net"), width * 0.27, Align.Right),
+            new(ctx.L("vat"), width * 0.27, Align.Right),
+            new(ctx.L("gross"), width * 0.27, Align.Right),
+        };
+        var rows = t
+            .VatGroups.Select(
+                (g, i) =>
+                    new[]
+                    {
+                        new Cell(fmt.Percent(g.Rate), Tag.Value(FieldPaths.Vat(i, "rate"))),
+                        new Cell(fmt.Money(g.Net, false), Tag.Value(FieldPaths.Vat(i, "net"))),
+                        new Cell(fmt.Money(g.Vat, false), Tag.Value(FieldPaths.Vat(i, "vat"))),
+                        new Cell(fmt.Money(g.Gross, false), Tag.Value(FieldPaths.Vat(i, "gross"))),
+                    }
+            )
+            .ToList();
+        c.EnsureSpace((rows.Count + 1) * Composer.LineHeight(size) + 10);
+        c.Table(
+            cols,
+            rows,
+            new TableStyle
+            {
+                Font = ctx.Font,
+                Size = Math.Min(size, 8.5),
+                Padding = 1.5,
+                Grid = (ctx.Spec.Style.LogoSeed & 1) == 0,
+                RuleColor = "#999999",
+                HeaderBold = false,
+            },
+            x: x
+        );
+        c.Gap(4);
+    }
+
     /// <summary>The printed VAT treatment note, if the treatment prints one.</summary>
     public static void VatNote(
         Composer c,
@@ -574,6 +658,11 @@ public static class Parts
     )
     {
         var text = Labels.VatTreatment(ctx.Txn.PrintedVatTreatment, ctx.Locale);
+        if (ctx.Hard("vat_despite_exemption") && ctx.ShowsVat && text.Length > 0)
+        {
+            c.NoteHardCase("vat_despite_exemption");
+        }
+
         if (text.Length == 0)
         {
             return;

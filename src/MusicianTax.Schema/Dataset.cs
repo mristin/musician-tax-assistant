@@ -5,6 +5,9 @@ public static class Splits
 {
     public const string Train = "train";
     public const string Validation = "validation";
+
+    /// <summary>Validation on a layout family that no other non-test split trains on.</summary>
+    public const string ValidationUnseenTemplate = "validation_unseen_template";
     public const string Calibration = "calibration";
     public const string TestIid = "test_iid";
     public const string TestUnseenSupplier = "test_unseen_supplier";
@@ -16,6 +19,7 @@ public static class Splits
     [
         Train,
         Validation,
+        ValidationUnseenTemplate,
         Calibration,
         TestIid,
         TestUnseenSupplier,
@@ -31,6 +35,13 @@ public static class Splits
     /// <summary>Whether worlds of this split may use held-out layout families.</summary>
     public static bool UsesHeldOutFamilies(string split) =>
         split is TestUnseenTemplate or TestUnseenJoint;
+
+    /// <summary>
+    /// Whether worlds of this split may use the validation family (held out from training):
+    /// all of <see cref="ValidationUnseenTemplate"/> and half of the calibration worlds.
+    /// </summary>
+    public static bool UsesValidationFamilies(string split) =>
+        split is ValidationUnseenTemplate or Calibration;
 }
 
 /// <summary>One row of <c>splits.jsonl</c>.</summary>
@@ -68,4 +79,7 @@ public sealed record DatasetManifest
     public required IReadOnlyList<string> HeldOutSuppliers { get; init; }
 
     public required IReadOnlyList<string> HeldOutFamilies { get; init; }
+
+    /// <summary>Families held out from training for validation and calibration (not for test).</summary>
+    public IReadOnlyList<string> ValidationFamilies { get; init; } = [];
 }

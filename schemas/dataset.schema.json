@@ -48,6 +48,12 @@
       "items": {
         "type": "string"
       }
+    },
+    "validation_families": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
     }
   },
   "required": [

@@ -6,10 +6,10 @@ namespace MusicianTax.Synthesis;
 public sealed record SynthesisConfig
 {
     /// <summary>The generator's major version: part of every stable ID.</summary>
-    public const int GeneratorMajor = 1;
+    public const int GeneratorMajor = 2;
 
     /// <summary>The full generator version written into <c>dataset.json</c>.</summary>
-    public const string GeneratorVersion = "1.0.0";
+    public const string GeneratorVersion = "2.0.0";
 
     public required string Name { get; init; }
 
@@ -41,6 +41,22 @@ public sealed record SynthesisConfig
 
     /// <summary>Share of documents with a deliberate hard case.</summary>
     public double HardCaseShare { get; init; } = 0.08;
+
+    /// <summary>
+    /// Share of small-business invoices that print VAT anyway, next to their "no VAT" note
+    /// (deliberately inconsistent; research §9.2 proposes 1–2 % of outgoing invoices).
+    /// </summary>
+    public double VatDespiteExemptionShare { get; init; } = 0.03;
+
+    /// <summary>
+    /// Extra share of invoices and receipts with VAT that print a wrong VAT amount
+    /// (deliberately inconsistent, so the constraint checks have conflicts to find).
+    /// Drawn before the general hard cases; 0 draws nothing.
+    /// </summary>
+    public double VatMismatchShare { get; init; }
+
+    /// <summary>Share of training worlds whose issuers print in mixed layout families.</summary>
+    public double MixedLayoutTrainShare { get; init; }
 
     public int SupplierPoolSize { get; init; } = 80;
 

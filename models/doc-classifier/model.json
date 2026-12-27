@@ -1,0 +1,257 @@
+{
+  "model_version": "m2-b4f31b9d9ead",
+  "kind": "linear_svm",
+  "dataset": "corpus-v1",
+  "vocabulary_hash": "532af6291bac339fab2807d9557c442c99f5c4926b3bf4f40074835fb5f40c48",
+  "dense_names": [
+    "pages",
+    "landscape_share",
+    "log_words",
+    "words_per_page",
+    "ocr_page_share",
+    "mean_ocr_confidence",
+    "numeric_share",
+    "amount_share",
+    "date_share",
+    "percent_share",
+    "currency_share",
+    "table_line_share",
+    "log_table_lines",
+    "valid_iban_count",
+    "valid_vat_id_count",
+    "bold_share",
+    "top_fifth_share",
+    "bottom_fifth_share",
+    "lines_per_page",
+    "words_per_line",
+    "english_share",
+    "german_share",
+    "einvoice",
+    "einvoice_380",
+    "einvoice_381",
+    "einvoice_384",
+    "has_profile",
+    "self_name",
+    "self_first_y",
+    "self_first_x",
+    "self_letterhead",
+    "self_address_window",
+    "self_footer",
+    "log_self_mentions",
+    "self_iban",
+    "self_tax_id"
+  ],
+  "heads": {
+    "class": {
+      "labels": [
+        "administrative",
+        "bank_statement",
+        "contract",
+        "insurance",
+        "invoice",
+        "receipt",
+        "royalty_statement"
+      ],
+      "c": 0.3,
+      "validation_macro_f1_by_c": {
+        "0.03": 0.99069,
+        "0.1": 0.99305,
+        "0.3": 0.99449,
+        "1.0": 0.99449,
+        "3.0": 0.99449,
+        "10.0": 0.99449
+      },
+      "weights": "svm_class.npy",
+      "weights_sha256": "ffea0bcf9316c52ecc9cb6467a3dbc67f48540e18ee618597da845ee5dfec8f4",
+      "bias": [
+        -0.9145983286836522,
+        -0.6267528478005955,
+        -0.8370769172671746,
+        -0.91872630326633,
+        -0.3356222558655143,
+        -0.5751425310776033,
+        -0.7909586584919505
+      ]
+    },
+    "subtype": {
+      "labels": [
+        "account_statement",
+        "cancellation",
+        "contribution_notice",
+        "credit_note",
+        "distribution_statement",
+        "hotel_folio",
+        "invoice_incoming",
+        "invoice_outgoing",
+        "performance_contract",
+        "policy_schedule",
+        "premium_notice",
+        "taxi_receipt",
+        "teaching_agreement",
+        "till_receipt",
+        "travel_ticket"
+      ],
+      "c": 10.0,
+      "validation_macro_f1_by_c": {
+        "0.03": 0.91298,
+        "0.1": 0.98935,
+        "0.3": 0.98795,
+        "1.0": 0.99092,
+        "3.0": 0.99092,
+        "10.0": 0.99227
+      },
+      "weights": "svm_subtype.npy",
+      "weights_sha256": "8dd41d51b157161048b94b483766536237236bd10e2e495326142f7801b481cb",
+      "bias": [
+        -0.6800982482453017,
+        -0.8685713619867839,
+        -0.938951560721651,
+        -0.9041267519533878,
+        -0.8271922250581567,
+        -0.9579894247759642,
+        -0.5384941772391497,
+        -0.7873142650625681,
+        -0.9041785849703872,
+        -1.0090428590120597,
+        -1.0372433234211749,
+        -0.9037357964124973,
+        -1.0084376733761713,
+        -1.1646436773231434,
+        -0.9835364714682107
+      ]
+    },
+    "purpose": {
+      "labels": [
+        "accessories",
+        "accommodation",
+        "advertising",
+        "instrument",
+        "insurance",
+        "mixed",
+        "performance_fee",
+        "rehearsal_rental",
+        "repair",
+        "royalties",
+        "sheet_music",
+        "social_insurance",
+        "software",
+        "studio_rental",
+        "teaching_income",
+        "travel"
+      ],
+      "c": 0.1,
+      "validation_macro_f1_by_c": {
+        "0.03": 0.94186,
+        "0.1": 0.9979,
+        "0.3": 0.9979,
+        "1.0": 0.99417,
+        "3.0": 0.99417,
+        "10.0": 0.99417
+      },
+      "weights": "svm_purpose.npy",
+      "weights_sha256": "858444d18beac9bd810a5eb271a94ae16c0d8b16ae6147d245b59f9a358eba3e",
+      "bias": [
+        -0.8128325909607315,
+        -0.8360003133133035,
+        -0.928356354242154,
+        -0.9065911369481322,
+        -0.858586307970894,
+        -0.8467469984500016,
+        -0.6233215990657205,
+        -0.9163343950339624,
+        -0.879623003822816,
+        -0.7429287298838505,
+        -0.8730560091251908,
+        -0.871312825281749,
+        -0.8370458909987324,
+        -0.8980805599610425,
+        -0.7966570302325181,
+        -0.8044807483365369
+      ]
+    }
+  },
+  "fusion": {
+    "class": {
+      "labels": [
+        "administrative",
+        "bank_statement",
+        "contract",
+        "insurance",
+        "invoice",
+        "receipt",
+        "royalty_statement"
+      ],
+      "onnx": "fusion_class.onnx",
+      "onnx_sha256": "f7e2552d3016db9b1fbaba251083fbf3e570a659559276c861e10d584f30cda3"
+    }
+  },
+  "subtypes_of_class": {
+    "invoice": [
+      "invoice_incoming",
+      "invoice_outgoing",
+      "cancellation",
+      "credit_note"
+    ],
+    "insurance": [
+      "policy_schedule",
+      "premium_notice"
+    ],
+    "contract": [
+      "performance_contract",
+      "teaching_agreement"
+    ],
+    "receipt": [
+      "travel_ticket",
+      "taxi_receipt",
+      "hotel_folio",
+      "till_receipt"
+    ],
+    "bank_statement": [
+      "account_statement"
+    ],
+    "royalty_statement": [
+      "distribution_statement"
+    ],
+    "administrative": [
+      "contribution_notice"
+    ]
+  },
+  "out_of_scope": {
+    "k": 5,
+    "in_scope_accept": 0.95,
+    "threshold": 0.3454888885951789,
+    "data": "ood_data.npy",
+    "indices": "ood_indices.npy",
+    "indptr": "ood_indptr.npy",
+    "sha256": {
+      "data": "6d0449a8ee7f65ddae56da1974ff148c4c2eab120e56e16c66dd6bb8b4e5fc80",
+      "indices": "dec602969625db34a64cd306bb60c390cc0a3a1242fd5533781ac8d6883e7c3f",
+      "indptr": "9b7818c5b6989a4c25fd7447f0af6e0cba6f27dd8af197394234afd50433ef8a"
+    }
+  },
+  "training": {
+    "documents": {
+      "train": 2414,
+      "validation": 302,
+      "calibration": 304
+    },
+    "commit": "324f44f72a597486cfd0f2e99ddc982dc946248c-dirty",
+    "fusion_selection": {
+      "class": {
+        "validation_macro_f1_svm": 0.99449,
+        "validation_macro_f1_fusion": 1.0,
+        "shipped": true
+      },
+      "subtype": {
+        "validation_macro_f1_svm": 0.99227,
+        "validation_macro_f1_fusion": 0.98793,
+        "shipped": false
+      },
+      "purpose": {
+        "validation_macro_f1_svm": 0.9979,
+        "validation_macro_f1_fusion": 0.9923,
+        "shipped": false
+      }
+    }
+  }
+}

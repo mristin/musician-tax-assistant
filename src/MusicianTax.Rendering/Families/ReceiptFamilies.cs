@@ -348,7 +348,11 @@ public sealed class ReceiptQuittung : ILayoutFamily
         c.Y += lh;
         c.Rule(c.Y, c.Left + 110, c.Right, 0.4, "#888888");
         c.Gap(6);
-        if (t.PrintedVatTreatment == PrintedVatTreatment.Standard)
+        if (ctx.VatTable)
+        {
+            Parts.VatBreakdownTable(c, ctx, c.Left, c.Right, size);
+        }
+        else if (ctx.ShowsVat)
         {
             for (var i = 0; i < t.VatGroups.Count; i++)
             {

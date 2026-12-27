@@ -24,14 +24,27 @@ public sealed class WorldGenerator
 
     private readonly SynthesisConfig _config;
     private readonly SupplierPool _pool;
+
+    /// <summary>Test and validation families: never an issuer's house style.</summary>
     private readonly HashSet<string> _heldOutFamilies;
+    private readonly HashSet<string> _testFamilies;
+    private readonly HashSet<string> _validationFamilies;
 
     public WorldGenerator(SynthesisConfig config, SupplierPool pool)
     {
         _config = config;
         _pool = pool;
-        _heldOutFamilies = pool.HeldOutFamilies.ToHashSet(StringComparer.Ordinal);
+        _testFamilies = pool.HeldOutFamilies.ToHashSet(StringComparer.Ordinal);
+        _validationFamilies = pool.ValidationFamilies.ToHashSet(StringComparer.Ordinal);
+        _heldOutFamilies = [.. _testFamilies, .. _validationFamilies];
+        RateSet = SyntheticRates.For(config.Seed, config.TaxYear);
+        _rates = new ExchangeRateTable(RateSet);
     }
+
+    private readonly ExchangeRateTable _rates;
+
+    /// <summary>The fictional exchange rates foreign payments are booked at.</summary>
+    public ExchangeRateSet RateSet { get; }
 
     private ulong Seed => _config.Seed;
 
@@ -63,6 +76,8 @@ public sealed class WorldGenerator
         private int _docCounter;
         private int _partyCounter;
         private bool _englishCovered;
+        private bool _certificate20;
+        private Party? _foreignClient;
 
         public Context(WorldGenerator g, int index, string split)
         {
@@ -90,6 +105,19 @@ public sealed class WorldGenerator
         private BankAccount BusinessAccount => Musician.Account!;
 
         private bool UseHeldOutFamilies => Splits.UsesHeldOutFamilies(Split);
+
+        /// <summary>All validation-unseen worlds and every second calibration world.</summary>
+        private bool UseValidationFamilies =>
+            Split == Splits.ValidationUnseenTemplate
+            || (Split == Splits.Calibration && Index % 2 == 1);
+
+        /// <summary>
+        /// Training worlds whose issuers do not keep one house layout: the same issuer prints in
+        /// several families, so a model cannot lean on issuer-specific cues (edge cases, D27).
+        /// </summary>
+        private bool MixedLayouts =>
+            Split == Splits.Train
+            && Rng.For(_g.Seed, _path + "/edge").Chance(_g._config.MixedLayoutTrainShare);
 
         // ---- Build ------------------------------------------------------------------------
 
@@ -263,7 +291,9 @@ public sealed class WorldGenerator
             var name = Identities.PersonName(rng);
             var instrument = rng.Pick(Pools.Instruments);
             var genre = rng.Pick(Pools.Genres);
-            var smallBusiness = rng.Chance(0.35);
+            // About two thirds of self-employed musicians are small businesses (§ 19 UStG);
+            // docs/research/german-musician-paperwork.md §9.1.
+            var smallBusiness = rng.Chance(0.65);
             Profile = $"{instrument}, {genre}";
             var id = _g.Id("pty", $"{_path}/musician");
             var classes = new[] { DocumentClass.Invoice };
@@ -287,6 +317,7 @@ public sealed class WorldGenerator
                 Style = Identities.Style(rng, "de", classes, HeldOutForWorld()),
             };
             Add(Musician);
+            _certificate20 = !smallBusiness && rng.Chance(0.1);
         }
 
         /// <summary>The families a world-local issuer must not use as its own style.</summary>
@@ -525,13 +556,19 @@ public sealed class WorldGenerator
         private string FamilyFor(Party issuer, DocumentClass c, Rng rng)
         {
             var all = Families.ByClass[c];
-            if (UseHeldOutFamilies)
+            if (UseHeldOutFamilies || UseValidationFamilies)
             {
-                var held = all.Where(f => _g._heldOutFamilies.Contains(f)).ToList();
+                var set = UseHeldOutFamilies ? _g._testFamilies : _g._validationFamilies;
+                var held = all.Where(set.Contains).ToList();
                 if (held.Count > 0)
                 {
                     return held[0];
                 }
+            }
+
+            if (MixedLayouts && rng.Chance(0.5))
+            {
+                return rng.Pick([.. all.Where(x => !_g._heldOutFamilies.Contains(x))]);
             }
 
             if (issuer.Style?.Families.TryGetValue(Identities.ClassKey(c), out var f) == true)
@@ -682,7 +719,7 @@ public sealed class WorldGenerator
         )
         {
             var invoiceSuppliers = suppliers
-                .Where(s => s.Category is not ("taxi" or "travel"))
+                .Where(s => s.Category is not ("taxi" or "travel" or "fuel_station"))
                 .ToList();
             for (var i = 0; i < count; i++)
             {
@@ -700,8 +737,9 @@ public sealed class WorldGenerator
                         : rng.Weighted<string>([
                             ("invoice_incoming", 55),
                             ("invoice_outgoing", 35),
-                            ("credit_note", agency is null && platform is null ? 0 : 5),
-                            ("cancellation", 5),
+                            ("credit_note", agency is null && platform is null ? 0 : 4),
+                            ("cancellation", 3),
+                            ("deposit", 3),
                         ]);
                 if (kind == "credit_note" && agency is null && platform is null)
                 {
@@ -725,6 +763,9 @@ public sealed class WorldGenerator
                     case "credit_note":
                         CreditNote(rng, (agency ?? platform)!);
                         break;
+                    case "deposit":
+                        DepositGig(rng, organizers);
+                        break;
                     default:
                         Cancellation(rng, organizers);
                         break;
@@ -738,11 +779,16 @@ public sealed class WorldGenerator
         {
             var currency = SupplierPool.CurrencyOf(supplier);
             var foreign = currency != Currency.Eur;
+            // A small business that prints VAT anyway (deliberately inconsistent, § 14c UStG).
+            var vatDespite =
+                supplier.SmallBusiness
+                && !foreign
+                && rng.Chance(_g._config.VatDespiteExemptionShare);
             var lines = CatalogueLines(
                 rng,
                 supplier.Category!,
                 rng.Weighted<int>([(1, 3), (2, 3), (3, 2), (5, 1), (8, 0.5), (14, 0.4)]),
-                zeroVat: supplier.SmallBusiness || foreign
+                zeroVat: (supplier.SmallBusiness && !vatDespite) || foreign
             );
             if (lines.Count >= 6 && Pools.Catalogue[supplier.Category!].Count < lines.Count)
             {
@@ -789,10 +835,108 @@ public sealed class WorldGenerator
                 supplier,
                 Musician,
                 t,
-                xml: rng.Chance(_g._config.XmlShare) && !foreign
+                xml: rng.Chance(_g._config.XmlShare) && !foreign,
+                extraHard: vatDespite ? "vat_despite_exemption" : null
             );
         }
 
+        /// <summary>A gig fee: log-normal, median 250 EUR (research §9.2), or a band leader's fee.</summary>
+        private static decimal GigFee(Rng rng)
+        {
+            if (rng.Chance(0.15))
+            {
+                return (decimal)(Math.Round(rng.LogUniform(800, 5000) / 50) * 50);
+            }
+
+            var v = Math.Clamp(Math.Exp(rng.Normal(Math.Log(250), 0.76)), 80, 3000);
+            var step = v < 300 ? 10 : 50;
+            return (decimal)(Math.Round(v / step) * step);
+        }
+
+        private Party ForeignClient(Rng rng)
+        {
+            if (_foreignClient is not null)
+            {
+                return _foreignClient;
+            }
+
+            var path = $"{_path}/party/{_partyCounter++}";
+            var prng = Rng.For(_g.Seed, path);
+            var country = prng.Pick(["AT", "AT", "CH", "GB", "US"]);
+            var name = Identities.CompanyName(prng, "organizer", country != "AT");
+            _foreignClient = new Party
+            {
+                Id = _g.Id("pty", path),
+                WorldId = WorldId,
+                Kind = PartyKind.Organizer,
+                Name = name,
+                Category = "organizer",
+                Address = Identities.ForeignAddress(prng, country),
+                Email = Identities.Email(prng, name, person: false),
+                VatId = country == "AT" ? "ATU" + prng.Digits(8) : null,
+                Style = Identities.Style(
+                    prng,
+                    country is "GB" or "US" ? "en" : "de",
+                    [DocumentClass.Contract],
+                    HeldOutForWorld()
+                ),
+            };
+            Add(_foreignClient);
+            _ = rng;
+            return _foreignClient;
+        }
+
+        private List<LineInput> PerformanceLines(Rng rng, decimal rate)
+        {
+            var lines = new List<LineInput>
+            {
+                new(
+                    $"Konzert {rng.Pick(Pools.Venues)} – {Profile}",
+                    1,
+                    "pauschal",
+                    GigFee(rng),
+                    rate,
+                    0m
+                ),
+            };
+            if (rng.Chance(0.25))
+            {
+                lines.Add(
+                    new LineInput(
+                        "Probe",
+                        rng.Between(1, 3),
+                        "Termin",
+                        rng.Price(60, 250),
+                        rate,
+                        0m
+                    )
+                );
+            }
+
+            if (rng.Chance(0.2))
+            {
+                // Re-invoiced travel costs follow the VAT rate of the main service.
+                lines.Add(
+                    new LineInput(
+                        "Fahrtkosten",
+                        rng.Between(40, 400),
+                        "km",
+                        rng.Pick([0.30m, 0.35m]),
+                        rate,
+                        0m
+                    )
+                );
+            }
+
+            return lines;
+        }
+
+        /// <summary>
+        /// An outgoing invoice. VAT categories follow docs/research/german-musician-paperwork.md
+        /// §9.2: small businesses print the § 19 note; others charge 7 % for performances and
+        /// rights, 19 % for non-artistic services, are exempt for teaching (§ 4 Nr. 21) or
+        /// with a certificate (§ 4 Nr. 20), or invoice clients abroad under reverse charge.
+        /// </summary>
         private void OutgoingInvoice(
             Rng rng,
             List<Party> organizers,
@@ -801,119 +945,158 @@ public sealed class WorldGenerator
             bool forceXml
         )
         {
-            var teaching = rng.Chance(0.4) && (students.Count + schools.Count) > 0;
-            var customer = teaching ? rng.Pick([.. students, .. schools]) : rng.Pick(organizers);
+            var canTeach = students.Count + schools.Count > 0;
+            var category = Musician.SmallBusiness
+                ? rng.Weighted<string>([
+                    ("performance", 50),
+                    ("teaching", canTeach ? 40 : 0),
+                    ("rights", 10),
+                ])
+                : rng.Weighted<string>([
+                    ("performance", 40),
+                    ("teaching", canTeach ? 29 : 0),
+                    ("service", 20),
+                    ("rights", 14),
+                    ("cultural", _certificate20 ? 9 : 0),
+                    ("reverse", 6),
+                    ("mixed", 8),
+                ]);
+            var teaching = category == "teaching";
+            var customer =
+                category == "reverse" ? ForeignClient(rng)
+                : teaching ? rng.Pick([.. students, .. schools])
+                : rng.Pick(organizers);
+            var currency = SupplierPool.CurrencyOf(customer);
             var date = RandomDate(rng, 10, 360);
-            List<LineInput> lines;
+            var small = Musician.SmallBusiness;
+            var vatDespite = small && rng.Chance(_g._config.VatDespiteExemptionShare);
+            decimal R(decimal rate) => small && !vatDespite ? 0m : rate;
             PrintedVatTreatment treatment;
-            decimal rate;
-            if (Musician.SmallBusiness)
+            List<LineInput> lines;
+            switch (category)
             {
-                treatment = PrintedVatTreatment.SmallBusinessNoVat;
-                rate = 0m;
-            }
-            else if (teaching && rng.Chance(0.6))
-            {
-                treatment = PrintedVatTreatment.ExemptTeaching;
-                rate = 0m;
-            }
-            else
-            {
-                treatment = PrintedVatTreatment.Standard;
-                rate =
-                    teaching ? 0.19m
-                    : rng.Chance(0.7) ? 0.07m
-                    : 0.19m;
-            }
-
-            if (teaching)
-            {
-                var lessons = rng.Between(2, 16);
-                var price = rng.Pick([25m, 30m, 35m, 38.5m, 42m, 45m, 52m, 60m]);
-                lines =
-                [
-                    new LineInput(
-                        $"Unterricht {rng.Pick(Pools.Instruments)} ({rng.Pick([30, 45, 60])} Min.)",
-                        lessons,
-                        "Std.",
-                        price,
-                        rate,
-                        0m
-                    ),
-                ];
-                if (rng.Chance(0.2))
+                case "teaching":
                 {
-                    lines.Add(
+                    var exempt = !small && rng.Chance(0.7);
+                    treatment =
+                        small ? PrintedVatTreatment.SmallBusinessNoVat
+                        : exempt ? PrintedVatTreatment.ExemptTeaching
+                        : PrintedVatTreatment.Standard;
+                    var rate = exempt ? 0m : R(0.19m);
+                    var minutes = rng.Pick([30, 45, 45, 60]);
+                    lines =
+                    [
                         new LineInput(
-                            "Unterrichtsmaterial",
+                            $"Unterricht {rng.Pick(Pools.Instruments)} ({minutes} Min.)",
+                            rng.Between(2, 8),
+                            "Std.",
+                            rng.Pick([25m, 30m, 35m, 38.5m, 42m, 45m, 52m, 56m, 60m, 67m])
+                                * (
+                                    minutes == 30 ? 0.7m
+                                    : minutes == 60 ? 1.3m
+                                    : 1m
+                                ),
+                            rate,
+                            0m
+                        ),
+                    ];
+                    if (rng.Chance(0.15))
+                    {
+                        lines.Add(
+                            new LineInput(
+                                "Unterrichtsmaterial",
+                                1,
+                                "pauschal",
+                                rng.Price(8, 40),
+                                rate,
+                                0m
+                            )
+                        );
+                    }
+
+                    break;
+                }
+
+                case "service":
+                    treatment = PrintedVatTreatment.Standard;
+                    lines =
+                    [
+                        new LineInput(
+                            rng.Pick([
+                                $"DJ-Set {rng.Pick(Pools.Venues)}",
+                                "Beschallung mit PA-Anlage",
+                                "Tontechnik Veranstaltung",
+                                "Moderation und Musikprogramm",
+                            ]),
                             1,
                             "pauschal",
-                            rng.Price(8, 40),
-                            rate,
+                            (decimal)(Math.Round(rng.LogUniform(150, 1200) / 10) * 10),
+                            0.19m,
                             0m
-                        )
-                    );
-                }
-            }
-            else
-            {
-                lines =
-                [
-                    new LineInput(
-                        $"Konzert {rng.Pick(Pools.Venues)} – {Profile}",
-                        1,
-                        "pauschal",
-                        rng.Price(150, 2500),
-                        rate,
-                        0m
-                    ),
-                ];
-                if (rng.Chance(0.4))
-                {
-                    lines.Add(
+                        ),
+                    ];
+                    break;
+                case "rights":
+                    treatment = small
+                        ? PrintedVatTreatment.SmallBusinessNoVat
+                        : PrintedVatTreatment.Standard;
+                    lines =
+                    [
                         new LineInput(
-                            "Probe",
+                            "Studioaufnahme inkl. Einräumung der Nutzungsrechte",
                             rng.Between(1, 3),
-                            "Termin",
-                            rng.Price(60, 250),
-                            rate,
+                            "Tag",
+                            rng.Pick([200m, 250m, 300m, 350m, 400m, 500m, 600m]),
+                            R(0.07m),
                             0m
-                        )
-                    );
-                }
-
-                if (rng.Chance(0.3))
-                {
+                        ),
+                    ];
+                    break;
+                case "cultural":
+                    treatment = PrintedVatTreatment.ExemptCultural;
+                    lines = PerformanceLines(rng, 0m);
+                    break;
+                case "reverse":
+                    treatment = PrintedVatTreatment.ReverseCharge;
+                    lines = PerformanceLines(rng, 0m);
+                    break;
+                case "mixed":
+                    treatment = PrintedVatTreatment.Standard;
+                    lines = PerformanceLines(rng, 0.07m);
                     lines.Add(
-                        new LineInput(
-                            "Fahrtkosten",
-                            rng.Between(40, 400),
-                            "km",
-                            rng.Pick([0.30m, 0.35m]),
-                            rate,
-                            0m
-                        )
+                        new LineInput("PA-Verleih", 1, "pauschal", rng.Price(80, 400), 0.19m, 0m)
                     );
-                }
+                    break;
+                default:
+                    treatment = small
+                        ? PrintedVatTreatment.SmallBusinessNoVat
+                        : PrintedVatTreatment.Standard;
+                    lines = PerformanceLines(rng, R(0.07m));
+                    break;
             }
 
             var serviceEnd = date.AddDays(-rng.Between(0, 10));
-            var serviceStart = teaching ? serviceEnd.AddDays(-rng.Between(20, 90)) : serviceEnd;
+            var serviceStart = teaching ? serviceEnd.AddDays(-rng.Between(20, 40)) : serviceEnd;
+            var yearStart = new DateOnly(_year, 1, 1);
             var t = MakeTxn(
                 Direction.Income,
                 customer,
                 teaching ? Purpose.TeachingIncome : Purpose.PerformanceFee,
-                Currency.Eur,
+                currency,
                 PricingMode.Net,
                 lines,
                 date,
-                serviceStart < new DateOnly(_year, 1, 1) ? new DateOnly(_year, 1, 1) : serviceStart,
-                serviceEnd < new DateOnly(_year, 1, 1) ? new DateOnly(_year, 1, 1) : serviceEnd,
+                serviceStart < yearStart ? yearStart : serviceStart,
+                serviceEnd < yearStart ? yearStart : serviceEnd,
                 treatment,
                 rng,
                 NextNumber(Musician, rng),
                 due: date.AddDays(rng.Pick([14, 14, 30])),
-                expected: ["invoice_outgoing"]
+                expected: ["invoice_outgoing"],
+                review: currency != Currency.Eur ? ["foreign_currency", "reverse_charge"]
+                    : category == "reverse" ? ["reverse_charge"]
+                    : vatDespite ? ["vat_despite_exemption"]
+                    : null
             );
             PayIncome(rng, t, customer);
             AddDoc(
@@ -923,8 +1106,88 @@ public sealed class WorldGenerator
                 Musician,
                 customer,
                 t,
-                xml: forceXml || rng.Chance(_g._config.XmlShare)
+                xml: (forceXml || rng.Chance(_g._config.XmlShare)) && !vatDespite,
+                extraHard: vatDespite ? "vat_despite_exemption" : null
             );
+        }
+
+        /// <summary>
+        /// A gig with a booking deposit: a deposit invoice (30 or 50 %) and a final invoice
+        /// that deducts it (research §5). Each is paid on its own.
+        /// </summary>
+        private void DepositGig(Rng rng, List<Party> organizers)
+        {
+            var customer = rng.Pick(organizers);
+            var small = Musician.SmallBusiness;
+            var rate = small ? 0m : 0.07m;
+            var treatment = small
+                ? PrintedVatTreatment.SmallBusinessNoVat
+                : PrintedVatTreatment.Standard;
+            var fee = Math.Max(GigFee(rng), 400m);
+            var share = rng.Pick([0.3m, 0.5m]);
+            var deposit = Math.Round(fee * share, 2, MidpointRounding.AwayFromZero);
+            var depositDate = RandomDate(rng, 10, 250);
+            var gigDate = Clamp(depositDate.AddDays(rng.Between(20, 90)));
+            var venue = rng.Pick(Pools.Venues);
+            var number = NextNumber(Musician, rng);
+            var first = MakeTxn(
+                Direction.Income,
+                customer,
+                Purpose.PerformanceFee,
+                Currency.Eur,
+                PricingMode.Net,
+                [
+                    new LineInput(
+                        $"Anzahlung {(int)(share * 100)} % – Konzert {venue} am {gigDate:dd.MM.yyyy}",
+                        1,
+                        "pauschal",
+                        deposit,
+                        rate,
+                        0m
+                    ),
+                ],
+                depositDate,
+                gigDate,
+                gigDate,
+                treatment,
+                rng,
+                number,
+                due: depositDate.AddDays(14),
+                expected: ["invoice_outgoing"],
+                note: "deposit invoice"
+            );
+            PayIncome(rng, first, customer, onTimeOnly: true);
+            AddDoc(rng, DocumentClass.Invoice, "invoice_outgoing", Musician, customer, first);
+            var finalDate = Clamp(gigDate.AddDays(rng.Between(0, 7)));
+            var second = MakeTxn(
+                Direction.Income,
+                customer,
+                Purpose.PerformanceFee,
+                Currency.Eur,
+                PricingMode.Net,
+                [
+                    new LineInput($"Konzert {venue} – {Profile}", 1, "pauschal", fee, rate, 0m),
+                    new LineInput(
+                        $"abzgl. Anzahlung lt. Rechnung {number} vom {depositDate:dd.MM.yyyy}",
+                        1,
+                        "pauschal",
+                        -deposit,
+                        rate,
+                        0m
+                    ),
+                ],
+                finalDate,
+                gigDate,
+                gigDate,
+                treatment,
+                rng,
+                NextNumber(Musician, rng),
+                due: finalDate.AddDays(14),
+                expected: ["invoice_outgoing"],
+                note: "final invoice after a deposit"
+            );
+            PayIncome(rng, second, customer);
+            AddDoc(rng, DocumentClass.Invoice, "invoice_outgoing", Musician, customer, second);
         }
 
         private void CreditNote(Rng rng, Party issuer)
@@ -1563,12 +1826,14 @@ public sealed class WorldGenerator
             var rng = _rng.Child("statements");
             var months = Math.Max(1, 12 / count);
             var opening = Money.Exact(rng.Price(300, 9000), Currency.Eur);
+            // A statement shows the EUR amount booked, also for foreign-currency payments.
             var bankPayments = _payments
                 .Where(p =>
                     p.AccountIban == BusinessAccount.Iban
                     && p.Date is not null
-                    && p.Amount.Currency == Currency.Eur
+                    && (p.Amount.Currency == Currency.Eur || p.BookedAmount is not null)
                 )
+                .Select(p => p.BookedAmount is { } b ? p with { Amount = b } : p)
                 .OrderBy(p => p.Date)
                 .ThenBy(p => p.Id, StringComparer.Ordinal)
                 .ToList();
@@ -1694,24 +1959,28 @@ public sealed class WorldGenerator
                     break;
                 case PaymentKind.Partial:
                 {
-                    var first = new Money(gross.Minor / 2, gross.Currency);
-                    var second = gross - first;
-                    AddPayment(
-                        PaymentKind.Partial,
-                        Clamp(t.DocumentDate.AddDays(rng.Between(5, 15))),
-                        first.Negate(),
-                        [new(t.Id, first)],
-                        counterparty,
-                        reference + " Rate 1"
-                    );
-                    AddPayment(
-                        PaymentKind.Partial,
-                        Clamp(t.DocumentDate.AddDays(rng.Between(35, 60))),
-                        second.Negate(),
-                        [new(t.Id, second)],
-                        counterparty,
-                        reference + " Rate 2"
-                    );
+                    // Instalments: monthly rates for larger purchases, else two payments.
+                    var parts =
+                        gross.Minor >= 60000 && t.DocumentDate.Month <= 9 ? rng.Between(2, 3) : 2;
+                    var each = gross.Minor / parts;
+                    var paid = 0L;
+                    for (var k = 0; k < parts; k++)
+                    {
+                        var part = new Money(
+                            k == parts - 1 ? gross.Minor - paid : each,
+                            gross.Currency
+                        );
+                        paid += part.Minor;
+                        AddPayment(
+                            PaymentKind.Partial,
+                            Clamp(t.DocumentDate.AddDays(rng.Between(3, 12) + (30 * k))),
+                            part.Negate(),
+                            [new(t.Id, part)],
+                            counterparty,
+                            $"{reference} Rate {k + 1}"
+                        );
+                    }
+
                     break;
                 }
 
@@ -1874,12 +2143,15 @@ public sealed class WorldGenerator
             string? account = ""
         )
         {
-            // Foreign-currency amounts are not booked on the EUR account in this version;
-            // they are recorded as payments without an account (FX lines come later).
-            var iban =
-                account == ""
-                    ? (amount.Currency == Currency.Eur ? BusinessAccount.Iban : null)
-                    : account;
+            // Foreign-currency payments are booked on the EUR account at the day's rate.
+            var iban = account == "" ? BusinessAccount.Iban : account;
+            Money? booked =
+                amount.Currency != Currency.Eur && iban is not null && date is { } d
+                    ? ExchangeRateTable.Convert(
+                        amount,
+                        _g._rates.Lookup(amount.Currency, d)!.Value.Rate
+                    )
+                    : null;
             _payments.Add(
                 new PaymentEvent
                 {
@@ -1888,6 +2160,7 @@ public sealed class WorldGenerator
                     Kind = kind,
                     Date = date,
                     Amount = amount,
+                    BookedAmount = booked,
                     Allocations = allocations,
                     AccountIban = iban,
                     CounterpartyId = counterparty.Id,
@@ -1906,6 +2179,7 @@ public sealed class WorldGenerator
                     && p.Amount.Minor > 0
                     && p.Allocations.Count == 1
                     && p.AccountIban is not null
+                    && p.Amount.Currency == Currency.Eur
                 )
                 .GroupBy(p => p.CounterpartyId)
                 .Where(g => g.Count() >= 2)
@@ -1954,7 +2228,8 @@ public sealed class WorldGenerator
             bool xml = false,
             bool countsAsExtra = false,
             EconomicTransaction? corrected = null,
-            string? subject = null
+            string? subject = null,
+            string? extraHard = null
         )
         {
             _ = countsAsExtra;
@@ -2008,9 +2283,21 @@ public sealed class WorldGenerator
             }
 
             var hard = new List<string>();
+            if (extraHard is not null)
+            {
+                hard.Add(extraHard);
+            }
+
             Money? printedVat = null;
+            var forcedMismatch =
+                extraHard is null
+                && _g._config.VatMismatchShare > 0
+                && c is DocumentClass.Invoice or DocumentClass.Receipt
+                && !t.VatTotal.IsZero
+                && docRng.Chance(_g._config.VatMismatchShare);
             if (
-                docRng.Chance(_g._config.HardCaseShare)
+                forcedMismatch
+                || extraHard is null && docRng.Chance(_g._config.HardCaseShare)
                 || (_g._config.EnsureCoverage && _docCounter <= 6)
             )
             {
@@ -2026,14 +2313,41 @@ public sealed class WorldGenerator
                 }
 
                 var pick =
-                    _g._config.EnsureCoverage && _docCounter <= 6
+                    forcedMismatch ? "vat_mismatch"
+                    : _g._config.EnsureCoverage && _docCounter <= 6
                         ? options[(_docCounter - 1) % options.Count]
-                        : docRng.Pick(options);
+                    : docRng.Pick(options);
                 hard.Add(pick);
                 if (pick == "vat_mismatch")
                 {
-                    printedVat =
-                        t.VatTotal + new Money(docRng.Pick([1L, 2L, -1L, 10L, 100L]), t.Currency);
+                    // Errors a reader can see: the other rate applied, swapped digits, or an
+                    // amount off by whole cents, tens or euros. One or two cents are within
+                    // rounding and would be undetectable, so they are not generated.
+                    var vat = t.VatTotal.Minor;
+                    var wrongRate =
+                        t.VatGroups.Count == 1
+                            ? (long)
+                                Math.Round(
+                                    t.VatGroups[0].Net.Minor
+                                        * (t.VatGroups[0].Rate == 0.19m ? 0.07m : 0.19m),
+                                    MidpointRounding.AwayFromZero
+                                )
+                            : vat + 100;
+                    var digits = vat.ToString(CultureInfo.InvariantCulture);
+                    var swapped =
+                        digits.Length >= 3 && digits[^2] != digits[^3]
+                            ? long.Parse(
+                                string.Concat(digits[..^3], digits[^2], digits[^3], digits[^1]),
+                                CultureInfo.InvariantCulture
+                            )
+                            : vat + 10;
+                    var wrong = docRng.Weighted<long>([
+                        (wrongRate, 3),
+                        (swapped, 2),
+                        (vat + docRng.Pick([10L, -10L, 50L]), 1),
+                        (vat + docRng.Pick([100L, -100L, 1000L]), 2),
+                    ]);
+                    printedVat = new Money(wrong == vat ? vat + 100 : wrong, t.Currency);
                 }
 
                 if (pick == "ambiguous_date")
@@ -2071,6 +2385,13 @@ public sealed class WorldGenerator
                     AbsentFields = absent,
                     HardCases = hard,
                     PrintedVatTotal = printedVat,
+                    VatTable =
+                        c is DocumentClass.Invoice or DocumentClass.Receipt
+                        && docRng.Chance(
+                            t.VatGroups.Count > 1 ? 0.85
+                            : c == DocumentClass.Receipt ? 0.5
+                            : 0.25
+                        ),
                     SupplierId = issuer.Kind == PartyKind.Supplier ? issuer.Id : null,
                     MusicianProfile = Profile,
                     Subject = subject,
@@ -2095,7 +2416,12 @@ public sealed class WorldGenerator
 
             var cfg = _g._config;
             var total = cfg.DegradedShare + cfg.RasterShare + cfg.MixedShare;
-            var training = Split is Splits.Train or Splits.Validation or Splits.Calibration;
+            var training =
+                Split
+                is Splits.Train
+                    or Splits.Validation
+                    or Splits.ValidationUnseenTemplate
+                    or Splits.Calibration;
             for (var i = 0; i < count; i++)
             {
                 VariantKind kind;

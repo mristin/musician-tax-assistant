@@ -59,6 +59,13 @@ public static class Identities
                 rng.Pick(["London", "Manchester", "Bristol", "Leeds"]),
                 "GB"
             ),
+            "AT" => new Address(
+                rng.Pick(["Mariahilfer Straße", "Landstraßer Hauptstraße", "Getreidegasse"]),
+                rng.Between(1, 120).ToString(CultureInfo.InvariantCulture),
+                rng.Pick(["1060", "1030", "5020", "8010"]),
+                rng.Pick(["Wien", "Salzburg", "Graz"]),
+                "AT"
+            ),
             "CH" => new Address(
                 rng.Pick(["Bahnhofstrasse", "Seestrasse", "Dorfstrasse"]),
                 rng.Between(1, 90).ToString(CultureInfo.InvariantCulture),
@@ -200,6 +207,9 @@ public static class Identities
             "taxi" => "Taxi",
             "electronics" => "Elektro",
             "print_shop" => "Druckerei",
+            "telecom" => "Telekommunikation",
+            "fuel_station" => "Tankstelle",
+            "office_supplies" => "Bürobedarf",
             "organizer" => "Konzertbüro",
             "booking" => "Agentur",
             "insurer" => "Versicherung",

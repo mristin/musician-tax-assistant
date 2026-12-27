@@ -59,6 +59,24 @@ public static class Families
     public static DocumentClass ClassOf(string family) =>
         ByClass.Single(kv => kv.Value.Contains(family)).Key;
 
+    /// <summary>
+    /// A second held-out family, for validation and calibration only, for every class with at
+    /// least five families (so at least three remain for training).
+    /// </summary>
+    public static IReadOnlyList<string> ChooseValidationHeldOut(ulong seed)
+    {
+        var test = ChooseHeldOut(seed).ToHashSet(StringComparer.Ordinal);
+        var rng = Rng.For(seed, "families/validation_held_out");
+        return
+        [
+            .. ByClass
+                .Where(kv => kv.Value.Count >= 5 && kv.Key != DocumentClass.Unknown)
+                .OrderBy(kv => kv.Key)
+                .Select(kv => rng.Pick([.. kv.Value.Where(f => !test.Contains(f))]))
+                .Order(StringComparer.Ordinal),
+        ];
+    }
+
     /// <summary>One held-out family per class that has at least three, chosen from the seed.</summary>
     public static IReadOnlyList<string> ChooseHeldOut(ulong seed)
     {

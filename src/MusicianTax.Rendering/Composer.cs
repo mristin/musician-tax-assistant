@@ -793,7 +793,15 @@ public sealed class Composer
             var x = corner % 2 == 0 ? dx : page.Width - dx - w;
             var (ascent, descent) = fonts.Metrics(font);
             var baseline = corner < 2 ? 3 + (ascent * size) : page.Height - 3 - (descent * size);
-            ops.Add(new TextOp(p, x, baseline, text, font, size, color, Tag.Marker));
+            // One operation per word: each word then starts at exactly the measured x in
+            // the PDF as in the annotation (a whole line drifted by up to 0.5 pt at this size).
+            var start = 0;
+            foreach (var word in text.Split(' '))
+            {
+                var wx = x + fonts.Measure(text[..start], font, size);
+                ops.Add(new TextOp(p, wx, baseline, word, font, size, color, Tag.Marker));
+                start += word.Length + 1;
+            }
         }
 
         return layout with

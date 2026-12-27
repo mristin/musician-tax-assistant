@@ -87,6 +87,28 @@
         "additionalProperties": false
       }
     },
+    "booked_amount": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "minor": {
+          "type": "integer"
+        },
+        "currency": {
+          "type": "string",
+          "enum": [
+            "CHF",
+            "EUR",
+            "GBP",
+            "JPY",
+            "USD"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
     "account_iban": {
       "type": [
         "string",

@@ -361,7 +361,7 @@ public sealed class InvoiceTableHeavy : ILayoutFamily
         );
         c.Gap(10);
         if (
-            t.PrintedVatTreatment == PrintedVatTreatment.Standard
+            ctx.ShowsVat
             && ctx.Spec.PrintedVatTotal is null
             && !ctx.Hard("two_totals")
             && !ctx.Hard("correction_overlay")

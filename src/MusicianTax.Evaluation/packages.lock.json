@@ -25,6 +25,35 @@
         "resolved": "9.0.0",
         "contentHash": "hyJB4UlpAi19Xr9AXzu2NuagKC4lPfHObNMEAA0HmqFz2rX7wKgzeYzO/jM/eBHDhnUGFFEjk5cOoJaxqg5J4A=="
       },
+      "musiciantax.classification": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.ML.OnnxRuntime": "[1.23.2, )",
+          "MusicianTax.Features": "[0.1.0, )",
+          "MusicianTax.Schema": "[0.1.0, )"
+        }
+      },
+      "musiciantax.constraints": {
+        "type": "Project",
+        "dependencies": {
+          "MusicianTax.Schema": "[0.1.0, )"
+        }
+      },
+      "musiciantax.extraction": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.ML.OnnxRuntime": "[1.23.2, )",
+          "MusicianTax.Classification": "[0.1.0, )",
+          "MusicianTax.Features": "[0.1.0, )",
+          "MusicianTax.Schema": "[0.1.0, )"
+        }
+      },
+      "musiciantax.features": {
+        "type": "Project",
+        "dependencies": {
+          "MusicianTax.Schema": "[0.1.0, )"
+        }
+      },
       "musiciantax.ingestion": {
         "type": "Project",
         "dependencies": {
@@ -38,8 +67,35 @@
           "bblanchon.PDFium.macOS": "[161.0.8206, )"
         }
       },
+      "musiciantax.reconciliation": {
+        "type": "Project",
+        "dependencies": {
+          "MusicianTax.Features": "[0.1.0, )",
+          "MusicianTax.Schema": "[0.1.0, )"
+        }
+      },
       "musiciantax.schema": {
         "type": "Project"
+      },
+      "musiciantax.tax": {
+        "type": "Project",
+        "dependencies": {
+          "MusicianTax.Schema": "[0.1.0, )"
+        }
+      },
+      "musiciantax.templates": {
+        "type": "Project",
+        "dependencies": {
+          "MusicianTax.Extraction": "[0.1.0, )",
+          "MusicianTax.Features": "[0.1.0, )",
+          "MusicianTax.Schema": "[0.1.0, )"
+        }
+      },
+      "musiciantax.uncertainty": {
+        "type": "Project",
+        "dependencies": {
+          "MusicianTax.Schema": "[0.1.0, )"
+        }
       },
       "bblanchon.PDFium.Linux": {
         "type": "CentralTransitive",

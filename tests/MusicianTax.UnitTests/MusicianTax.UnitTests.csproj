@@ -17,6 +17,16 @@
     <ProjectReference Include="..\..\src\MusicianTax.Dataset\MusicianTax.Dataset.csproj" />
     <ProjectReference Include="..\..\src\MusicianTax.Ingestion\MusicianTax.Ingestion.csproj" />
     <ProjectReference Include="..\..\src\MusicianTax.Evaluation\MusicianTax.Evaluation.csproj" />
+    <ProjectReference Include="..\..\src\MusicianTax.Features\MusicianTax.Features.csproj" />
+    <ProjectReference Include="..\..\src\MusicianTax.Classification\MusicianTax.Classification.csproj" />
+    <ProjectReference Include="..\..\src\MusicianTax.Extraction\MusicianTax.Extraction.csproj" />
+    <ProjectReference Include="..\..\src\MusicianTax.Archive\MusicianTax.Archive.csproj" />
+    <ProjectReference Include="..\..\src\MusicianTax.Constraints\MusicianTax.Constraints.csproj" />
+    <ProjectReference Include="..\..\src\MusicianTax.Templates\MusicianTax.Templates.csproj" />
+    <ProjectReference Include="..\..\src\MusicianTax.Reconciliation\MusicianTax.Reconciliation.csproj" />
+    <ProjectReference Include="..\..\src\MusicianTax.Uncertainty\MusicianTax.Uncertainty.csproj" />
+    <ProjectReference Include="..\..\src\MusicianTax.Tax\MusicianTax.Tax.csproj" />
+    <ProjectReference Include="..\..\src\MusicianTax.ExchangeRates\MusicianTax.ExchangeRates.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

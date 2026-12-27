@@ -17,6 +17,14 @@ public static class SchemaExport
         ("dataset.schema.json", typeof(DatasetManifest)),
         ("split.schema.json", typeof(SplitRecord)),
         ("ingestion.schema.json", typeof(IngestedDocument)),
+        ("profile.schema.json", typeof(UserProfile)),
+        ("classification.schema.json", typeof(DocumentClassification)),
+        ("extraction.schema.json", typeof(DocumentExtraction)),
+        ("constraints.schema.json", typeof(ConstraintReport)),
+        ("template.schema.json", typeof(DocumentTemplate)),
+        ("tax-mapping.schema.json", typeof(TaxMapping)),
+        ("tax-draft.schema.json", typeof(TaxDraft)),
+        ("exchange-rates.schema.json", typeof(ExchangeRateSet)),
     ];
 
     /// <summary>Export the schema of <paramref name="type"/> as indented JSON text (LF, trailing newline).</summary>
