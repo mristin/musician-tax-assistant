@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>MusicianTax.Evaluation</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MusicianTax.Schema\MusicianTax.Schema.csproj" />
+    <ProjectReference Include="..\MusicianTax.Ingestion\MusicianTax.Ingestion.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="MusicianTax.UnitTests" />
+    <InternalsVisibleTo Include="MusicianTax.IntegrationTests" />
+  </ItemGroup>
+</Project>

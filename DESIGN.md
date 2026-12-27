@@ -649,16 +649,7 @@ separately, as documented in `CONTRIBUTING.md`, not in `dev/requirements.txt`.
 
 ### 7.2 Phases
 
-- **Phase 2 – Ingestion:** PdfPig and PDFium run in-process within strict
-  limits; isolation in a worker process is evaluated (the offline guard then
-  needs a narrow, reviewed exception for launching our own worker). Order of
-  preference: embedded XML, then native text, then OCR, with provenance and
-  discrepancy records. Word boxes, fonts, confidence, lines, blocks, tables,
-  reading order (starting from hajde-ano's `PdfText`). Cache key = (source
-  SHA-256, pipeline version). **OCR:** benchmark PaddleOCR ONNX models (and our
-  own fine-tuned recognizer, trained in `dev/` on synthetic crops) against
-  Tesseract as a reference. The shipped OCR runs through ONNX Runtime on all
-  three systems. Metrics: CER/WER and box IoU against synthetic ground truth.
+- **Phase 2 – Ingestion:** detailed in §7.3.
 - **Phase 3 – Classification:** TF-IDF n-grams (vocabulary and features in
   C#) + linear SVM baseline first. Then FastText features, spatial and
   structural features, MobileNetV3/ResNet-18 thumbnails via ONNX Runtime, and
@@ -691,13 +682,200 @@ separately, as documented in `CONTRIBUTING.md`, not in `dev/requirements.txt`.
   tax-year EÜR/VAT fields. No unverified thresholds. Drafts only; ELSTER is
   out of scope.
 
+### 7.3 Phase 2 — Ingestion (detailed)
+
+Date: 2026-12-26. Ingestion turns one input file into an `IngestedDocument`: pages,
+words with boxes, lines and blocks in reading order, structured e-invoice data if any,
+and a record of where every piece came from. Later phases read only this record, never
+the file.
+
+#### 7.3.1 Pipeline
+
+```text
+file bytes ──► sniff + limits ──► SHA-256 (cache key with pipeline version)
+   ├─ XML (CII) ───────────────────────────────► e-invoice record (source: xml)
+   └─ PDF ──► open with PdfPig (lenient, limits)
+               ├─ embedded factur-x.xml / xrechnung.xml ─► e-invoice record (source: embedded_xml)
+               └─ per page:
+                    text layer covers the page? ──yes─► words from glyphs (source: pdf_text)
+                                                 └no──► PDFium raster ─► OCR (source: ocr)
+                                                                          ─► words with confidence
+               ─► lines, blocks, reading order (per page, one algorithm for both sources)
+               ─► discrepancies: e-invoice values not found in the visible text
+```
+
+Order of preference: structured XML, then the native text layer, then OCR. A page whose
+text layer holds fewer than `min_text_chars` letters (default 8) but carries images is
+treated as raster, so scans with a stray header in text still go through OCR. A page
+with both a full text layer and images (a scan with an OCR layer from another tool) keeps
+the text layer; whether to trust a foreign OCR layer is decided by benchmark later.
+
+#### 7.3.2 Output record (`MusicianTax.Schema`, `ingestion.schema.json`)
+
+```text
+IngestedDocument
+  schema_version, pipeline_version, source_sha256, source_kind (pdf | xml), file_size
+  pages[]: index, width_pt, height_pt, rotation, source (pdf_text | ocr | none),
+           has_images, raster {dpi, width_px, height_px}?
+  words[]: id (p<page>:w<i>), page, text, box (normalized, top-left origin, as annotations),
+           quad?, source, confidence (1.0 for pdf_text), font {name, size_pt, bold}?, line
+  lines[]: id, page, word ids, box, angle; blocks[]: id, page, line ids, box
+  reading order: words, lines and blocks are stored in reading order
+  einvoice?: source (xml | embedded_xml), syntax (cii | ubl), profile id, parsed fields
+             (document number, dates, parties, VAT IDs, IBAN, currency, totals, VAT
+             breakdown, line items) as FieldValues with their XML path as evidence
+  discrepancies[]: kind, field, detail (no document text beyond the value in question)
+  problems[]: recoverable problems (page unreadable, OCR skipped by a limit, …)
+```
+
+Boxes use the coordinate system of the annotations (§5.4), so ingestion output and
+ground truth compare directly. The record has no timing and no absolute paths; for a
+fixed pipeline version and fixed models it is byte-identical across runs on one
+platform. OCR output may differ in the last float digits between platforms, so it is not
+compared across platforms.
+
+#### 7.3.3 Native text
+
+Words come from PdfPig letters, grouped by hajde-ano's `PdfText` algorithm (adapted):
+orientation clusters, rows by baseline, words split at gaps > 0.18 em, columns at gaps
+> 2.5 em, recursive XY-cut for reading order. Boxes are the union of loose glyph boxes,
+mapped from PdfPig's display space to the normalized displayed page (crop box and
+`/Rotate` handled). Font name, size and a bold flag (from the font name) are kept per word.
+
+#### 7.3.4 E-invoices
+
+Hardened readers for both EN 16931 syntaxes: CII (the syntax we generate and the one
+ZUGFeRD/Factur-X use) and UBL 2.1 invoices and credit notes (the other XRechnung
+syntax), mapped to the same fields: `DtdProcessing.Prohibit`, `XmlResolver = null`, 5 MB
+maximum, no schema download. Other XML is reported in `problems`, not guessed. This is
+plain parsing: e-invoices need no machine learning; only the documents that are not
+e-invoices go through text extraction and OCR.
+Embedded files are found through the catalog's `/Names /EmbeddedFiles` tree and `/AF`;
+only names that look like an e-invoice are parsed. Every amount is converted to `Money`
+with the currency's exponent; a value that does not parse becomes `illegible`, a missing
+element `absent`. XSD/Schematron validation stays out until the official artifacts are
+available (§11); the record says `conformance: unverified`.
+
+Discrepancy check (hybrids): the gross total, document number and date of the XML are
+looked up in the PDF text in the usual German and English formats; a value the PDF does
+not show is recorded as a discrepancy. Which source wins is decided later (Phase 5), not
+here.
+
+#### 7.3.5 Rasterization
+
+PDFium (`bblanchon.PDFium.*`, as in hajde-ano; source-generated P/Invoke; one global
+lock, since PDFium is not thread-safe) renders raster pages for OCR at `ocr_dpi`
+(default 200; capped so that a page stays below `max_page_pixels`). The same renderer
+closes the Phase 1 gap: `mtax synth validate` checks that every PDF renders with PDFium
+(renderability gate, §6.14).
+
+#### 7.3.6 OCR
+
+Engine: PaddleOCR PP-OCRv5 through ONNX Runtime (CPU), run entirely in C#:
+
+- **Detection** (`PP-OCRv5_mobile_det`, 4.8 MB): resize so the long side is at most
+  `det_max_side` (default 4000, i.e. full resolution at 200 dpi: shrinking an A4 page to
+  1600 px loses small print) and both sides are multiples of 32; normalize with the
+  ImageNet mean and standard deviation; DB post-processing in C#: threshold 0.3,
+  connected components, minimum-area rectangle (convex hull + rotating calipers),
+  box score ≥ 0.6, unclip by `area × 1.5 / perimeter`.
+- **Recognition** (`latin_PP-OCRv5_mobile_rec`, 7.9 MB, covers German, ä ö ü ß and €):
+  each detected rectangle is sampled into a strip 48 px high (bilinear, rotated
+  rectangles straightened), batched by width; greedy CTC decoding with the model's
+  dictionary. Characters keep their time step, which gives their horizontal position
+  in the strip; a line is split into words at spaces, and every word gets a quad on
+  the page from the positions of its first and last character.
+- **Confidence**: per word, the mean of the maximum softmax probability of its
+  characters (raw, uncalibrated; calibration is Phase 8).
+
+Models come from the RapidOCR project's ONNX conversions of the official PaddleOCR
+weights (Apache-2.0). `dev/fetch_models.py` downloads them with pinned SHA-256 hashes
+into `models/ppocr-v5-latin/` (Git LFS) together with a model card (source URLs,
+licenses, hashes, the benchmark result). Inference uses one intra-op thread per session and
+parallelism across pages, so results do not depend on the thread count.
+
+**Reference**: Tesseract 5 (`deu` + `eng`, LSTM) runs only from `dev/` (it needs a
+subprocess, which `src/` may not start): `dev/ocr_benchmark/run_tesseract.py` reads the
+page images that `mtax ingest pages` exported and writes word predictions in the same
+JSON format, which `mtax ingest eval` scores like any engine.
+
+**Own recognizer** (trained on synthetic crops in `dev/training/`) is deferred until the
+benchmark shows where the pretrained recognizer fails; the crops can be cut directly
+from the annotated raster pages.
+
+#### 7.3.7 Limits and isolation
+
+Defaults (configurable in `IngestionLimits`): 50 MB per file, 200 pages, 40 MP per
+rendered page, 5 MB per XML, 120 s per page (OCR of one page takes 15–20 s on one core;
+checked between stages, a stage that runs over is not killed). Evaluations switch the
+time limit off, because whether a page runs over depends on the machine's load and would
+make scores irreproducible. Messages never quote document content.
+Isolation in a worker process is postponed to Phase 9, where the application has a
+process model; until then ingestion runs in-process and only on the user's own files.
+
+#### 7.3.8 Evaluation (`mtax ingest eval`)
+
+Ingestion is scored against the synthetic annotations (EVALUATION.md):
+
+- **Matching**: per page, predicted words and ground-truth tokens are joined into
+  connected groups wherever their boxes overlap (IoU > 0 and the overlap covers at
+  least half of the smaller box), so splits and merges are not double-penalized. In
+  each group, texts are concatenated in reading order and compared by edit distance.
+- **CER/WER** over tokens with visibility `visible`; `partially_clipped` reported
+  separately; `degraded` and `clipped` tokens are excluded from CER but counted, and
+  predictions that match them are not counted as insertions. Decorative rules (`-----`,
+  `=====`) are layout, not text: OCR engines do not report them, so they are left out on
+  both sides and only counted.
+- **Box recall**: share of visible tokens with a one-to-one predicted word of IoU ≥ 0.5.
+- **E-invoice fields**: exact match of every parsed field against the annotation's
+  field states.
+- **Strata**: kind (native, raster, mixed, xml), severity tier, class and split, each
+  with document and token counts. Output: `reports/ingestion-<engine>.{json,md}` in the
+  dataset directory.
+
+Native pages are expected at CER ≈ 0 and box recall ≈ 1; any other result is a bug in
+text reconstruction. For OCR, the benchmark on the test splits of `corpus-v1` decides
+which engine and settings ship, and also checks the visibility model of §6.10: CER on
+`degraded` tokens should be clearly worse than on `visible` ones.
+
+#### 7.3.9 Projects and CLI
+
+```text
+MusicianTax.Ingestion    sniffing, limits, PdfPig text reconstruction, embedded files,
+                         CII and UBL readers, PDFium renderer, OCR (ONNX Runtime), layout
+                         (lines, blocks, reading order), discrepancy check
+MusicianTax.Evaluation   matching, CER/WER, box recall, field accuracy, strata, reports
+```
+
+Dependencies: Schema ← Ingestion ← Evaluation ← Cli; Dataset (validation) uses
+Ingestion's renderer for the renderability gate.
+
+```text
+mtax ingest file  <file> [--out <file.json>] [--no-ocr]
+mtax ingest pages <dataset> --split <s> --out <dir> [--dpi <n>]   # page images for external engines
+mtax ingest eval  <dataset> [--split <s>…] [--kind <k>…] [--engine <label> | --predictions <dir>]
+                  [--save-predictions <dir>] [--threads <n>] [--dpi <n>]
+```
+
+#### 7.3.10 Phase 2 milestones
+
+1. `Ingestion` project, schema of `IngestedDocument`, limits, sniffing; native text
+   words, lines, blocks, reading order; `mtax ingest file`.
+2. CII and UBL readers, embedded-file extraction, discrepancy check.
+3. PDFium renderer; renderability gate in `mtax synth validate`.
+4. `Evaluation` project and `mtax ingest eval` for native and XML documents
+   (expected: CER 0, all fields exact).
+5. OCR with PP-OCRv5 through ONNX Runtime; model fetch script, model card.
+6. Tesseract reference via `mtax ingest pages` and `dev/ocr_benchmark/`; benchmark on
+   the test splits of `corpus-v1`; results in the model card and the progress report.
+
 ## 8. Security and privacy
 
 - No logging of document contents or extracted values (as in hajde-ano:
   no logging framework in `src/`, enforced by the offline guard). Errors
   shown to the user name the error type, not document content.
 - Resource limits are configurable, with conservative defaults (e.g. 50 MB
-  per file, 200 pages, 40 MP per rendered page, 30 s per page).
+  per file, 200 pages, 40 MP per rendered page, 120 s per page).
 - Path handling: every output path is resolved and checked to lie under its
   root; filenames are sanitized (Windows reserved names, length, control
   characters, Unicode normalization).

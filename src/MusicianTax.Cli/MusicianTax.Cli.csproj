@@ -9,5 +9,7 @@
     <ProjectReference Include="..\MusicianTax.Synthesis\MusicianTax.Synthesis.csproj" />
     <ProjectReference Include="..\MusicianTax.Rendering\MusicianTax.Rendering.csproj" />
     <ProjectReference Include="..\MusicianTax.Dataset\MusicianTax.Dataset.csproj" />
+    <ProjectReference Include="..\MusicianTax.Ingestion\MusicianTax.Ingestion.csproj" />
+    <ProjectReference Include="..\MusicianTax.Evaluation\MusicianTax.Evaluation.csproj" />
   </ItemGroup>
 </Project>

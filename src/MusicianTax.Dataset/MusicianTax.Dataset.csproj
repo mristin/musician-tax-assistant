@@ -7,6 +7,7 @@
     <ProjectReference Include="..\MusicianTax.Synthesis\MusicianTax.Synthesis.csproj" />
     <ProjectReference Include="..\MusicianTax.Rendering\MusicianTax.Rendering.csproj" />
     <ProjectReference Include="..\MusicianTax.Degradation\MusicianTax.Degradation.csproj" />
+    <ProjectReference Include="..\MusicianTax.Ingestion\MusicianTax.Ingestion.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="SkiaSharp" />

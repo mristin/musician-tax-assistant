@@ -46,7 +46,7 @@
     "status": "pass",
     "checked": 28,
     "problems": [],
-    "note": "PdfPig only; PDFium rendering is not yet part of the gate"
+    "note": "PdfPig opens every page; PDFium renders every page at 36 dpi and finds ink"
   },
   {
     "name": "split_leakage",

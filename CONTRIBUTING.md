@@ -3,7 +3,7 @@
 ## Setup
 
 1. Install the .NET 10 SDK (see `global.json`) and Git LFS.
-2. Clone, then fetch the binaries (fonts, fixture PDFs) from LFS:
+2. Clone, then fetch the binaries (fonts, fixture PDFs, OCR models) from LFS:
 
    ```sh
    git lfs install
@@ -47,6 +47,28 @@ python3 dev/continuous_integration/precommit.py --overwrite  # also reformat
   goes into the repository.
 - Binaries go into Git LFS (`.gitattributes`); `check_lfs.py` enforces this.
   Generated datasets stay in `artifacts/` (ignored).
+
+## Ingestion and OCR
+
+```sh
+dotnet run --project src/MusicianTax.Cli -c Release -- ingest file some.pdf --out some.json
+dotnet run --project src/MusicianTax.Cli -c Release -- ingest eval artifacts/datasets/corpus-v1 --split validation
+```
+
+The OCR models in `models/ppocr-v5-latin/` come from Git LFS. `python3 dev/fetch_models.py`
+downloads them again from their source with pinned SHA-256 hashes (and `ppocr-v6-small`,
+`tessdata-best` for benchmarks). Evaluate settings on `validation`; the test splits are
+for the final numbers of a model version only (EVALUATION.md).
+
+The Tesseract reference (needs a system `tesseract` 5):
+
+```sh
+python3 dev/fetch_models.py tessdata-best
+mtax ingest pages artifacts/datasets/corpus-v1 --split test_iid --out artifacts/pages/test_iid
+python3 dev/ocr_benchmark/run_tesseract.py artifacts/pages/test_iid artifacts/pred/tesseract
+mtax ingest eval artifacts/datasets/corpus-v1 --split test_iid --kind raster,mixed \
+  --predictions artifacts/pred/tesseract --engine tesseract
+```
 
 ## Changing the generator
 

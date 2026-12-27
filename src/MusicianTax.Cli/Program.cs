@@ -16,6 +16,14 @@ public static class Program
           mtax synth fixtures --out <dir>      regenerate the checked-in fixture set
           mtax synth compare <a> <b> [--json-only]
                                                compare two generated datasets byte for byte
+          mtax ingest file <file> [--out <file.json>] [--no-ocr] [--models <dir>] [OCR options]
+                                               ingest one PDF or XML file
+          mtax ingest pages <dataset> --out <dir> [--split <s>[,<s>…]] [--dpi <n>]
+                                               export the pages that need OCR as PNG (for external engines)
+          mtax ingest eval <dataset> [--split <s>[,<s>…]] [--engine paddle|text]
+                           [--predictions <dir> --engine <label>] [--save-predictions <dir>] [--kind <k>[,<k>…]] [--threads <n>] [--limit <n>]
+                                               score ingestion against the annotations
+          OCR options: --dpi <n> --det-max-side <n> --word-height <f> --unclip <f> --box-threshold <f>
           mtax schema export --out <dir>       write the JSON schemas
         """;
 
@@ -46,6 +54,18 @@ public static class Program
                 "fixtures" => Fixtures(rest),
                 "compare" => Compare(rest),
                 _ => throw new UsageException($"Unknown command: synth {args[1]}"),
+            };
+        }
+
+        if (args.Length >= 2 && args[0] == "ingest")
+        {
+            var rest = new Args(args[2..]);
+            return args[1] switch
+            {
+                "file" => IngestCommands.File(rest),
+                "eval" => IngestCommands.Eval(rest),
+                "pages" => IngestCommands.Pages(rest),
+                _ => throw new UsageException($"Unknown command: ingest {args[1]}"),
             };
         }
 
@@ -182,7 +202,7 @@ public static class Program
         return differences.Count == 0 ? 0 : 1;
     }
 
-    private static string FindRoot()
+    internal static string FindRoot()
     {
         for (
             var dir = new DirectoryInfo(Directory.GetCurrentDirectory());
@@ -219,7 +239,7 @@ internal sealed class Args
                 if (
                     i + 1 < args.Length
                     && !args[i + 1].StartsWith("--", StringComparison.Ordinal)
-                    && args[i] != "--json-only"
+                    && args[i] is not ("--json-only" or "--no-ocr")
                 )
                 {
                     _options[args[i]] = args[++i];

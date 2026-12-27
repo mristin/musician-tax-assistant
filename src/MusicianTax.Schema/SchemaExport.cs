@@ -16,6 +16,7 @@ public static class SchemaExport
         ("annotation.schema.json", typeof(DocumentAnnotation)),
         ("dataset.schema.json", typeof(DatasetManifest)),
         ("split.schema.json", typeof(SplitRecord)),
+        ("ingestion.schema.json", typeof(IngestedDocument)),
     ];
 
     /// <summary>Export the schema of <paramref name="type"/> as indented JSON text (LF, trailing newline).</summary>

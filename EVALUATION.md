@@ -38,7 +38,7 @@ be shaped after the fact.
 
 | Task (phase) | Metrics |
 |---|---|
-| OCR (2) | CER and WER on tokens with visibility `visible`; box IoU ≥ 0.5 recall; reported separately for `partially_clipped`; `degraded` tokens are excluded from CER but counted |
+| OCR (2) | CER and WER on tokens with visibility `visible`; box IoU ≥ 0.5 recall; reported separately for `partially_clipped`; `degraded` tokens are excluded from CER but counted; decorative rules (`-----`) are left out on both sides; e-invoice fields: exact match per field (`mtax ingest eval`, DESIGN.md §7.3.8) |
 | Classification (3) | macro-F1 over classes, per-class precision/recall, confusion matrix; unknown: AUROC and recall at 95 % in-scope precision |
 | Field extraction (4) | per field: exact-match accuracy of the normalized value (Money in minor units, dates as ISO), precision/recall of `present` vs. `absent`; correct handling of `illegible`/`ambiguous` (abstain or return candidates) counts as correct |
 | Line items (4) | line-level F1 with Hungarian matching on (description, amount) |

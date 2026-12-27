@@ -58,6 +58,14 @@
         "resolved": "18.12.0",
         "contentHash": "OhOPSaCAQhBJgXF1OrX0uK3eTkwZ1XnM44iGLZplYgKrmgKzQUdv9xtGGaE568RuQ738TlrTJ3pm9aWL5FH7iw=="
       },
+      "Microsoft.ML.OnnxRuntime.Managed": {
+        "type": "Transitive",
+        "resolved": "1.23.2",
+        "contentHash": "HtlQuzmVrqhnkmwfmkQ+2re8xPxtVmeLRQaYSJ3pXfzKs4b36+yBfa/LnDuzfX1bGcyWn/McKxmbY87TCAmo1Q==",
+        "dependencies": {
+          "System.Numerics.Tensors": "9.0.0"
+        }
+      },
       "Microsoft.TestPlatform.ObjectModel": {
         "type": "Transitive",
         "resolved": "18.12.0",
@@ -80,6 +88,11 @@
         "type": "Transitive",
         "resolved": "3.119.4",
         "contentHash": "XOpbx/4CReO2wYsq2s6rbvdauc6dntG4Zv499sHGTJ87bwZaFXszFkwql3+FIZMc8kUPeaj3Mx2ezIJmo8a1Kg=="
+      },
+      "System.Numerics.Tensors": {
+        "type": "Transitive",
+        "resolved": "9.0.0",
+        "contentHash": "hyJB4UlpAi19Xr9AXzu2NuagKC4lPfHObNMEAA0HmqFz2rX7wKgzeYzO/jM/eBHDhnUGFFEjk5cOoJaxqg5J4A=="
       },
       "xunit.abstractions": {
         "type": "Transitive",
@@ -125,6 +138,7 @@
         "type": "Project",
         "dependencies": {
           "MusicianTax.Degradation": "[0.1.0, )",
+          "MusicianTax.Ingestion": "[0.1.0, )",
           "MusicianTax.Rendering": "[0.1.0, )",
           "MusicianTax.Schema": "[0.1.0, )",
           "MusicianTax.Synthesis": "[0.1.0, )",
@@ -140,6 +154,26 @@
           "MusicianTax.Synthesis": "[0.1.0, )",
           "SkiaSharp": "[3.119.4, )",
           "SkiaSharp.NativeAssets.Linux": "[3.119.4, )"
+        }
+      },
+      "musiciantax.evaluation": {
+        "type": "Project",
+        "dependencies": {
+          "MusicianTax.Ingestion": "[0.1.0, )",
+          "MusicianTax.Schema": "[0.1.0, )"
+        }
+      },
+      "musiciantax.ingestion": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.ML.OnnxRuntime": "[1.23.2, )",
+          "MusicianTax.Schema": "[0.1.0, )",
+          "PdfPig": "[0.1.16, )",
+          "SkiaSharp": "[3.119.4, )",
+          "SkiaSharp.NativeAssets.Linux": "[3.119.4, )",
+          "bblanchon.PDFium.Linux": "[161.0.8206, )",
+          "bblanchon.PDFium.Win32": "[161.0.8206, )",
+          "bblanchon.PDFium.macOS": "[161.0.8206, )"
         }
       },
       "musiciantax.rendering": {
@@ -159,6 +193,33 @@
         "type": "Project",
         "dependencies": {
           "MusicianTax.Schema": "[0.1.0, )"
+        }
+      },
+      "bblanchon.PDFium.Linux": {
+        "type": "CentralTransitive",
+        "requested": "[161.0.8206, )",
+        "resolved": "161.0.8206",
+        "contentHash": "xzaR5578Lme+YTsA+QLe17YY9ALkTey7j3UYEuzQWTJJ1+J3VEY+g4TLE5gpCTFVdpI1fV3W/c+kQK6s9AC5rg=="
+      },
+      "bblanchon.PDFium.macOS": {
+        "type": "CentralTransitive",
+        "requested": "[161.0.8206, )",
+        "resolved": "161.0.8206",
+        "contentHash": "2MraB0Ut2c9mfsYTtgf1uT8lBJcRH0JdXM6e5STmpeAKAwZWnCfgWPe+TwGpWV61EvyFfEkDF26qkUcOrDELfg=="
+      },
+      "bblanchon.PDFium.Win32": {
+        "type": "CentralTransitive",
+        "requested": "[161.0.8206, )",
+        "resolved": "161.0.8206",
+        "contentHash": "dihY/yir6tgtLGjIZ3SzKsdhoJi9Qhj1/fVOGFiLz83Pr9CT0hVMv81byd/GYqKpmtfSyXY6YMynNgs90fU2uQ=="
+      },
+      "Microsoft.ML.OnnxRuntime": {
+        "type": "CentralTransitive",
+        "requested": "[1.23.2, )",
+        "resolved": "1.23.2",
+        "contentHash": "849xImRO0vxDH7DNlg/FAVGExKfjN1r2CIZevZGI5JQCoOj+0T23ShqPEgu5mLTwElot5X7V0qkO0jUz/yJZbA==",
+        "dependencies": {
+          "Microsoft.ML.OnnxRuntime.Managed": "1.23.2"
         }
       },
       "PdfPig": {

@@ -1,5 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using MusicianTax.Ingestion;
+using MusicianTax.Ingestion.Pdf;
 using MusicianTax.Rendering;
 using MusicianTax.Schema;
 using MusicianTax.Synthesis;
@@ -348,17 +350,23 @@ public static class DatasetValidator
         );
     }
 
+    /// <summary>Resolution of the PDFium check: enough to see ink, cheap to render.</summary>
+    internal const int RenderabilityDpi = 36;
+
     private static GateResult Renderability(DatasetFiles d)
     {
-        var problems = new List<string>();
+        var problems = new System.Collections.Concurrent.ConcurrentBag<string>();
         var docs = d
             .Documents.Where(x => x.File.EndsWith(".pdf", StringComparison.Ordinal))
             .ToList();
-        foreach (var doc in docs)
+        var limits = new IngestionLimits();
+        Parallel.ForEach(docs, doc =>
         {
+            var bytes = File.ReadAllBytes(Path.Combine(d.Dir, doc.File));
+            var sizes = new List<(double W, double H)>();
             try
             {
-                using var pdf = PdfDocument.Open(Path.Combine(d.Dir, doc.File));
+                using var pdf = PdfDocument.Open(bytes);
                 if (pdf.NumberOfPages != doc.PageCount)
                 {
                     problems.Add($"{doc.Id}: {pdf.NumberOfPages} pages, expected {doc.PageCount}");
@@ -366,21 +374,78 @@ public static class DatasetValidator
 
                 for (var i = 1; i <= pdf.NumberOfPages; i++)
                 {
-                    _ = pdf.GetPage(i).Letters.Count;
+                    var page = pdf.GetPage(i);
+                    _ = page.Letters.Count;
+                    sizes.Add((page.Width, page.Height));
                 }
             }
             catch (Exception e) when (e is not OutOfMemoryException)
             {
                 problems.Add($"{doc.Id}: PdfPig cannot open it: {e.Message}");
+                return;
             }
-        }
+
+            try
+            {
+                using var renderer = PdfiumRenderer.Open(bytes);
+                if (renderer.PageCount != sizes.Count)
+                {
+                    problems.Add(
+                        $"{doc.Id}: PDFium sees {renderer.PageCount} pages, PdfPig {sizes.Count}"
+                    );
+                    return;
+                }
+
+                for (var i = 1; i <= renderer.PageCount; i++)
+                {
+                    var (w, h) = renderer.PageSize(i);
+                    if (Math.Abs(w - sizes[i - 1].W) > 0.5 || Math.Abs(h - sizes[i - 1].H) > 0.5)
+                    {
+                        problems.Add(
+                            $"{doc.Id} p{i}: PDFium page size {w:F1}x{h:F1} != PdfPig {sizes[i - 1].W:F1}x{sizes[i - 1].H:F1}"
+                        );
+                    }
+
+                    var (pw, ph, _) = PdfiumRenderer.PixelSize(
+                        w,
+                        h,
+                        RenderabilityDpi,
+                        limits.MaxPagePixels
+                    );
+                    var image = renderer.Render(i, pw, ph);
+                    if (!HasInk(image))
+                    {
+                        problems.Add($"{doc.Id} p{i}: PDFium renders an empty page");
+                    }
+                }
+            }
+            catch (IngestionException e)
+            {
+                problems.Add($"{doc.Id}: PDFium cannot render it: {e.Message}");
+            }
+        });
 
         return Result(
             "renderability",
             docs.Count,
-            problems,
-            "PdfPig only; PDFium rendering is not yet part of the gate"
+            [.. problems.Order(StringComparer.Ordinal)],
+            $"PdfPig opens every page; PDFium renders every page at {RenderabilityDpi} dpi and finds ink"
         );
+    }
+
+    /// <summary>Whether a rendered page has any pixel that is clearly not white.</summary>
+    private static bool HasInk(RenderedPage image)
+    {
+        var px = image.Bgra;
+        for (var i = 0; i + 2 < px.Length; i += 4)
+        {
+            if (px[i] < 200 || px[i + 1] < 200 || px[i + 2] < 200)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private static GateResult Leakage(DatasetFiles d)

@@ -8,7 +8,7 @@
 | annotation_bounds | pass | 29 | 0 |  |
 | source_spans | pass | 974 | 0 |  |
 | token_pdf_agreement | pass | 18 | 0 |  |
-| renderability | pass | 28 | 0 | PdfPig only; PDFium rendering is not yet part of the gate |
+| renderability | pass | 28 | 0 | PdfPig opens every page; PDFium renders every page at 36 dpi and finds ink |
 | split_leakage | pass | 29 | 0 |  |
 | coverage | pass | 29 | 0 | fewer than 200 documents: families and per-split classes not required |
 | marker_independence | pass | 17 | 0 |  |

@@ -13,4 +13,5 @@ public static class SchemaVersions
     public const string Annotation = "1.0.0";
     public const string Dataset = "1.0.0";
     public const string Split = "1.0.0";
+    public const string Ingestion = "1.0.0";
 }

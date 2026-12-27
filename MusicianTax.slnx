@@ -3,6 +3,8 @@
     <Project Path="src/MusicianTax.Cli/MusicianTax.Cli.csproj" />
     <Project Path="src/MusicianTax.Dataset/MusicianTax.Dataset.csproj" />
     <Project Path="src/MusicianTax.Degradation/MusicianTax.Degradation.csproj" />
+    <Project Path="src/MusicianTax.Evaluation/MusicianTax.Evaluation.csproj" />
+    <Project Path="src/MusicianTax.Ingestion/MusicianTax.Ingestion.csproj" />
     <Project Path="src/MusicianTax.Rendering/MusicianTax.Rendering.csproj" />
     <Project Path="src/MusicianTax.Schema/MusicianTax.Schema.csproj" />
     <Project Path="src/MusicianTax.Synthesis/MusicianTax.Synthesis.csproj" />

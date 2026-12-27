@@ -12,6 +12,8 @@
     <ProjectReference Include="..\..\src\MusicianTax.Schema\MusicianTax.Schema.csproj" />
     <ProjectReference Include="..\..\src\MusicianTax.Synthesis\MusicianTax.Synthesis.csproj" />
     <ProjectReference Include="..\..\src\MusicianTax.Dataset\MusicianTax.Dataset.csproj" />
+    <ProjectReference Include="..\..\src\MusicianTax.Ingestion\MusicianTax.Ingestion.csproj" />
+    <ProjectReference Include="..\..\src\MusicianTax.Evaluation\MusicianTax.Evaluation.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />
