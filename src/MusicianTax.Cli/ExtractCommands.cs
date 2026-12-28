@@ -12,10 +12,10 @@ namespace MusicianTax.Cli;
 internal static class ExtractCommands
 {
     private static string ModelDir(Args a) =>
-        a.Optional("--model") ?? Path.Combine(Program.FindRoot(), "models", "field-extractor");
+        a.Optional("--model") ?? Path.Combine(Program.ModelsDir(), "field-extractor");
 
     private static string ClassifierDir(Args a) =>
-        a.Optional("--classifier") ?? Path.Combine(Program.FindRoot(), "models", "doc-classifier");
+        a.Optional("--classifier") ?? Path.Combine(Program.ModelsDir(), "doc-classifier");
 
     public static int Export(Args a)
     {

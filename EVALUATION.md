@@ -45,7 +45,7 @@ The protocol for each later phase is in DESIGN.md §7.6–§7.11.
 | Task (phase) | Metrics |
 |---|---|
 | OCR (2) | CER and WER on tokens with visibility `visible`; box IoU ≥ 0.5 recall; reported separately for `partially_clipped`; `degraded` tokens are excluded from CER but counted; decorative rules (`-----`) are left out on both sides; e-invoice fields: exact match per field (`mtax ingest eval`, DESIGN.md §7.3.8) |
-| Classification (3) | per head: accuracy and macro-F1 (bootstrap interval over worlds), per-class precision/recall, confusion matrix; unknown: AUROC, recall of unknowns at the threshold fixed on `calibration`, and recall of unknowns when 95 % of in-scope documents are kept (TNR at 95 % TPR, from the test scores themselves) (DESIGN.md §7.4.5, §7.4.8) |
+| Classification (3) | per head: accuracy and macro-F1 (bootstrap interval over worlds), per-class precision/recall, confusion matrix; unknown: AUROC, recall of unknowns at the threshold fixed on `train` against left-out layout families (D36; on `calibration` before corpus-v4), and recall of unknowns when 95 % of in-scope documents are kept (TNR at 95 % TPR, from the test scores themselves) (DESIGN.md §7.4.5, §7.4.8) |
 | Field extraction (4) | per field: exact-match accuracy of the normalized value (Money in minor units, dates as ISO), precision/recall of `present` vs. `absent`; correct handling of `illegible`/`ambiguous` (abstain or return candidates) counts as correct |
 | Line items (4) | line-level F1 with Hungarian matching on (description, amount) |
 | Constraints (5) | share of documents whose extracted totals satisfy arithmetic; abstention rate |
@@ -66,3 +66,19 @@ linear SVM, spatial key-value rules), and a model ships only if it beats the bas
 `validation` and does not lose on any test split by more than the confidence interval
 (bootstrap over worlds, 1,000 resamples; worlds, not documents, are the resampling unit
 because documents of one world are correlated).
+
+## Unseen layouts without the test split
+
+The test splits are run once per corpus, and `validation_unseen_template` holds out a
+single invoice family (D30). Decisions about new layouts are made on the train split
+instead:
+
+- `dev/training/lofo_extractor.py` (D33): the train families split in two halves, each
+  tagged by a model trained on the other half; word recall per field.
+- `dev/training/lofo_classifier.py` (D36): each corpus-v3 train family held out in turn;
+  closed-set class accuracy and the share rejected as out of scope, with the threshold
+  rebuilt without the family. Whole classes held out in turn stand in for out-of-scope
+  documents, which exist only in `test_unknown`.
+
+Both are relative checks: they are harsher than the shipped model's situation (fewer
+families remain), and their vocabulary is that of the full train split.

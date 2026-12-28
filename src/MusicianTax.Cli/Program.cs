@@ -1,4 +1,6 @@
+using System.Reflection;
 using System.Text.Json.Nodes;
+using MusicianTax.Archive;
 using MusicianTax.Dataset;
 using MusicianTax.Schema;
 using MusicianTax.Synthesis;
@@ -10,6 +12,7 @@ public static class Program
 {
     private const string Usage = """
         Usage:
+          mtax --version                       print the version and where the models are
           mtax synth generate --config <file.json> [--seed <n>] --out <dir> [--threads <n>]
           mtax synth validate <dir>            exit code 1 if a hard gate fails
           mtax synth report <dir>              statistics, contact sheets and overlay pages
@@ -64,10 +67,12 @@ public static class Program
           mtax archive show <dir> <id>         print a document's fields (JSON)
           mtax archive correct <dir> <id> [--set <field>=<value>]…
                                                correct header fields, mark reviewed, learn the template
+          mtax archive set-class <dir> <id> <class>
+                                               set the class (e.g. of a document flagged out of scope), extract again
           mtax archive export <dir> <file.csv|file.xlsx>
           mtax archive backup <dir> <file.zip> / mtax archive restore <file.zip> <empty dir>
           mtax archive audit <dir>             print the audit log
-          mtax tax draft <archive> [--mapping <file>] [--include-unreviewed] [--rates <rates.json>] [--out <draft.json>]
+          mtax tax draft <archive> [--mapping <file>] [--include-unreviewed] [--reconcile] [--rates <rates.json>] [--out <draft.json>]
                                                a tax draft (never for filing as it stands)
           mtax tax eval <dataset> --ingested <dir> [--split <s>[,<s>…]] [--label <l>] [--details <file.jsonl>]
                                                drafts from the pipeline against drafts from the annotations
@@ -93,6 +98,11 @@ public static class Program
 
     private static int Run(string[] args)
     {
+        if (args.Length == 1 && args[0] == "--version")
+        {
+            return PrintVersion();
+        }
+
         if (args.Length >= 2 && args[0] == "synth")
         {
             var rest = new Args(args[2..]);
@@ -153,6 +163,7 @@ public static class Program
                 "list" => ArchiveCommands.List(rest),
                 "show" => ArchiveCommands.Show(rest),
                 "correct" => ArchiveCommands.Correct(rest),
+                "set-class" => ArchiveCommands.SetClass(rest),
                 "export" => ArchiveCommands.Export(rest),
                 "backup" => ArchiveCommands.Backup(rest),
                 "restore" => ArchiveCommands.Restore(rest),
@@ -377,6 +388,32 @@ public static class Program
         return differences.Count == 0 ? 0 : 1;
     }
 
+    /// <summary>
+    /// The version and the models directory, also the smoke test of a package (dev/publish.py):
+    /// no models is an error.
+    /// </summary>
+    private static int PrintVersion()
+    {
+        var version = typeof(Program)
+            .Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()
+            ?.InformationalVersion
+            ?? "unknown";
+        Console.WriteLine($"mtax {version}");
+        Console.WriteLine($"models: {ModelsDir()}");
+        return 0;
+    }
+
+    /// <summary>
+    /// The default models directory: next to the executable in a package (in a macOS bundle
+    /// under <c>Contents/Resources</c>), else the repository's <c>models/</c> above the
+    /// executable or the working directory.
+    /// </summary>
+    internal static string ModelsDir() =>
+        ModelPaths.FindModelsDir(ModelPaths.ApplicationSearchDirs(Directory.GetCurrentDirectory()))
+        ?? throw new UsageException(
+            "No models found next to mtax or in a checkout of the repository; pass the model options."
+        );
+
     internal static string FindRoot()
     {
         for (
@@ -424,6 +461,7 @@ internal sealed class Args
                             or "--rules"
                             or "--by-risk"
                             or "--include-unreviewed"
+                            or "--reconcile"
                         )
                 )
                 {

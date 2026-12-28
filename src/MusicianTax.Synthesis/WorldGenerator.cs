@@ -52,9 +52,12 @@ public sealed class WorldGenerator
         StableId.Derive(prefix, Seed, SynthesisConfig.GeneratorMajor, path);
 
     /// <summary>Generate the world with index <paramref name="index"/> for <paramref name="split"/>.</summary>
-    public World Generate(int index, string split)
+    /// <param name="index">The world index (part of every ID of the world).</param>
+    /// <param name="split">The split the world belongs to.</param>
+    /// <param name="variety">A variety world of the train split (D36).</param>
+    public World Generate(int index, string split, bool variety = false)
     {
-        var ctx = new Context(this, index, split);
+        var ctx = new Context(this, index, split, variety && split == Splits.Train);
         return split == Splits.TestUnknown ? ctx.BuildUnknown() : ctx.Build();
     }
 
@@ -79,11 +82,12 @@ public sealed class WorldGenerator
         private bool _certificate20;
         private Party? _foreignClient;
 
-        public Context(WorldGenerator g, int index, string split)
+        public Context(WorldGenerator g, int index, string split, bool variety)
         {
             _g = g;
             Index = index;
             Split = split;
+            Variety = variety;
             _path = $"world/{index}";
             _rng = Rng.For(g.Seed, _path);
             _year = g._config.TaxYear;
@@ -95,6 +99,9 @@ public sealed class WorldGenerator
         public int Index { get; }
 
         public string Split { get; }
+
+        /// <summary>A variety world: variety layout families and mixed layouts (D36).</summary>
+        public bool Variety { get; }
 
         public string WorldId { get; }
 
@@ -116,8 +123,11 @@ public sealed class WorldGenerator
         /// several families, so a model cannot lean on issuer-specific cues (edge cases, D27).
         /// </summary>
         private bool MixedLayouts =>
-            Split == Splits.Train
-            && Rng.For(_g.Seed, _path + "/edge").Chance(_g._config.MixedLayoutTrainShare);
+            Variety
+            || (
+                Split == Splits.Train
+                && Rng.For(_g.Seed, _path + "/edge").Chance(_g._config.MixedLayoutTrainShare)
+            );
 
         // ---- Build ------------------------------------------------------------------------
 
@@ -564,6 +574,15 @@ public sealed class WorldGenerator
                 {
                     return held[0];
                 }
+            }
+
+            // Variety worlds draw from their own stream, so other worlds are unchanged.
+            if (Variety && Families.VarietyByClass.TryGetValue(c, out var extra))
+            {
+                var vrng = rng.Child("variety");
+                return vrng.Chance(0.7)
+                    ? vrng.Pick(extra)
+                    : vrng.Pick([.. all.Where(x => !_g._heldOutFamilies.Contains(x))]);
             }
 
             if (MixedLayouts && rng.Chance(0.5))

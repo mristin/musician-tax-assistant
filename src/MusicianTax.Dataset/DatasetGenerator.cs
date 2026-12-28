@@ -58,6 +58,16 @@ public static class DatasetGenerator
             }
         }
 
+        // Variety worlds come last, so every other world keeps its index (D36).
+        var variety = 0;
+        while (variety < config.VarietyTrainDocuments)
+        {
+            progress?.Invoke($"planning world {index} (train, variety)");
+            var world = generator.Generate(index++, Splits.Train, variety: true);
+            worlds.Add(world);
+            variety += world.DocumentCount;
+        }
+
         return new DatasetPlan(config, pool, worlds);
     }
 

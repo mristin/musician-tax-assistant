@@ -2,6 +2,10 @@
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
+  <PropertyGroup>
+    <!-- As in hajde-ano (DESIGN.md §3). -->
+    <AvaloniaVersion>12.1.6</AvaloniaVersion>
+  </PropertyGroup>
   <ItemGroup>
     <!-- Licenses are recorded in THIRD_PARTY_NOTICES.md; re-check on every version change. -->
     <PackageVersion Include="SkiaSharp" Version="3.119.4" />
@@ -12,6 +16,14 @@
     <PackageVersion Include="bblanchon.PDFium.macOS" Version="161.0.8206" />
     <PackageVersion Include="Microsoft.ML.OnnxRuntime" Version="1.23.2" />
     <PackageVersion Include="Microsoft.Data.Sqlite" Version="11.0.1" />
+
+    <PackageVersion Include="Avalonia" Version="$(AvaloniaVersion)" />
+    <PackageVersion Include="Avalonia.Desktop" Version="$(AvaloniaVersion)" />
+    <PackageVersion Include="Avalonia.Themes.Fluent" Version="$(AvaloniaVersion)" />
+    <PackageVersion Include="Avalonia.Fonts.Inter" Version="$(AvaloniaVersion)" />
+    <PackageVersion Include="Avalonia.Headless" Version="$(AvaloniaVersion)" />
+    <PackageVersion Include="Avalonia.Skia" Version="$(AvaloniaVersion)" />
+    <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
 
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.12.0" />
     <PackageVersion Include="xunit" Version="2.9.3" />

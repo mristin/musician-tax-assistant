@@ -33,8 +33,8 @@ public sealed class SupplierPool
     /// <summary>Build the pool for a configuration.</summary>
     public static SupplierPool Build(SynthesisConfig config)
     {
-        var heldOutFamilies = Families.ChooseHeldOut(config.Seed);
-        var validationFamilies = Families.ChooseValidationHeldOut(config.Seed);
+        var heldOutFamilies = Families.ChooseHeldOut(config.FamiliesSeed);
+        var validationFamilies = Families.ChooseValidationHeldOut(config.FamiliesSeed);
         var heldOutSet = heldOutFamilies
             .Concat(validationFamilies)
             .ToHashSet(StringComparer.Ordinal);

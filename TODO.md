@@ -71,4 +71,65 @@ only once.
       evaluated once on its test splits.
 
   Results: docs/progress/followups-2026-12-28.md. Decisions D32–D33.
-- [ ] **S13. Later** (#3): Avalonia UI and self-contained packages per platform.
+- [x] **S13. Desktop UI and README** (#3, asked on 2026-12-28): write the Avalonia GUI on
+      top of the existing core (import, review queue with confidence, corrections,
+      reconciliation, tax drafts, export/backup); make screenshots (rendered headless from
+      the real app on synthetic data), diagrams and illustrations (pipeline, architecture,
+      data flow); rewrite README.md around them. Self-contained packages per platform stay
+      for later.
+
+  Results: docs/progress/followups-2026-12-28-desktop.md. Decision D34. App icon added
+  on 2026-12-28 (rendered by `dev/icon` into `src/MusicianTax.Desktop/Assets`, SVG in
+  `docs/images/icon.svg`). Regenerate the screenshots
+  (`dotnet run --project dev/screenshots -- --out docs/images`) after S16 retrains the
+  models. Still open beyond S17/S18: restore from backup in the app, editing line items,
+  a profile editor.
+- [x] **S16. Unseen layouts** (asked on 2026-12-28): corpus-v3 results show
+      - closed-set classification on test 93.9 % (v2: 99.5 %), mostly hotel folios
+        (`receipt_folio`) read as invoices;
+      - the compact bank statement (`statement_compact`) often rejected as out of scope;
+      - payment matching 61–65 % on unseen layouts against 88 % on known ones;
+      - output VAT error on test 25.5 % (v2: 6.4 %; validation 2.4 %), on a small base of
+        about 3,370 EUR over 41 archives, three documents causing most of it;
+      - the fixture classification test now applies 90 % only to trained layout families
+        and 80 % over all families.
+
+      Plan: generate +1000 training documents (more layout variety, not the held-out
+      families), retrain, measure; then add +500 training documents per round until
+      closed-set classification on unseen layouts is above 95 % (decided on validation /
+      leave-families-out, not test; stop and report if it plateaus). Look into the
+      compact-statement rejection, payment matching on unseen layouts and the three
+      output-VAT documents. Evaluate once on a fresh test split at the end.
+      Result: generator 2.2 adds variety worlds with five train-only receipt and statement
+      layouts, and the out-of-scope threshold comes from left-out layout families (D36).
+      The first +1000 round reached the target (leave-families-out class accuracy 79.3 %
+      → 97.2 %), so no +500 round was needed. On a fresh corpus-v4 test (same held-out
+      families, run once): class 99.10 % (93.93 %), compact statements rejected 6 % (66 %),
+      payment recall with pipeline fields 84.3 % (75.4 %), output VAT error 2.0 % (25.5 %),
+      unknowns rejected 81.4 % (84.0 %). The fixture test holds 90 % over all families
+      again. Details: docs/progress/followups-2026-12-28-unseen-layouts.md.
+- [x] **S17. Packages per platform** (asked on 2026-12-28): publish like ../hajde-ano
+      (`dev/publish.py` with `--self-test`, `.github/workflows/release.yml`, Windows
+      zip, macOS `.app` bundle with `.icns` and notarization, Linux tar.gz with desktop
+      entry); icon from `dev/icon`.
+      Result: one self-contained folder with `mtax-desktop`, `mtax`, models, mapping,
+      fonts and notices per RID (D37); `dev/icon --package` adds the ICNS and hicolor
+      PNGs; new `mtax-desktop --self-test` and `mtax --version`. linux-x64 packaged and
+      self-tested locally (tar.gz 89.5 MB); win-x64 (90.1 MB) and osx-arm64 (91.8 MB,
+      unsigned) cross-published from Linux. Release workflow with notarization; CI runs
+      the publish self-test on Linux, Windows and macOS. Not yet run on GitHub.
+- [x] **S18. Interface languages** (asked on 2026-12-28): choose the language at the first
+      start, store the choice in local per-user settings, and a globe icon with a combo
+      box in the toolbar to switch the language while the app runs; translate every UI
+      text (German and English).
+      Result: German and English JSON catalogues with plural forms (D35), switched live
+      from the toolbar, chosen at the first start, saved in `settings.json`; tests and
+      German screenshots done.
+- [x] **S19. More interface languages** (asked on 2026-12-28): French, Italian, Spanish,
+      Russian, Polish, Chinese (Simplified), Japanese, Korean, Hindi, Turkish,
+      Bosnian/Croatian/Serbian (one entry, Latin script), on the S18 mechanism. Per
+      language one translator agent and a separate reviewer agent; their reports are in
+      German.
+      Done: 11 languages translated and reviewed; source cleanup (Gutschrift = self-billing,
+      payment counts in documents, EÜR line, mapping ≠ match, German terms in brackets)
+      applied to all 13 files (docs/translations/cleanup-report.md).

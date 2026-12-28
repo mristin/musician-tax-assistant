@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The desktop application (DESIGN.md §7.10): an Avalonia front end on ArchiveService. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <RootNamespace>MusicianTax.Desktop</RootNamespace>
+    <AssemblyName>mtax-desktop</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets/icon.ico</ApplicationIcon>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <BuiltInComInteropSupport>false</BuiltInComInteropSupport>
+    <!-- Self-contained packages per platform are still open (TODO.md S13). -->
+    <PublishTrimmed>false</PublishTrimmed>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Rendered by dev/icon. -->
+    <AvaloniaResource Include="Assets/icon.ico" />
+    <AvaloniaResource Include="Assets/icon.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- One catalogue per interface language, found by name (UiLanguages); see CONTRIBUTING.md. -->
+    <EmbeddedResource
+      Include="Localization/Languages/*.json"
+      LogicalName="MusicianTax.Desktop.Languages.%(Filename).json"
+    />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Desktop" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MusicianTax.Schema\MusicianTax.Schema.csproj" />
+    <ProjectReference Include="..\MusicianTax.Ingestion\MusicianTax.Ingestion.csproj" />
+    <ProjectReference Include="..\MusicianTax.Archive\MusicianTax.Archive.csproj" />
+    <ProjectReference Include="..\MusicianTax.Reconciliation\MusicianTax.Reconciliation.csproj" />
+    <ProjectReference Include="..\MusicianTax.Tax\MusicianTax.Tax.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="MusicianTax.Desktop.Tests" />
+    <InternalsVisibleTo Include="MusicianTax.Screenshots" />
+  </ItemGroup>
+</Project>

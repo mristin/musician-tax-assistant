@@ -74,6 +74,50 @@ public class WorldGeneratorTests
     }
 
     [Fact]
+    public void Variety_worlds_use_variety_families_and_leave_other_worlds_alone()
+    {
+        var pool = SupplierPool.Build(Config);
+        var generator = new WorldGenerator(Config, pool);
+        var plain = JsonSerializer.Serialize(generator.Generate(2, Splits.Train), Json.Compact);
+        var variety = new List<DocumentSpec>();
+        for (var i = 10; i < 14; i++)
+        {
+            var world = generator.Generate(i, Splits.Train, variety: true);
+            Assert.Empty(LedgerValidator.Validate(world));
+            variety.AddRange(world.Documents);
+        }
+
+        var extra = Families.VarietyByClass.Values.SelectMany(f => f).ToHashSet();
+        Assert.Contains(variety, d => extra.Contains(d.Family));
+        Assert.All(variety, d => Assert.DoesNotContain(d.Family, pool.HeldOutFamilies));
+        // A variety world in between does not change a plain world.
+        Assert.Equal(
+            plain,
+            JsonSerializer.Serialize(
+                new WorldGenerator(Config, pool).Generate(2, Splits.Train),
+                Json.Compact
+            )
+        );
+        // Variety is a train-only notion.
+        var test = generator.Generate(3, Splits.TestIid, variety: true);
+        Assert.All(test.Documents, d => Assert.DoesNotContain(d.Family, extra));
+    }
+
+    [Fact]
+    public void Held_out_families_can_come_from_another_seed()
+    {
+        var pinned = Config with { Seed = 7, HeldOutFamiliesSeed = Config.Seed };
+        Assert.Equal(
+            SupplierPool.Build(Config).HeldOutFamilies,
+            SupplierPool.Build(pinned).HeldOutFamilies
+        );
+        Assert.Equal(
+            SupplierPool.Build(Config).ValidationFamilies,
+            SupplierPool.Build(pinned).ValidationFamilies
+        );
+    }
+
+    [Fact]
     public async Task Corpus_sized_plans_terminate_and_pass_the_ledger_validator()
     {
         // Regression: a receipt retry reused its random stream and looped forever (world 12

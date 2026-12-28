@@ -1,0 +1,41 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:vm="using:MusicianTax.Desktop.ViewModels"
+  xmlns:l="using:MusicianTax.Desktop.Localization"
+  x:Class="MusicianTax.Desktop.Views.AuditView"
+  x:DataType="vm:AuditViewModel"
+>
+  <Border Classes="card" Padding="0" Margin="0,8,0,8">
+    <DockPanel>
+      <StackPanel DockPanel.Dock="Top" Margin="14,10,14,6" Spacing="2">
+        <TextBlock Classes="h2" Text="{l:Tr AuditTitle}" />
+        <TextBlock Classes="hint small" Text="{l:Tr AuditHint}" />
+      </StackPanel>
+      <ListBox ItemsSource="{Binding Entries}" Background="Transparent">
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:AuditRow">
+            <Grid ColumnDefinitions="210,60,150,*">
+              <TextBlock Text="{Binding At}" FontSize="12" />
+              <TextBlock Grid.Column="1" Text="{Binding Document}" FontSize="12" />
+              <TextBlock
+                Grid.Column="2"
+                Text="{Binding Action}"
+                FontSize="12"
+                FontWeight="SemiBold"
+              />
+              <TextBlock
+                Grid.Column="3"
+                Text="{Binding Detail}"
+                FontSize="11"
+                Classes="hint"
+                TextTrimming="CharacterEllipsis"
+                FontFamily="monospace"
+              />
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+  </Border>
+</UserControl>

@@ -21,6 +21,25 @@ The output depends only on the configuration (including the seed) and the genera
 version: generating twice gives identical bytes, independent of the number of threads.
 Only `reports/run.json` (timing, git commit) differs between runs.
 
+## Corpora in Git
+
+corpus-v2, corpus-v3 and corpus-v4 are checked in under `datasets/` (about 3.9 GB), every
+file in Git LFS. They are kept because the generator changed between them (2.0, 2.1, 2.2),
+so an older corpus can otherwise only be regenerated from an older commit, and because the
+test results in EVALUATION.md and the model cards are measured on them. corpus-v4 holds
+none of the older documents: it has its own seed. corpus-v1 and the intermediate corpus of
+the S16 rounds are not kept.
+
+`.lfsconfig` excludes `datasets/**` from LFS downloads, so a clone and CI get only pointer
+files there. Fetch a corpus when you need it:
+
+```sh
+git lfs pull --include="datasets/corpus-v4/**" --exclude=""
+```
+
+The commands in this repository write to `artifacts/datasets/<name>`; pass
+`datasets/<name>` instead to use a checked-in corpus.
+
 ## Layout
 
 ```text
@@ -171,10 +190,30 @@ out.
   occurs in invoices, receipts and royalties.
 - The full statistics are in `reports/report.md`, contact sheets in `reports/`.
 
+## Variety worlds and corpus-v4 (generator 2.2)
+
+`variety_train_documents` adds train documents in *variety worlds* (D36). They are planned
+after every other split, so all other worlds keep their index and bytes, and they use five
+layout families that no other world uses and that are never held out: `receipt_a4_paid`,
+`receipt_ticket`, `receipt_online`, `statement_blocks` and `statement_export`. A variety
+world prints 70 % of its receipts and bank statements in them, and its issuers mix layouts.
+`held_out_families_seed` keeps the held-out families of another seed.
+
+`configs/synthesis/corpus-v4.json`: seed 20261229, held-out families of corpus-v3 (seed
+20261228), the corpus-v3 split targets plus 1,000 variety documents. 7,180 documents in
+186 worlds, 7,343 pages, generated in 620 s with 12 threads (1.4 GB, in `datasets/corpus-v4`, LFS). **All
+hard gates pass.** Train 4,128 (corpus-v3: 3,115), of which 280 are in the variety
+families (receipt_ticket 67, statement_blocks 61, statement_export 54, receipt_online 50,
+receipt_a4_paid 48); validation 300, validation_unseen_template 327, calibration 600,
+test_iid 612, test_unseen_supplier 240, test_unseen_template 434, test_unseen_joint 383,
+test_unknown 156. Held-out test families: admin_contribution, contract_form,
+insurance_schedule, invoice_two_column, receipt_folio, royalty_landscape,
+statement_compact; validation family: invoice_din5008.
+
 ## Known limitations
 
-- Layout families are hand-written (32 families, 3–6 per class); real documents are far
-  more varied.
+- Layout families are hand-written (32 families, 3–6 per class, plus 5 variety families
+  since generator 2.2); real documents are far more varied.
 - Only German and English; only Latin script (the font subsets).
 - Visibility of degraded tokens is a model, not measured OCR difficulty.
 - PDFs are not rasterized with PDFium yet; renderability is checked with PdfPig only.

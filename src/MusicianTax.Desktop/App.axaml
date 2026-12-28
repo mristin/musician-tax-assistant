@@ -1,0 +1,94 @@
+<Application
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  x:Class="MusicianTax.Desktop.App"
+  RequestedThemeVariant="Light"
+>
+  <Application.Resources>
+    <!-- A globe (outline, equator, two parallels, two meridians) for the language choice. -->
+    <StreamGeometry x:Key="GlobeGeometry">
+      M12,2 A10,10 0 1 1 11.99,2 Z M2,12 L22,12 M3.3,7 L20.7,7 M3.3,17 L20.7,17 M12,2 C7.5,5.5 7.5,18.5 12,22 M12,2 C16.5,5.5 16.5,18.5 12,22 M12,2 L12,22
+    </StreamGeometry>
+  </Application.Resources>
+  <Application.Styles>
+    <FluentTheme />
+    <Style Selector="TextBlock.h1">
+      <Setter Property="FontSize" Value="20" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.h2">
+      <Setter Property="FontSize" Value="15" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.hint">
+      <Setter Property="Foreground" Value="#5F6B7A" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.small">
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="Border.card">
+      <Setter Property="Background" Value="White" />
+      <Setter Property="BorderBrush" Value="#DDE3EA" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="12" />
+    </Style>
+    <Style Selector="Border.draft">
+      <Setter Property="Background" Value="#FFF4E5" />
+      <Setter Property="BorderBrush" Value="#E8A33D" />
+      <Setter Property="BorderThickness" Value="2" />
+      <Setter Property="CornerRadius" Value="6" />
+      <Setter Property="Padding" Value="12" />
+    </Style>
+    <Style Selector="Border.pill">
+      <Setter Property="CornerRadius" Value="9" />
+      <Setter Property="Padding" Value="7,1" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style Selector="Border.pill.high">
+      <Setter Property="Background" Value="#FDE2E1" />
+    </Style>
+    <Style Selector="Border.pill.medium">
+      <Setter Property="Background" Value="#FFF1D6" />
+    </Style>
+    <Style Selector="Border.pill.low">
+      <Setter Property="Background" Value="#E3F4E8" />
+    </Style>
+    <Style Selector="Border.pill.reviewed">
+      <Setter Property="Background" Value="#E6ECF5" />
+    </Style>
+    <Style Selector="Border.field">
+      <Setter Property="Padding" Value="8,6" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="Border.field.attention">
+      <Setter Property="Background" Value="#FFF7E8" />
+    </Style>
+    <Style Selector="Border.field.selected">
+      <Setter Property="BorderBrush" Value="#1F6FEB" />
+    </Style>
+    <Style Selector="TabItem">
+      <Setter Property="FontSize" Value="17" />
+      <Setter Property="MinHeight" Value="40" />
+    </Style>
+    <Style Selector="Button.bar">
+      <Setter Property="Foreground" Value="White" />
+      <Setter Property="Background" Value="#34465C" />
+    </Style>
+    <Style Selector="Button.bar:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#43597A" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.bar:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#2B3A4D" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Border.toolbar Button:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#28374A" />
+      <Setter Property="Foreground" Value="#7D8DA1" />
+    </Style>
+  </Application.Styles>
+</Application>

@@ -121,6 +121,13 @@
           "bblanchon.PDFium.macOS": "[161.0.8206, )"
         }
       },
+      "musiciantax.reconciliation": {
+        "type": "Project",
+        "dependencies": {
+          "MusicianTax.Features": "[0.1.0, )",
+          "MusicianTax.Schema": "[0.1.0, )"
+        }
+      },
       "musiciantax.schema": {
         "type": "Project"
       },

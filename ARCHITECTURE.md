@@ -6,7 +6,8 @@ deviations from it are listed at the end and in `docs/decisions/`.
 Phases 1–10 are implemented: synthesis, ingestion (DESIGN.md §7.3), classification
 (§7.4), extraction (§7.5), constraints (§7.6), templates (§7.7), reconciliation (§7.8),
 uncertainty (§7.9), the application core and CLI (§7.10) and tax drafts (§7.11). The
-Avalonia UI is not built.
+desktop application (Avalonia) is a first version (D34); self-contained packages per
+platform are not built.
 
 ## Projects
 
@@ -43,8 +44,13 @@ MusicianTax.Reconciliation  Fellegi–Sunter pair models, blocking, grouping of 
                           statement lines, one-to-one payment assignment (§7.8)
 MusicianTax.Uncertainty   isotonic calibration, split conformal sets, review risk (§7.9)
 MusicianTax.Archive       application core: SQLite store with migrations and audit log, add
-                          pipeline, corrections, file names, CSV/XLSX export, backup (§7.10)
+                          pipeline, corrections, class decisions, file names, CSV/XLSX
+                          export, backup (§7.10); model loading (ArchiveModels), archive
+                          reconciliation and draft input (ArchivePayments)
 MusicianTax.Tax           tax mapping and pure draft builder (§7.11)
+MusicianTax.Desktop       Avalonia desktop application (MVVM, CommunityToolkit.Mvvm): archive,
+                          import, review queue with page view, payments, tax draft, audit
+                          log, export and backup; executable `mtax-desktop`
 MusicianTax.Evaluation    matching of words to tokens, CER/WER, box recall, field accuracy,
                           strata, reports; classification metrics, bootstrap, AUROC;
                           extraction metrics (field values, states, cells, exact rows);
@@ -54,14 +60,15 @@ MusicianTax.Cli           `mtax synth generate|validate|report|fixtures|compare`
                           `mtax classify file|eval|check`, `mtax extract export|file|eval|check`,
                           `mtax check file|eval`, `mtax template fingerprint|eval`,
                           `mtax reconcile train|eval`, `mtax calibrate fit|eval`,
-                          `mtax archive init|add|list|show|correct|export|backup|restore|audit`,
+                          `mtax archive init|add|list|show|correct|set-class|export|backup|restore|audit`,
                           `mtax tax draft|eval`, `mtax schema export`
 ```
 
 Dependencies point downwards: Schema ← Synthesis ← Rendering ← Degradation ←
 Dataset ← Cli, Schema ← Ingestion ← Evaluation ← Cli, and Schema ← Features ←
-Classification ← Extraction ← (Constraints, Templates) ← Archive ← Cli, with
-Reconciliation, Uncertainty and Tax depending on Schema (and Features) only; Dataset uses Ingestion's PDFium
+Classification ← Extraction ← (Constraints, Templates) ← Archive ← (Cli, Desktop), with
+Reconciliation, Uncertainty and Tax depending on Schema (and Features) only and used by
+Archive; Dataset uses Ingestion's PDFium
 renderer for the renderability gate. Schema and Synthesis are fully managed.
 
 ## Pipeline
@@ -164,6 +171,45 @@ named copy, audit before/after. `ArchiveStore` owns SQLite: migrations from embe
 verified restore. The tax draft (`TaxDraftBuilder`) is pure; `mtax tax draft` feeds it
 from the archive.
 
+`SetClass` is the user's class decision (mostly for a document flagged out of scope): the
+fields are extracted again for the class, with the classifier's subtype and direction if
+it is the classifier's own best class, else the direction every subtype of the class has
+(unknown for invoices). The document stays unreviewed; the change is audited.
+`ArchiveModels` loads classifier, extractor, calibration (dropped when fitted for other
+versions), reconciler and OCR for the CLI and the desktop application alike.
+`ArchivePayments.Reconcile` runs the reconciler over every evidence document and statement
+line of an archive; `PaymentFacts` (in Reconciliation, shared with `TaxEvaluator`) turns the
+result into a group, payment date and EUR amount per document, and
+`ArchivePayments.DraftItems` feeds the draft builder (`mtax tax draft --reconcile`, and the
+desktop application by default).
+
+## Desktop application (`MusicianTax.Desktop`)
+
+- `MainWindowViewModel` owns the open `ArchiveSession` (store + `ArchiveService`, every
+  call on a worker thread, one at a time) and implements `IWorkspace` for the pages:
+  `ReviewViewModel`, `PaymentsViewModel`, `TaxDraftViewModel`, `AuditViewModel`. Views are
+  AXAML with compiled bindings; file dialogs sit behind `IDialogService`.
+- Models load once, in the background, through `ModelSource`; `DesktopOptions` finds
+  `models/` and the tax mapping above the application folder or the working directory.
+- The review queue orders unreviewed documents by risk. The selected document's pages are
+  drawn by PDFium (`PageRenderer`) into `PageView`, which marks the evidence box of every
+  extracted value and highlights the selected field. Fields are edited as text; *Confirm*
+  calls `ArchiveService.Correct` with the changed fields (empty = absent).
+- Errors show in the status line: messages of our own exceptions, otherwise only the type
+  name; crash handlers print no details.
+- Interface languages (D35): one JSON catalogue per language in
+  `Localization/Languages/<code>.json` (embedded, found by `UiLanguages`), read into the
+  typed `Texts`; plural forms by `PluralRules`. `Localizer.Current` holds the language;
+  AXAML binds texts with `{l:Tr Key}` (`TrExtension`), view models use `T.Key` and
+  rebuild their texts when the language changes (`Relocalize`), keeping the user's edits.
+  `Display` formats dates and amounts with the language's patterns (no ICU). The tax draft
+  stays German. The choice is saved by `SettingsStore` in
+  `<LocalApplicationData>/MusicianTaxAssistant/settings.json`; without one,
+  `MainWindowViewModel` shows the first-start chooser, preselected by `SystemLanguage`.
+- `tests/MusicianTax.Desktop.Tests` drive the view models in the real window with
+  Avalonia.Headless on fixture PDFs and the shipped models (no OCR);
+  `dev/screenshots` renders the README screenshots the same way.
+
 ## Determinism
 
 - Own PCG64 with hierarchical streams seeded from SHA-256 of seed and path; DetMath for
@@ -198,7 +244,8 @@ from the archive.
   phases do not depend on the order.
 - **OCR speed**: about 15–20 s per A4 page on one core (detection at full page size is
   about half). Sessions use one thread for determinism; parallelism is across pages.
-- **No worker process** yet for untrusted files (postponed to Phase 9, DESIGN.md §7.3.7).
+- **No worker process** yet for untrusted files (postponed to Phase 9, DESIGN.md §7.3.7);
+  the desktop application ingests in a worker thread of its own process.
 - **Direction** is a table from the subtype, not a learned head (D19); **payment status**
   is not a head (D20).
 - **No FastText or thumbnail CNN** in Phase 3 (DESIGN.md §7.4.4: deferred until the

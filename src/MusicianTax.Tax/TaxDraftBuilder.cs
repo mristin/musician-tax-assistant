@@ -47,6 +47,18 @@ public sealed record DraftItem(
 /// <summary>Builds tax drafts (DESIGN.md §7.11.2). Pure: no I/O, no clock.</summary>
 public static class TaxDraftBuilder
 {
+    /// <summary>Classes whose documents evidence a payment, and so may enter a draft.</summary>
+    public static readonly IReadOnlySet<string> EvidenceClasses = new HashSet<string>(
+        StringComparer.Ordinal
+    )
+    {
+        "invoice",
+        "receipt",
+        "royalty_statement",
+        "insurance",
+        "administrative",
+    };
+
     public static TaxDraft Build(
         TaxMapping mapping,
         IReadOnlyList<DraftItem> items,

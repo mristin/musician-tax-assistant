@@ -7,6 +7,9 @@ Use this instead of calling ``dotnet`` directly, so that the opt-outs are never 
     python dev/build.py build            # build the solution (Debug)
     python dev/build.py test             # run all tests
     python dev/build.py cli -- --help    # run the `mtax` CLI
+    python dev/build.py desktop          # run the desktop application
+    python dev/build.py screenshots      # render the README screenshots to docs/images
+    python dev/build.py publish -- --self-test  # packages in artifacts/ (dev/publish.py)
     python dev/build.py dotnet -- ...    # any other dotnet command
 """
 
@@ -27,7 +30,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("command", choices=["build", "test", "cli", "dotnet"])
+    parser.add_argument(
+        "command",
+        choices=["build", "test", "cli", "desktop", "screenshots", "publish", "dotnet"],
+    )
     parser.add_argument(
         "--configuration", default="Debug", choices=["Debug", "Release"]
     )
@@ -46,6 +52,15 @@ def main() -> int:
     elif args.command == "cli":
         cli = repo_root / "src" / "MusicianTax.Cli"
         cmd = ["dotnet", "run", "--project", str(cli), *config, "--", *rest]
+    elif args.command == "desktop":
+        desktop = repo_root / "src" / "MusicianTax.Desktop"
+        cmd = ["dotnet", "run", "--project", str(desktop), *config, "--", *rest]
+    elif args.command == "screenshots":
+        screenshots = repo_root / "dev" / "screenshots"
+        cmd = ["dotnet", "run", "--project", str(screenshots), *config, "--", *rest]
+    elif args.command == "publish":
+        # dev/publish.py always publishes Release and takes its own options.
+        cmd = [sys.executable, str(repo_root / "dev" / "publish.py"), *rest]
     else:
         cmd = ["dotnet", *rest]
 

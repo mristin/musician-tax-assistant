@@ -10,7 +10,8 @@ namespace MusicianTax.IntegrationTests;
 /// The shipped classifier (models/doc-classifier, DESIGN.md §7.4) on the checked-in fixture,
 /// which comes from another seed than the training corpus: native and XML documents, no OCR.
 /// The fixture holds every layout family, including those the training corpus held out for
-/// its unseen-template test; those count toward a lower bar (EVALUATION.md measures them).
+/// its unseen-template test. Since the variety worlds of corpus-v4 (D36) the 90 % bar holds
+/// over all families again, as well as on the training families alone.
 /// </summary>
 public sealed class ClassificationTests
 {
@@ -26,7 +27,7 @@ public sealed class ClassificationTests
         var corpus = SynthesisConfig.Load(
             Path.Combine(Root, "configs", "synthesis", model.Spec.Dataset + ".json")
         );
-        var heldOut = Families.ChooseHeldOut(corpus.Seed).ToHashSet(StringComparer.Ordinal);
+        var heldOut = Families.ChooseHeldOut(corpus.FamiliesSeed).ToHashSet(StringComparer.Ordinal);
         int total = 0,
             classCorrect = 0,
             subtypeCorrect = 0,
@@ -77,7 +78,7 @@ public sealed class ClassificationTests
             seenCorrect >= 0.9 * seen,
             $"class on training families: {seenCorrect} of {seen}; {errors}"
         );
-        Assert.True(classCorrect >= 0.8 * total, $"class: {classCorrect} of {total}; {errors}");
+        Assert.True(classCorrect >= 0.9 * total, $"class: {classCorrect} of {total}; {errors}");
         Assert.True(
             subtypeCorrect >= 0.8 * total,
             $"subtype: {subtypeCorrect} of {total}; {errors}"

@@ -1,8 +1,8 @@
 {
-  "model_version": "m1-599b82e916f1",
+  "model_version": "m1-dae099b3e49d",
   "kind": "linear_svm",
-  "dataset": "corpus-v3",
-  "vocabulary_hash": "232a566714ab4ea991d2e45250a549afaa16c7681e391bc99df1af1bde86a14d",
+  "dataset": "corpus-v4",
+  "vocabulary_hash": "578cb2dd9737f1f8a1f255f90d82116e07732fc6d05a1faf942c8f789020aa1b",
   "dense_names": [
     "pages",
     "landscape_share",
@@ -52,25 +52,25 @@
         "receipt",
         "royalty_statement"
       ],
-      "c": 0.3,
+      "c": 0.03,
       "validation_macro_f1_by_c": {
-        "0.03": 0.98965,
-        "0.1": 0.98965,
-        "0.3": 0.99703,
-        "1.0": 0.99703,
-        "3.0": 0.98965,
-        "10.0": 0.98965
+        "0.03": 1.0,
+        "0.1": 1.0,
+        "0.3": 1.0,
+        "1.0": 1.0,
+        "3.0": 1.0,
+        "10.0": 1.0
       },
       "weights": "svm_class.npy",
-      "weights_sha256": "a9939293a6ad8a31c11893c7c6287803a060a6ddda5b880f865513aa55611dd0",
+      "weights_sha256": "2e018fade945f44fd58d24e380b197c79c0b9d57faf8b334783eeb7193cbdbe6",
       "bias": [
-        -0.9241548827550988,
-        -0.8079828622064748,
-        -0.8522205563964613,
-        -0.8375884156987876,
-        -0.24253817564893054,
-        -0.5427874862119167,
-        -0.8075186342749059
+        -0.8726543961199993,
+        -0.6577443343341155,
+        -0.8100529561428929,
+        -0.853362560734808,
+        -0.4400752957503048,
+        -0.44379298227612857,
+        -0.7954748527966237
       ]
     },
     "subtype": {
@@ -92,34 +92,34 @@
         "till_receipt",
         "travel_ticket"
       ],
-      "c": 0.1,
+      "c": 0.3,
       "validation_macro_f1_by_c": {
-        "0.03": 0.97365,
-        "0.1": 0.99303,
-        "0.3": 0.99303,
-        "1.0": 0.99303,
-        "3.0": 0.99303,
-        "10.0": 0.99303
+        "0.03": 0.99888,
+        "0.1": 0.99888,
+        "0.3": 1.0,
+        "1.0": 1.0,
+        "3.0": 1.0,
+        "10.0": 0.9951
       },
       "weights": "svm_subtype.npy",
-      "weights_sha256": "1a2f62f859a08f5af4084a8015964fca8185fadef94f8f49af72f5b62fbfe0db",
+      "weights_sha256": "964861f84e958703d5eea3d2270273c20b347d143c49908435ca4dcb502f0c9a",
       "bias": [
-        -0.7765633727274002,
-        -0.8458606937002876,
-        -0.9030681719118546,
-        -0.8587550882549262,
-        -0.8509402952274198,
-        -0.8014443083848581,
-        -1.0134198916327803,
-        -0.8020992568843892,
-        -0.7272197238005867,
-        -0.8531236003789853,
-        -0.8977940516399059,
-        -0.8955775159705617,
-        -0.924512250993914,
-        -0.9202598050977829,
-        -0.6976069704741086,
-        -0.87364952395533
+        -0.8128530271584934,
+        -0.8784677982184492,
+        -0.9255495780415322,
+        -0.8757909655670786,
+        -0.9245558395786418,
+        -0.84893204104772,
+        -1.0295662543910133,
+        -0.915056543291247,
+        -0.7100847454468967,
+        -0.9036031378267065,
+        -0.9496398373385915,
+        -0.9563010203520093,
+        -0.924085414977731,
+        -0.9451592724949095,
+        -0.6422185770678598,
+        -0.9073030265657699
       ]
     },
     "purpose": {
@@ -144,33 +144,33 @@
       ],
       "c": 0.3,
       "validation_macro_f1_by_c": {
-        "0.03": 0.99495,
-        "0.1": 0.99495,
+        "0.03": 0.98626,
+        "0.1": 0.99363,
         "0.3": 1.0,
         "1.0": 1.0,
         "3.0": 1.0,
         "10.0": 1.0
       },
       "weights": "svm_purpose.npy",
-      "weights_sha256": "0c833738d044a7c40bbf7c4b89ffb17768f68d73fd1d1325c7a1abc754213901",
+      "weights_sha256": "c4980855010d69ba2823e8d68d4625d3cfdcb948834df2a1464411cd41ffd1cb",
       "bias": [
-        -0.8211485998498679,
-        -0.9816733953627242,
-        -0.9341087222535405,
-        -0.9522079595333013,
-        -0.8515914619254936,
-        -0.9095715536045498,
-        -0.8576722392791627,
-        -0.6389480063412631,
-        -0.941698934630278,
-        -0.9121539326602511,
-        -0.8052633425338531,
-        -0.9742167761354315,
-        -0.9155003787873316,
-        -0.8558811517613715,
-        -1.0573164072355221,
-        -0.8605504661001631,
-        -0.7716573590677542
+        -0.8075715151697919,
+        -0.9549876066144334,
+        -0.9959595351269378,
+        -0.9742929524237535,
+        -0.8848334020243639,
+        -0.9062210455451694,
+        -0.8579248083687122,
+        -0.6615201870882061,
+        -1.0191633593092289,
+        -0.9542509206906866,
+        -0.7965685231139016,
+        -0.9548583942493792,
+        -0.9149008604718021,
+        -0.9352583299937337,
+        -1.0313724732791758,
+        -0.8160863198643371,
+        -0.7477347732605635
       ]
     }
   },
@@ -185,9 +185,9 @@
     ],
     "receipt": [
       "till_receipt",
-      "hotel_folio",
       "taxi_receipt",
-      "travel_ticket"
+      "travel_ticket",
+      "hotel_folio"
     ],
     "contract": [
       "performance_contract",
@@ -196,51 +196,55 @@
     "bank_statement": [
       "account_statement"
     ],
-    "administrative": [
-      "contribution_notice"
-    ],
     "royalty_statement": [
       "distribution_statement"
     ],
+    "administrative": [
+      "contribution_notice"
+    ],
     "insurance": [
-      "premium_notice",
-      "policy_schedule"
+      "policy_schedule",
+      "premium_notice"
     ]
   },
   "out_of_scope": {
     "k": 5,
     "in_scope_accept": 0.95,
-    "threshold": 0.3628915267962155,
+    "threshold": 0.2916914517821266,
     "data": "ood_data.npy",
     "indices": "ood_indices.npy",
     "indptr": "ood_indptr.npy",
     "sha256": {
-      "data": "b21b7e22a836dd7648381d4fb117f7b9f325fc3937f0cd9d739b2222c1556d92",
-      "indices": "76a12020dbf9c6acff66f3e91fdebc63ca47117512008fb05f6c9f6bf76518fa",
-      "indptr": "10a85cd10a37ba1d4ab8ac82aac1eb348218090e5890d3e5dd0004a99fa206ee"
+      "data": "d526843cc224cd51c480b392e8e30401960b511207582b21b7cfbca55b958ffc",
+      "indices": "21899aa1b154cc9e438ec837faefaecb02fd7b62dc9ace20e324a5eca00afd4e",
+      "indptr": "62ff0616a198b33387491de2bfd5ee89e91b95711ac9d574e485baccb263a20c"
     }
   },
   "training": {
     "documents": {
-      "train": 3115,
+      "train": 4128,
       "validation": 300,
-      "calibration": 611
+      "calibration": 600
     },
-    "commit": "a6ca90bc437657fb64206756f9764920a542e91c-dirty",
+    "commit": "bedf535e295f74ba90e5b8f2ec4c615a24674f2e-dirty",
+    "out_of_scope_threshold": {
+      "rule": "leave_family_out_train",
+      "calibration_rule_would_give": 0.3590086589035338
+    },
     "fusion_selection": {
       "class": {
-        "validation_macro_f1_svm": 0.99703,
-        "validation_macro_f1_fusion": 0.98568,
+        "validation_macro_f1_svm": 1.0,
+        "validation_macro_f1_fusion": 1.0,
         "shipped": false
       },
       "subtype": {
-        "validation_macro_f1_svm": 0.99303,
-        "validation_macro_f1_fusion": 0.9839,
+        "validation_macro_f1_svm": 1.0,
+        "validation_macro_f1_fusion": 0.9881,
         "shipped": false
       },
       "purpose": {
         "validation_macro_f1_svm": 1.0,
-        "validation_macro_f1_fusion": 0.98796,
+        "validation_macro_f1_fusion": 1.0,
         "shipped": false
       }
     }

@@ -1,0 +1,192 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:vm="using:MusicianTax.Desktop.ViewModels"
+  xmlns:l="using:MusicianTax.Desktop.Localization"
+  xmlns:controls="using:MusicianTax.Desktop.Controls"
+  x:Class="MusicianTax.Desktop.Views.ReviewView"
+  x:DataType="vm:ReviewViewModel"
+>
+  <Grid ColumnDefinitions="320,4,*,4,400" Margin="0,8,0,8">
+    <!-- Queue -->
+    <Border Classes="card" Padding="0">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Margin="12,10,12,6" Spacing="4">
+          <TextBlock Classes="h2" Text="{l:Tr QueueTitle}" />
+          <TextBlock Classes="hint small" Text="{l:Tr QueueHint}" />
+          <CheckBox
+            Content="{l:Tr ShowReviewed}"
+            IsChecked="{Binding ShowReviewed}"
+            FontSize="12"
+          />
+        </StackPanel>
+        <ListBox
+          Name="Queue"
+          ItemsSource="{Binding Queue}"
+          SelectedItem="{Binding Selected}"
+          Background="Transparent"
+        >
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:QueueItemViewModel">
+              <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="0,2">
+                <TextBlock
+                  Text="{Binding Party}"
+                  FontWeight="SemiBold"
+                  TextTrimming="CharacterEllipsis"
+                />
+                <Border
+                  Grid.Column="1"
+                  Classes="pill"
+                  Classes.high="{Binding IsHigh}"
+                  Classes.medium="{Binding IsMedium}"
+                  Classes.low="{Binding IsLow}"
+                  Classes.reviewed="{Binding Reviewed}"
+                  Margin="6,0,0,0"
+                >
+                  <TextBlock Text="{Binding RiskText}" FontSize="11" />
+                </Border>
+                <TextBlock
+                  Grid.Row="1"
+                  Grid.ColumnSpan="2"
+                  Classes="hint small"
+                  TextTrimming="CharacterEllipsis"
+                >
+                  <Run Text="{Binding ClassText}" />
+                  <Run Text=" · " />
+                  <Run Text="{Binding DateText}" />
+                  <Run Text="  " />
+                  <Run Text="{Binding AmountText}" />
+                </TextBlock>
+              </Grid>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </DockPanel>
+    </Border>
+
+    <GridSplitter Grid.Column="1" Background="Transparent" />
+
+    <!-- Document -->
+    <Border Grid.Column="2" Classes="card" Padding="0" Background="#E9EDF2">
+      <Panel>
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+          <ItemsControl ItemsSource="{Binding Pages}" Margin="16">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Spacing="16" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:PageViewModel">
+                <controls:PageView />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+        <TextBlock
+          Text="{Binding NoPreview}"
+          Classes="hint"
+          HorizontalAlignment="Center"
+          VerticalAlignment="Center"
+          MaxWidth="360"
+          TextAlignment="Center"
+        />
+      </Panel>
+    </Border>
+
+    <GridSplitter Grid.Column="3" Background="Transparent" />
+
+    <!-- Fields -->
+    <Border Grid.Column="4" Classes="card" Padding="0" IsVisible="{Binding HasDocument}">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Top" Margin="14,12,14,6" Spacing="4">
+          <TextBlock Text="{Binding Title}" Classes="h2" TextTrimming="CharacterEllipsis" />
+          <TextBlock Text="{Binding Summary}" Classes="hint small" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
+            <TextBlock Text="{l:Tr ClassLabel}" VerticalAlignment="Center" />
+            <ComboBox
+              Name="ClassBox"
+              ItemsSource="{Binding ClassOptions}"
+              SelectedItem="{Binding SelectedClass}"
+              MinWidth="200"
+              FontSize="13"
+            >
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:ClassOption">
+                  <TextBlock Text="{Binding Label}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </StackPanel>
+          <TextBlock Text="{Binding RiskText}" FontWeight="SemiBold" Margin="0,4,0,0" />
+          <ItemsControl ItemsSource="{Binding Reasons}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <TextBlock
+                  Text="{Binding StringFormat='• {0}'}"
+                  Foreground="#9A5B00"
+                  FontSize="12"
+                  TextWrapping="Wrap"
+                />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+        <StackPanel DockPanel.Dock="Bottom" Margin="14,8,14,12" Spacing="6">
+          <TextBlock Text="{Binding TablesText}" Classes="hint small" />
+          <TextBlock Classes="hint small" Text="{l:Tr EditHint}" />
+          <!-- Wraps: the buttons are longer in some languages. -->
+          <WrapPanel ItemSpacing="8" LineSpacing="6">
+            <Button
+              Name="ConfirmButton"
+              Content="{l:Tr Confirm}"
+              Classes="accent"
+              Command="{Binding ConfirmCommand}"
+            />
+            <Button Content="{l:Tr Skip}" Command="{Binding NextCommand}" />
+            <Button Content="{l:Tr UndoEdits}" Command="{Binding RevertCommand}" />
+          </WrapPanel>
+        </StackPanel>
+        <ScrollViewer>
+          <ItemsControl Name="FieldList" ItemsSource="{Binding Fields}" Margin="6,0">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:FieldViewModel">
+                <Border
+                  Classes="field"
+                  Classes.attention="{Binding NeedsAttention}"
+                  Classes.selected="{Binding IsSelected}"
+                  Margin="0,1"
+                >
+                  <Grid ColumnDefinitions="150,*" RowDefinitions="Auto,Auto">
+                    <TextBlock
+                      Text="{Binding Label}"
+                      VerticalAlignment="Center"
+                      FontSize="13"
+                      TextWrapping="Wrap"
+                      Margin="0,0,6,0"
+                    />
+                    <TextBox
+                      Grid.Column="1"
+                      Text="{Binding Text}"
+                      FontSize="13"
+                      MinHeight="28"
+                      Padding="6,3"
+                    />
+                    <TextBlock
+                      Grid.Row="1"
+                      Grid.Column="1"
+                      Text="{Binding Hint}"
+                      Classes="hint"
+                      FontSize="11"
+                      Margin="2,1,0,0"
+                    />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+  </Grid>
+</UserControl>

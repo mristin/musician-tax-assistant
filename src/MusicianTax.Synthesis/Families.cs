@@ -51,13 +51,36 @@ public static class Families
             ],
         };
 
-    /// <summary>Every family name, sorted.</summary>
-    public static IReadOnlyList<string> All { get; } =
+    /// <summary>
+    /// Layout families that only the variety worlds of the train split use (generator 2.2,
+    /// D36). They are never held out and never an issuer's house style, so adding them
+    /// changes neither the held-out families of a seed nor any other world.
+    /// </summary>
+    public static readonly IReadOnlyDictionary<
+        DocumentClass,
+        IReadOnlyList<string>
+    > VarietyByClass = new Dictionary<DocumentClass, IReadOnlyList<string>>
+    {
+        [DocumentClass.Receipt] = ["receipt_a4_paid", "receipt_ticket", "receipt_online"],
+        [DocumentClass.BankStatement] = ["statement_blocks", "statement_export"],
+    };
+
+    /// <summary>The families of <see cref="ByClass"/>, sorted (every dataset covers them).</summary>
+    public static IReadOnlyList<string> Core { get; } =
     [.. ByClass.Values.SelectMany(f => f).Order(StringComparer.Ordinal)];
+
+    /// <summary>Every family name, with the variety families, sorted.</summary>
+    public static IReadOnlyList<string> All { get; } =
+    [
+        .. ByClass
+            .Values.SelectMany(f => f)
+            .Concat(VarietyByClass.Values.SelectMany(f => f))
+            .Order(StringComparer.Ordinal),
+    ];
 
     /// <summary>The class of a family.</summary>
     public static DocumentClass ClassOf(string family) =>
-        ByClass.Single(kv => kv.Value.Contains(family)).Key;
+        ByClass.Concat(VarietyByClass).First(kv => kv.Value.Contains(family)).Key;
 
     /// <summary>
     /// A second held-out family, for validation and calibration only, for every class with at

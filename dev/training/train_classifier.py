@@ -6,8 +6,8 @@ M1: one linear SVM per learned head (class, subtype, purpose) over the TF-IDF fe
 M2 (``--fusion``): LightGBM per head over out-of-fold SVM scores (5 folds grouped by
 world) and the dense features, exported to ONNX; a head gets fusion only if it beats its
 SVM on ``validation`` (EVALUATION.md, "Baselines").
-The out-of-scope detector (§7.4.5) gets its reference vectors and its threshold from
-``train`` and ``calibration``. The model is accepted only after ``mtax classify check``
+The out-of-scope detector (§7.4.5) gets its reference vectors from ``train`` and its
+threshold from ``train`` scored against the other layout families (D36). The model is accepted only after ``mtax classify check``
 reproduces the scores in C# (§7.1, equivalence test).
 
 Usage::
@@ -85,6 +85,38 @@ def cosine_top_k(
     return result
 
 
+def leave_family_out_similarity(
+    split: feat.Split,
+    rows: npt.NDArray[np.int64],
+    exclude: npt.NDArray[np.bool_] | None = None,
+) -> npt.NDArray[np.float64]:
+    """
+    Return the out-of-scope score of ``rows`` against the other layout families (D36).
+
+    For each document, the mean cosine similarity to its ``OOD_K`` nearest documents of
+    ``split`` from other layout families: how a document of a layout the model has not
+    seen would score. E-invoices carry no layout and are left out of the references, and
+    so are the documents marked in ``exclude``.
+    """
+    families = np.array(split.column("family"))
+    text = split.text.tocsr().astype(np.float64)
+    norms = np.sqrt(np.asarray(text.multiply(text).sum(axis=1)).ravel())
+    unit = scipy.sparse.diags(1 / np.maximum(norms, 1e-12)) @ text
+    usable = families != "xrechnung_cii"
+    if exclude is not None:
+        usable &= ~exclude
+    result = np.zeros(len(rows), dtype=np.float64)
+    for start in range(0, len(rows), 512):
+        chunk = rows[start : start + 512]
+        sims = (unit[chunk] @ unit.T).toarray()
+        sims[:, ~usable] = -1
+        sims[families[chunk][:, None] == families[None, :]] = -1
+        result[start : start + len(chunk)] = (-np.sort(-sims, axis=1)[:, :OOD_K]).mean(
+            axis=1
+        )
+    return result
+
+
 def write_npy(path: pathlib.Path, array: npt.NDArray[Any]) -> str:
     """Write ``array`` (C order, little endian) and return its SHA-256."""
     np.save(path, np.ascontiguousarray(array))
@@ -147,8 +179,10 @@ def main() -> int:
         if row["subtype"] not in subtypes[row["class"]]:
             subtypes[row["class"]].append(row["subtype"])
 
-    # Out of scope (§7.4.5): mean cosine to the 5 nearest train documents; the
-    # threshold keeps 95 % of the in-scope calibration documents.
+    # Out of scope (§7.4.5): mean cosine to the 5 nearest train documents. The threshold
+    # keeps 95 % of the in-scope train documents scored against the other layout families
+    # only (D36); 95 % of the calibration documents, whose layouts are mostly trained on,
+    # rejected a third to a half of the documents in unseen layouts.
     reference = train.text.tocsr()
     reference.sort_indices()
     ref_files = {
@@ -160,14 +194,26 @@ def main() -> int:
             args.out / "ood_indptr.npy", reference.indptr.astype(np.int64)
         ),
     }
+    lofo_rows = np.array(
+        [
+            i
+            for i, (c, f) in enumerate(
+                zip(train.column("class"), train.column("family"), strict=True)
+            )
+            if c != "unknown" and f != "xrechnung_cii"
+        ]
+    )
+    lofo_sim = leave_family_out_similarity(train, lofo_rows)
+    threshold = float(np.quantile(lofo_sim, 1 - OOD_IN_SCOPE_ACCEPT, method="lower"))
     cal_rows = [i for i, c in enumerate(calibration.column("class")) if c != "unknown"]
     cal_sim = cosine_top_k(calibration.text[cal_rows], reference, OOD_K)
-    threshold = float(np.quantile(cal_sim, 1 - OOD_IN_SCOPE_ACCEPT, method="lower"))
+    cal_threshold = float(np.quantile(cal_sim, 1 - OOD_IN_SCOPE_ACCEPT, method="lower"))
     expected.append(
         cosine_top_k(validation.text, reference, OOD_K).astype(np.float32)[:, None]
     )
     print(
-        f"out of scope: threshold {threshold:.4f} (calibration, {len(cal_rows)} docs)"
+        f"out of scope: threshold {threshold:.4f} (leave-family-out on train, "
+        f"{len(lofo_rows)} docs); the calibration rule would give {cal_threshold:.4f}"
     )
 
     fusion: dict[str, Any] = {}
@@ -214,6 +260,10 @@ def main() -> int:
                 "calibration": len(calibration.labels),
             },
             "commit": git_commit(),
+            "out_of_scope_threshold": {
+                "rule": "leave_family_out_train",
+                "calibration_rule_would_give": cal_threshold,
+            },
             "fusion_selection": fusion_report,
         },
     }

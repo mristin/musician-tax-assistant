@@ -12,6 +12,11 @@ using MusicianTax.Uncertainty;
 
 namespace MusicianTax.Archive;
 
+/// <summary>Confidence of the present header values of a document, by field.</summary>
+/// <param name="Values">Probability (calibrated) or raw tagger score, by field.</param>
+/// <param name="Calibrated">Whether <paramref name="Values"/> are calibrated probabilities.</param>
+public sealed record FieldConfidences(IReadOnlyDictionary<string, double> Values, bool Calibrated);
+
 /// <summary>The outcome of adding a file.</summary>
 public sealed record AddResult(DocumentRow Document, bool Duplicate);
 
@@ -153,6 +158,34 @@ public sealed class ArchiveService(
         );
     }
 
+    /// <summary>
+    /// The value above which a present header value may skip review (DESIGN.md §7.9.2), or
+    /// null without a matching calibration.
+    /// </summary>
+    public double? AcceptThreshold => calibration?.AcceptThreshold;
+
+    /// <summary>
+    /// The confidence of each present header value of a stored document, by field: the
+    /// calibrated probability that the value is right, or the raw tagger score without a
+    /// calibration. Values the user typed have none.
+    /// </summary>
+    public FieldConfidences FieldConfidence(DocumentRow row)
+    {
+        ArgumentNullException.ThrowIfNull(row);
+        var extraction = JsonSerializer.Deserialize<DocumentExtraction>(
+            row.ExtractionJson,
+            Json.Compact
+        );
+        var values = (extraction?.Scores ?? new Dictionary<string, double>())
+            .Where(kv => Tags.IsHeader(kv.Key))
+            .ToDictionary(
+                kv => kv.Key,
+                kv => calibration?.Fields.Apply(kv.Value) ?? kv.Value,
+                StringComparer.Ordinal
+            );
+        return new FieldConfidences(values, calibration is not null);
+    }
+
     /// <summary>Writes (or renames) the named copy and returns its relative path.</summary>
     private string Name(DocumentRow row, string? previous)
     {
@@ -237,6 +270,86 @@ public sealed class ArchiveService(
             updated,
             "corrected",
             $"{{\"changes\":[{string.Join(",", details)}],\"template\":{Quote(template.Id + "@" + template.Version.ToString(CultureInfo.InvariantCulture))}}}"
+        );
+        return store.Document(id)!;
+    }
+
+    /// <summary>The classes a document can have, as stored (<c>unknown</c> = out of scope).</summary>
+    public static readonly IReadOnlyList<string> Classes =
+    [
+        "invoice",
+        "receipt",
+        "bank_statement",
+        "contract",
+        "royalty_statement",
+        "insurance",
+        "administrative",
+        "unknown",
+    ];
+
+    /// <summary>
+    /// Sets the class of a stored document, the user's decision during review (for example
+    /// for a document the classifier flagged as out of scope), and extracts its fields again
+    /// for that class. With the classifier's own best class, its subtype and direction are
+    /// kept; with another class the direction is the one every subtype of the class has
+    /// (unknown for invoices, which need the subtype). The document stays unreviewed; the
+    /// change goes to the audit log.
+    /// </summary>
+    public DocumentRow SetClass(long id, string cls)
+    {
+        if (!Classes.Contains(cls))
+        {
+            throw new ArgumentException($"{cls} is not a document class.");
+        }
+
+        var row = store.Document(id) ?? throw new ArgumentException($"No document {id}.");
+        if (row.Class == cls)
+        {
+            return row;
+        }
+
+        var c = JsonSerializer.Deserialize<DocumentClassification>(
+            row.ClassificationJson,
+            Json.Compact
+        )!;
+        var guessed = c.FromEInvoice ? "invoice" : c.ClassHead.Value;
+        var updated = row with { Class = cls };
+        if (cls != "unknown")
+        {
+            var doc = JsonSerializer.Deserialize<IngestedDocument>(row.IngestedJson, Json.Compact)!;
+            var same = cls == guessed;
+            var extraction = _extractor.Extract(
+                doc,
+                cls,
+                profile,
+                subtype: same ? c.Subtype.Value : null
+            );
+            var checks = ConstraintChecker.Check(extraction);
+            var inScope = c with { OutOfScope = c.OutOfScope with { IsOutOfScope = false } };
+            updated = updated with
+            {
+                Direction = same
+                    ? c.Direction.Value
+                    : cls switch
+                    {
+                        "receipt" or "insurance" or "administrative" => "expense",
+                        "royalty_statement" or "contract" => "income",
+                        "bank_statement" => "neutral",
+                        _ => DocumentClassifier.Unknown,
+                    },
+                ExtractionJson = Text(extraction),
+                ConstraintsJson = Text(checks),
+                FieldsJson = Text(checks.Fields),
+                Risk = Risk(inScope, extraction, checks),
+                TemplateId = null,
+            };
+        }
+
+        updated = updated with { NamedPath = Name(updated, row.NamedPath) };
+        store.Update(
+            updated,
+            "class_changed",
+            $"{{\"before\":{Quote(row.Class)},\"after\":{Quote(cls)}}}"
         );
         return store.Document(id)!;
     }

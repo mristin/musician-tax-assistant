@@ -161,6 +161,7 @@
           "MusicianTax.Constraints": "[0.1.0, )",
           "MusicianTax.Extraction": "[0.1.0, )",
           "MusicianTax.Ingestion": "[0.1.0, )",
+          "MusicianTax.Reconciliation": "[0.1.0, )",
           "MusicianTax.Schema": "[0.1.0, )",
           "MusicianTax.Tax": "[0.1.0, )",
           "MusicianTax.Templates": "[0.1.0, )",

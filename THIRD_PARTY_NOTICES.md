@@ -15,6 +15,18 @@ package's NuGet/PyPI metadata at the pinned version.
 | Microsoft.Data.Sqlite (+ .Core) | 11.0.1 | MIT | the archive store (Phase 9) |
 | SQLitePCLRaw.bundle_e_sqlite3, .config.e_sqlite3, .provider.e_sqlite3, .core | 3.0.5 | Apache-2.0 | SQLite native binding (pulled in by Microsoft.Data.Sqlite) |
 | SQLite (native e_sqlite3 library) | 3.53.4 | public domain | the database engine |
+| Avalonia, Avalonia.Desktop, .Themes.Fluent, .Skia, .HarfBuzz, .Win32, .X11, .Native, .FreeDesktop, .FreeDesktop.AtSpi, .Remote.Protocol | 12.1.6 | MIT | the desktop application (`MusicianTax.Desktop`) |
+| Avalonia.Fonts.Inter | 12.1.6 | MIT (bundled Inter font: SIL OFL 1.1) | the desktop application's font |
+| Avalonia.Angle.Windows.Natives | 2.1.27548.20260419 | BSD-3-Clause (ANGLE) | OpenGL ES on Windows for Avalonia |
+| HarfBuzzSharp (+ NativeAssets.Linux, .Win32, .macOS, .WebAssembly) | 8.3.1.3 | MIT (HarfBuzz: Old MIT) | text shaping in Avalonia |
+| SkiaSharp.NativeAssets.Win32, .macOS, .WebAssembly | 3.119.4 | MIT (Skia: BSD-3-Clause) | Skia natives pulled in by Avalonia.Skia |
+| CommunityToolkit.Mvvm | 8.4.2 | MIT | MVVM source generators (observable properties, commands) |
+| MicroCom.Runtime | 0.11.6 | MIT | COM interop of Avalonia on Windows and macOS |
+| Tmds.DBus.Protocol | 0.94.1 | MIT | D-Bus on Linux (Avalonia.FreeDesktop) |
+
+Avalonia also brings `Avalonia.BuildServices` 11.3.2 (MIT), a build-time package that would
+send build statistics; its `AvaloniaStats` target is replaced by an empty one in
+`Directory.Build.targets`, and nothing of it ships.
 
 PDFsharp was evaluated for embedding the CII XML into PDFs and **removed**: version
 6.5.1 is licensed AGPL-3.0-only and requires a license key at run time. The embedding is
@@ -47,6 +59,7 @@ Tesseract itself is used from the system installation by `dev/ocr_benchmark/run_
 | xunit.runner.visualstudio | 3.1.5 | Apache-2.0 |
 | Microsoft.NET.Test.Sdk | 18.12.0 | MIT |
 | FsCheck.Xunit | 3.3.1 | BSD-3-Clause |
+| Avalonia.Headless (desktop tests, `dev/screenshots`) | 12.1.6 | MIT |
 | CSharpier (dotnet tool) | 1.4.0 | MIT |
 | black, ruff, mypy (dev/requirements.txt) | see file | MIT |
 | fontTools (dev/requirements.txt) | 4.60.1 | MIT |

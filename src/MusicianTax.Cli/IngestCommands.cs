@@ -244,8 +244,7 @@ internal static class IngestCommands
             return new IngestionOptions();
         }
 
-        var models = a.Optional("--models")
-            ?? Path.Combine(Program.FindRoot(), "models", "ppocr-v5-latin");
+        var models = a.Optional("--models") ?? Path.Combine(Program.ModelsDir(), "ppocr-v5-latin");
         var settings = new PaddleOcrSettings();
         if (a.Optional("--det-max-side") is { } d)
         {

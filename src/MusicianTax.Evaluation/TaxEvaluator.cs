@@ -128,16 +128,7 @@ public sealed record TaxDetail(
 public static class TaxEvaluator
 {
     /// <summary>Classes whose documents evidence a payment.</summary>
-    public static readonly IReadOnlySet<string> Classes = new HashSet<string>(
-        StringComparer.Ordinal
-    )
-    {
-        "invoice",
-        "receipt",
-        "royalty_statement",
-        "insurance",
-        "administrative",
-    };
+    public static IReadOnlySet<string> Classes => TaxDraftBuilder.EvidenceClasses;
 
     private sealed record Read(
         DocumentRecord Doc,
@@ -286,42 +277,7 @@ public static class TaxEvaluator
                 .SelectMany(r => StatementEntry.Of(r.Doc.Id, r.Fields))
                 .ToList();
             var rec = Reconciler.Run(reconciler, evidence, lines);
-            var group = new Dictionary<string, string>(StringComparer.Ordinal);
-            var payDate = new Dictionary<string, DateOnly?>(StringComparer.Ordinal);
-            var lineById = lines.ToDictionary(l => l.Id, StringComparer.Ordinal);
-            var paidEur = new Dictionary<string, Money>(StringComparer.Ordinal);
-            for (var g = 0; g < rec.EvidenceGroups.Count; g++)
-            {
-                // A partial payment counts from its first transfer.
-                var dates = rec.LineGroupsOf(g)
-                    .SelectMany(l => rec.LineGroups[l])
-                    .Select(id => lineById[id].Date)
-                    .Where(x => x is not null)
-                    .ToList();
-                DateOnly? date = dates.Count > 0 ? dates.Min() : null;
-                // What was booked in EUR, for foreign-currency evidence (one transaction only).
-                var amounts = rec.LineGroupsOf(g)
-                    .Select(l =>
-                        rec.LineGroups[l]
-                            .Select(id => lineById[id].Amount)
-                            .FirstOrDefault(a => a is not null)
-                    )
-                    .Where(a => a is { } m && m.Currency == Currency.Eur)
-                    .Select(a => Math.Abs(a!.Value.Minor))
-                    .ToList();
-                var single = rec
-                    .Matches.Where(m => m.EvidenceGroup == g)
-                    .All(m => rec.Matches.Count(x => x.LineGroup == m.LineGroup) == 1);
-                foreach (var id in rec.EvidenceGroups[g])
-                {
-                    group[id] = "g" + g.ToString(CultureInfo.InvariantCulture);
-                    payDate[id] = date;
-                    if (amounts.Count > 0 && single)
-                    {
-                        paidEur[id] = new Money(amounts.Sum(), Currency.Eur);
-                    }
-                }
-            }
+            var facts = PaymentFacts.Of(rec, lines);
 
             var coverage = StatementCoverage.Of(
                 docs.Where(r => r.Class == "bank_statement").Select(r => r.Fields)
@@ -329,14 +285,15 @@ public static class TaxEvaluator
             var predItems = docs.Where(r => Classes.Contains(r.Class))
                 .Select(r =>
                 {
-                    var paid = payDate.GetValueOrDefault(r.Doc.Id);
+                    var fact = facts.GetValueOrDefault(r.Doc.Id);
+                    var paid = fact?.PaymentDate;
                     return Item(
                         r.Doc.Id,
                         r.Direction,
                         r.Purpose,
                         r.Fields,
                         paid,
-                        group.GetValueOrDefault(r.Doc.Id) ?? r.Doc.Id,
+                        fact?.Group ?? r.Doc.Id,
                         StatementCoverage.Status(
                             r.Class,
                             r.Fields,
@@ -345,7 +302,7 @@ public static class TaxEvaluator
                             mapping.TaxYear
                         ),
                         Subtypes.Reverses(r.Subtype),
-                        paidEur.TryGetValue(r.Doc.Id, out var eur) ? eur : null
+                        fact?.PaidEur
                     );
                 })
                 .ToList();

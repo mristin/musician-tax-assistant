@@ -1,88 +1,80 @@
 {
   "schema_version": "1.0.0",
-  "classifier_version": "m1-599b82e916f1",
-  "extractor_version": "m1-53d3e270cc7a",
-  "dataset": "corpus-v3",
+  "classifier_version": "m1-dae099b3e49d",
+  "extractor_version": "m1-14940a009e21",
+  "dataset": "corpus-v4",
   "conformal": [
     {
       "head": "class",
       "alpha": 0.1,
       "quantile": 0,
-      "calibration": 611
+      "calibration": 600
     },
     {
       "head": "class",
       "alpha": 0.05,
       "quantile": 0,
-      "calibration": 611
+      "calibration": 600
     },
     {
       "head": "subtype",
       "alpha": 0.1,
       "quantile": 0,
-      "calibration": 611
+      "calibration": 600
     },
     {
       "head": "subtype",
       "alpha": 0.05,
       "quantile": 0,
-      "calibration": 611
+      "calibration": 600
     },
     {
       "head": "purpose",
       "alpha": 0.1,
       "quantile": 0,
-      "calibration": 507
+      "calibration": 497
     },
     {
       "head": "purpose",
       "alpha": 0.05,
       "quantile": 0,
-      "calibration": 507
+      "calibration": 497
     }
   ],
   "fields": {
     "thresholds": [
-      0.330786,
-      0.433253,
-      0.480304,
-      0.523672,
-      0.524081,
-      0.524422,
-      0.940051,
-      0.96805,
-      0.974427,
-      0.982506,
-      0.995994,
-      0.998024,
-      0.998822,
-      0.99915,
-      0.999605,
-      0.999748,
+      0.183935,
+      0.492336,
+      0.511523,
+      0.787806,
+      0.828639,
+      0.879674,
+      0.94505,
+      0.949807,
+      0.983557,
+      0.986521,
+      0.991787,
+      0.996953,
       1.7976931348623157E+308
     ],
     "values": [
       0,
       0,
       0,
-      0,
-      0,
-      0,
-      0.638298,
-      0.727273,
-      0.75,
-      0.958333,
-      0.966507,
-      0.974684,
-      0.979798,
-      0.987097,
-      0.987879,
-      0.991758,
-      0.992971
+      0.333333,
+      0.5,
+      0.7,
+      0.741935,
+      0.8,
+      0.851852,
+      0.944444,
+      0.953488,
+      0.955882,
+      0.990219
     ]
   },
-  "accept_threshold": 0.974684,
+  "accept_threshold": 0.990219,
   "target_precision": 0.99,
-  "calibration_documents": 611,
-  "calibration_values": 4816
+  "calibration_documents": 600,
+  "calibration_values": 4672
 }

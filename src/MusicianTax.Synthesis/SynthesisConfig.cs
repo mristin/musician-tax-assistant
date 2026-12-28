@@ -9,7 +9,7 @@ public sealed record SynthesisConfig
     public const int GeneratorMajor = 2;
 
     /// <summary>The full generator version written into <c>dataset.json</c>.</summary>
-    public const string GeneratorVersion = "2.1.0";
+    public const string GeneratorVersion = "2.2.0";
 
     public required string Name { get; init; }
 
@@ -67,6 +67,23 @@ public sealed record SynthesisConfig
     /// the room VAT-free under § 4 Nr. 12 UStG. 0 draws none (generator 2.0 behaviour).
     /// </summary>
     public double RentExemptShare { get; init; }
+
+    /// <summary>
+    /// Extra train documents in variety worlds (generator 2.2, D36), planned after every
+    /// split so that all other worlds stay the same. Variety worlds print receipts and bank
+    /// statements mostly in the variety families (<see cref="Families.VarietyByClass"/>) and
+    /// let every issuer mix layouts. 0 plans none (generator 2.1 behaviour).
+    /// </summary>
+    public int VarietyTrainDocuments { get; init; }
+
+    /// <summary>
+    /// The seed that chooses the held-out layout families, if not <see cref="Seed"/>. A new
+    /// corpus keeps the held-out families of an older one with it (corpus-v4 keeps corpus-v3's).
+    /// </summary>
+    public ulong? HeldOutFamiliesSeed { get; init; }
+
+    /// <summary>The seed that chooses the held-out layout families.</summary>
+    public ulong FamiliesSeed => HeldOutFamiliesSeed ?? Seed;
 
     /// <summary>Share of training worlds whose issuers print in mixed layout families.</summary>
     public double MixedLayoutTrainShare { get; init; }

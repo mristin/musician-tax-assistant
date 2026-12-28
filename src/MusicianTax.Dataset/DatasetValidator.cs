@@ -529,7 +529,7 @@ public static class DatasetValidator
         // are large enough to contain them (not for the ~30-document fixture).
         var full = d.Documents.Count >= FullCoverageMinimum;
         var families = d.Documents.Select(x => x.Family).ToHashSet(StringComparer.Ordinal);
-        foreach (var f in Families.All.Where(f => full && !families.Contains(f)))
+        foreach (var f in Families.Core.Where(f => full && !families.Contains(f)))
         {
             problems.Add($"family {f} has no document");
         }

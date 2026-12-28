@@ -10,7 +10,7 @@ namespace MusicianTax.Cli;
 internal static class ReconcileCommands
 {
     private static string Models(Args a, string option, string name) =>
-        a.Optional(option) ?? Path.Combine(Program.FindRoot(), "models", name);
+        a.Optional(option) ?? Path.Combine(Program.ModelsDir(), name);
 
     private static void Progress(string msg)
     {

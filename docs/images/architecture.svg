@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="660" viewBox="0 0 1400 660" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>Projects of Musician Tax Assistant and their dependencies</title>
+  <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6B7787"/></marker></defs>
+  <rect width="1400" height="660" fill="#FFFFFF"/>
+  <text x="26" y="42" font-size="22" font-weight="700" fill="#1E2A3A">Projects and dependencies</text>
+  <text x="26" y="68" font-size="14" fill="#5F6B7A">Arrows point to what a project uses. Business logic lives in the libraries; the desktop application and the CLI are thin front ends.</text>
+  <rect x="16" y="88" width="1036" height="556" rx="14" fill="none" stroke="#DDE3EA" stroke-width="1.5"/>
+  <text x="34" y="112" font-size="12.5" font-weight="700" fill="#5F6B7A" letter-spacing="1">SHIPPED (OFFLINE)</text>
+  <rect x="180" y="126" width="300" height="86" rx="9" fill="#FFF4E5" stroke="#E0A040" stroke-width="1.5"/>
+  <text x="330.0" y="149" font-size="14" font-weight="700" fill="#7A4A00" text-anchor="middle">MusicianTax.Desktop</text>
+  <text x="330.0" y="168" font-size="11.5" fill="#33414F" text-anchor="middle">Avalonia GUI, MVVM</text>
+  <text x="330.0" y="184" font-size="11.5" fill="#33414F" text-anchor="middle">review, payments, tax draft</text>
+  <text x="330.0" y="202" font-size="10" fill="#7A8796" text-anchor="middle" font-style="italic">Avalonia, CommunityToolkit.Mvvm</text>
+  <rect x="590" y="126" width="300" height="86" rx="9" fill="#FFF4E5" stroke="#E0A040" stroke-width="1.5"/>
+  <text x="740.0" y="149" font-size="14" font-weight="700" fill="#7A4A00" text-anchor="middle">MusicianTax.Cli (mtax)</text>
+  <text x="740.0" y="168" font-size="11.5" fill="#33414F" text-anchor="middle">command line: archive, tax draft,</text>
+  <text x="740.0" y="184" font-size="11.5" fill="#33414F" text-anchor="middle">training and evaluation commands</text>
+  <rect x="290" y="262" width="490" height="86" rx="9" fill="#E9F6EC" stroke="#3F9A5B" stroke-width="1.5"/>
+  <text x="535.0" y="285" font-size="14" font-weight="700" fill="#1E5A31" text-anchor="middle">MusicianTax.Archive</text>
+  <text x="535.0" y="304" font-size="11.5" fill="#33414F" text-anchor="middle">application core: add pipeline, corrections, class,</text>
+  <text x="535.0" y="320" font-size="11.5" fill="#33414F" text-anchor="middle">payments, draft input, export, backup, audit log</text>
+  <text x="535.0" y="338" font-size="10" fill="#7A8796" text-anchor="middle" font-style="italic">Microsoft.Data.Sqlite</text>
+  <line x1="330.0" y1="212" x2="440" y2="260" stroke="#6B7787" stroke-width="1.4" marker-end="url(#a)"/>
+  <line x1="740.0" y1="212" x2="630" y2="260" stroke="#6B7787" stroke-width="1.4" marker-end="url(#a)"/>
+  <rect x="34" y="400" width="116" height="96" rx="9" fill="#E8F0FE" stroke="#4A7FD6" stroke-width="1.5"/>
+  <text x="92.0" y="423" font-size="14" font-weight="700" fill="#1F3F7A" text-anchor="middle">Ingestion</text>
+  <text x="92.0" y="442" font-size="11.5" fill="#33414F" text-anchor="middle">PDF text, OCR,</text>
+  <text x="92.0" y="458" font-size="11.5" fill="#33414F" text-anchor="middle">e-invoices</text>
+  <text x="92.0" y="486" font-size="10" fill="#7A8796" text-anchor="middle" font-style="italic">PdfPig, PDFium, ONNX</text>
+  <line x1="330.0" y1="348" x2="92.0" y2="398" stroke="#6B7787" stroke-width="1.4" marker-end="url(#a)"/>
+  <rect x="160" y="400" width="116" height="96" rx="9" fill="#E8F0FE" stroke="#4A7FD6" stroke-width="1.5"/>
+  <text x="218.0" y="423" font-size="14" font-weight="700" fill="#1F3F7A" text-anchor="middle">Classification</text>
+  <text x="218.0" y="442" font-size="11.5" fill="#33414F" text-anchor="middle">class, subtype,</text>
+  <text x="218.0" y="458" font-size="11.5" fill="#33414F" text-anchor="middle">purpose, scope</text>
+  <text x="218.0" y="486" font-size="10" fill="#7A8796" text-anchor="middle" font-style="italic">ONNX Runtime</text>
+  <line x1="388.57142857142856" y1="348" x2="218.0" y2="398" stroke="#6B7787" stroke-width="1.4" marker-end="url(#a)"/>
+  <rect x="286" y="400" width="116" height="96" rx="9" fill="#E8F0FE" stroke="#4A7FD6" stroke-width="1.5"/>
+  <text x="344.0" y="423" font-size="14" font-weight="700" fill="#1F3F7A" text-anchor="middle">Extraction</text>
+  <text x="344.0" y="442" font-size="11.5" fill="#33414F" text-anchor="middle">fields from</text>
+  <text x="344.0" y="458" font-size="11.5" fill="#33414F" text-anchor="middle">word tagger</text>
+  <text x="344.0" y="486" font-size="10" fill="#7A8796" text-anchor="middle" font-style="italic">ONNX Runtime</text>
+  <line x1="447.1428571428571" y1="348" x2="344.0" y2="398" stroke="#6B7787" stroke-width="1.4" marker-end="url(#a)"/>
+  <rect x="412" y="400" width="116" height="96" rx="9" fill="#E8F0FE" stroke="#4A7FD6" stroke-width="1.5"/>
+  <text x="470.0" y="423" font-size="14" font-weight="700" fill="#1F3F7A" text-anchor="middle">Constraints</text>
+  <text x="470.0" y="442" font-size="11.5" fill="#33414F" text-anchor="middle">amount and</text>
+  <text x="470.0" y="458" font-size="11.5" fill="#33414F" text-anchor="middle">date checks</text>
+  <line x1="505.7142857142857" y1="348" x2="470.0" y2="398" stroke="#6B7787" stroke-width="1.4" marker-end="url(#a)"/>
+  <rect x="538" y="400" width="116" height="96" rx="9" fill="#E8F0FE" stroke="#4A7FD6" stroke-width="1.5"/>
+  <text x="596.0" y="423" font-size="14" font-weight="700" fill="#1F3F7A" text-anchor="middle">Templates</text>
+  <text x="596.0" y="442" font-size="11.5" fill="#33414F" text-anchor="middle">layouts learned</text>
+  <text x="596.0" y="458" font-size="11.5" fill="#33414F" text-anchor="middle">from corrections</text>
+  <line x1="564.2857142857142" y1="348" x2="596.0" y2="398" stroke="#6B7787" stroke-width="1.4" marker-end="url(#a)"/>
+  <rect x="664" y="400" width="116" height="96" rx="9" fill="#E8F0FE" stroke="#4A7FD6" stroke-width="1.5"/>
+  <text x="722.0" y="423" font-size="14" font-weight="700" fill="#1F3F7A" text-anchor="middle">Reconciliation</text>
+  <text x="722.0" y="442" font-size="11.5" fill="#33414F" text-anchor="middle">documents ↔</text>
+  <text x="722.0" y="458" font-size="11.5" fill="#33414F" text-anchor="middle">payments</text>
+  <line x1="622.8571428571429" y1="348" x2="722.0" y2="398" stroke="#6B7787" stroke-width="1.4" marker-end="url(#a)"/>
+  <rect x="790" y="400" width="116" height="96" rx="9" fill="#E8F0FE" stroke="#4A7FD6" stroke-width="1.5"/>
+  <text x="848.0" y="423" font-size="14" font-weight="700" fill="#1F3F7A" text-anchor="middle">Uncertainty</text>
+  <text x="848.0" y="442" font-size="11.5" fill="#33414F" text-anchor="middle">calibration,</text>
+  <text x="848.0" y="458" font-size="11.5" fill="#33414F" text-anchor="middle">review risk</text>
+  <line x1="681.4285714285714" y1="348" x2="848.0" y2="398" stroke="#6B7787" stroke-width="1.4" marker-end="url(#a)"/>
+  <rect x="916" y="400" width="116" height="96" rx="9" fill="#E8F0FE" stroke="#4A7FD6" stroke-width="1.5"/>
+  <text x="974.0" y="423" font-size="14" font-weight="700" fill="#1F3F7A" text-anchor="middle">Tax</text>
+  <text x="974.0" y="442" font-size="11.5" fill="#33414F" text-anchor="middle">EÜR mapping,</text>
+  <text x="974.0" y="458" font-size="11.5" fill="#33414F" text-anchor="middle">draft builder</text>
+  <line x1="740.0" y1="348" x2="974.0" y2="398" stroke="#6B7787" stroke-width="1.4" marker-end="url(#a)"/>
+  <rect x="34" y="552" width="360" height="70" rx="9" fill="#EEF2F7" stroke="#8A9BB0" stroke-width="1.5"/>
+  <text x="214.0" y="575" font-size="14" font-weight="700" fill="#2B3A4D" text-anchor="middle">MusicianTax.Features</text>
+  <text x="214.0" y="594" font-size="11.5" fill="#33414F" text-anchor="middle">text normalization, vocabularies, labels</text>
+  <rect x="420" y="552" width="614" height="70" rx="9" fill="#EEF2F7" stroke="#8A9BB0" stroke-width="1.5"/>
+  <text x="727.0" y="575" font-size="14" font-weight="700" fill="#2B3A4D" text-anchor="middle">MusicianTax.Schema</text>
+  <text x="727.0" y="594" font-size="11.5" fill="#33414F" text-anchor="middle">records, Money, field states, JSON, Unicode normalization</text>
+  <line x1="92.0" y1="522" x2="974.0" y2="522" stroke="#6B7787" stroke-width="1.4"/>
+  <line x1="92.0" y1="496" x2="92.0" y2="522" stroke="#6B7787" stroke-width="1.4"/>
+  <line x1="218.0" y1="496" x2="218.0" y2="522" stroke="#6B7787" stroke-width="1.4"/>
+  <line x1="344.0" y1="496" x2="344.0" y2="522" stroke="#6B7787" stroke-width="1.4"/>
+  <line x1="470.0" y1="496" x2="470.0" y2="522" stroke="#6B7787" stroke-width="1.4"/>
+  <line x1="596.0" y1="496" x2="596.0" y2="522" stroke="#6B7787" stroke-width="1.4"/>
+  <line x1="722.0" y1="496" x2="722.0" y2="522" stroke="#6B7787" stroke-width="1.4"/>
+  <line x1="848.0" y1="496" x2="848.0" y2="522" stroke="#6B7787" stroke-width="1.4"/>
+  <line x1="974.0" y1="496" x2="974.0" y2="522" stroke="#6B7787" stroke-width="1.4"/>
+  <line x1="214.0" y1="522" x2="214.0" y2="550" stroke="#6B7787" stroke-width="1.4" marker-end="url(#a)"/>
+  <line x1="727.0" y1="522" x2="727.0" y2="550" stroke="#6B7787" stroke-width="1.4" marker-end="url(#a)"/>
+  <rect x="226.0" y="528" width="420" height="18" fill="#FFFFFF"/>
+  <text x="230.0" y="541" font-size="11" fill="#7A8796">all use Schema; Classification, Extraction, Templates and Reconciliation also Features</text>
+  <line x1="394" y1="587.0" x2="418" y2="587.0" stroke="#6B7787" stroke-width="1.4" marker-end="url(#a)"/>
+  <text x="34" y="242" font-size="11" fill="#7A8796">Desktop also uses Ingestion</text>
+  <text x="34" y="257" font-size="11" fill="#7A8796">(page images), Reconciliation</text>
+  <text x="34" y="272" font-size="11" fill="#7A8796">and Tax types.</text>
+  <rect x="1068" y="88" width="316" height="556" rx="14" fill="#FBF9FD" stroke="#E4DAF0" stroke-width="1.5"/>
+  <text x="1086" y="112" font-size="12.5" font-weight="700" fill="#6B5590" letter-spacing="1">DATA AND EVALUATION</text>
+  <text x="1086" y="130" font-size="11.5" fill="#6B5590">used through the CLI, not by the desktop app</text>
+  <rect x="1086" y="146" width="280" height="72" rx="9" fill="#F6F0FB" stroke="#9B7BC4" stroke-width="1.5"/>
+  <text x="1226.0" y="169" font-size="14" font-weight="700" fill="#4B2E73" text-anchor="middle">Synthesis</text>
+  <text x="1226.0" y="188" font-size="11.5" fill="#33414F" text-anchor="middle">fictional musician-years, ledger</text>
+  <rect x="1086" y="228" width="280" height="72" rx="9" fill="#F6F0FB" stroke="#9B7BC4" stroke-width="1.5"/>
+  <text x="1226.0" y="251" font-size="14" font-weight="700" fill="#4B2E73" text-anchor="middle">Rendering</text>
+  <text x="1226.0" y="270" font-size="11.5" fill="#33414F" text-anchor="middle">32 layout families → PDF</text>
+  <text x="1226.0" y="290" font-size="10" fill="#7A8796" text-anchor="middle" font-style="italic">SkiaSharp, PdfPig</text>
+  <rect x="1086" y="310" width="280" height="72" rx="9" fill="#F6F0FB" stroke="#9B7BC4" stroke-width="1.5"/>
+  <text x="1226.0" y="333" font-size="14" font-weight="700" fill="#4B2E73" text-anchor="middle">Degradation</text>
+  <text x="1226.0" y="352" font-size="11.5" fill="#33414F" text-anchor="middle">simulated scans</text>
+  <text x="1226.0" y="372" font-size="10" fill="#7A8796" text-anchor="middle" font-style="italic">SkiaSharp</text>
+  <rect x="1086" y="392" width="280" height="72" rx="9" fill="#F6F0FB" stroke="#9B7BC4" stroke-width="1.5"/>
+  <text x="1226.0" y="415" font-size="14" font-weight="700" fill="#4B2E73" text-anchor="middle">Dataset</text>
+  <text x="1226.0" y="434" font-size="11.5" fill="#33414F" text-anchor="middle">generator, gates, reports</text>
+  <rect x="1086" y="474" width="280" height="72" rx="9" fill="#F6F0FB" stroke="#9B7BC4" stroke-width="1.5"/>
+  <text x="1226.0" y="497" font-size="14" font-weight="700" fill="#4B2E73" text-anchor="middle">Evaluation</text>
+  <text x="1226.0" y="516" font-size="11.5" fill="#33414F" text-anchor="middle">metrics for every stage</text>
+  <rect x="1086" y="556" width="280" height="72" rx="9" fill="#F6F0FB" stroke="#9B7BC4" stroke-width="1.5"/>
+  <text x="1226.0" y="579" font-size="14" font-weight="700" fill="#4B2E73" text-anchor="middle">ExchangeRates</text>
+  <text x="1226.0" y="598" font-size="11.5" fill="#33414F" text-anchor="middle">ECB rates: the only network,</text>
+  <text x="1226.0" y="614" font-size="11.5" fill="#33414F" text-anchor="middle">opt-in (mtax fx fetch)</text>
+  <line x1="890" y1="169.0" x2="1084" y2="170" stroke="#6B7787" stroke-width="1.4" stroke-dasharray="5 4" marker-end="url(#a)"/>
+</svg>

@@ -171,4 +171,52 @@ public class SumMatchTests
         Assert.Equal(2, combined.Count);
         Assert.All(combined, m => Assert.Equal(["s#2"], r.LineGroups[m.LineGroup]));
     }
+
+    [Fact]
+    public void Payment_facts_date_a_group_by_its_first_transfer()
+    {
+        var lines = new[]
+        {
+            new StatementEntry("s#0", new DateOnly(2026, 3, 9), Eur(-5000), "A", null),
+            new StatementEntry("s#1", new DateOnly(2026, 3, 2), Eur(-5000), "A", null),
+            new StatementEntry("s#2", new DateOnly(2026, 4, 1), Eur(-7000), "B", null),
+            new StatementEntry(
+                "s#3",
+                new DateOnly(2026, 4, 1),
+                new Money(-900, Currency.FromCode("USD")),
+                "C",
+                null
+            ),
+        };
+        var rec = new MusicianTax.Reconciliation.Reconciliation(
+            [
+                ["e1", "e2"],
+                ["e3"],
+                ["e4"],
+                ["e5"],
+                ["e6"],
+            ],
+            [
+                ["s#0"],
+                ["s#1"],
+                ["s#2"],
+                ["s#3"],
+            ],
+            [
+                new PaymentMatch(0, 0, 3, MatchKind.Partial),
+                new PaymentMatch(0, 1, 3, MatchKind.Partial),
+                // One transfer for two transactions: no EUR amount per transaction.
+                new PaymentMatch(1, 2, 2, MatchKind.Combined),
+                new PaymentMatch(2, 2, 2, MatchKind.Combined),
+                new PaymentMatch(4, 3, 1, MatchKind.OneToOne),
+            ]
+        );
+        var facts = PaymentFacts.Of(rec, lines);
+        Assert.Equal(new EvidencePayment("g0", new DateOnly(2026, 3, 2), Eur(10000)), facts["e1"]);
+        Assert.Equal("g0", facts["e2"].Group);
+        Assert.Equal(new EvidencePayment("g1", new DateOnly(2026, 4, 1), null), facts["e3"]);
+        Assert.Equal(new EvidencePayment("g3", null, null), facts["e5"]);
+        // A transfer in another currency gives a date but no EUR amount.
+        Assert.Equal(new EvidencePayment("g4", new DateOnly(2026, 4, 1), null), facts["e6"]);
+    }
 }

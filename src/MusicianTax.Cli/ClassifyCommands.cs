@@ -11,7 +11,7 @@ namespace MusicianTax.Cli;
 internal static class ClassifyCommands
 {
     private static string ModelDir(Args a) =>
-        a.Optional("--model") ?? Path.Combine(Program.FindRoot(), "models", "doc-classifier");
+        a.Optional("--model") ?? Path.Combine(Program.ModelsDir(), "doc-classifier");
 
     public static int File(Args a)
     {

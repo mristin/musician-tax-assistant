@@ -68,6 +68,17 @@ public sealed class ArchiveTests : IDisposable
             Assert.Single(store.Templates());
             Assert.Contains(store.AuditLog(first), e => e.Action == "corrected");
 
+            // The user's class decision: fields are extracted again, the change is audited,
+            // and the document stays unreviewed.
+            var other = added[1].Document.Id;
+            var receipt = service.SetClass(other, "receipt");
+            Assert.Equal("receipt", receipt.Class);
+            Assert.Equal("expense", receipt.Direction);
+            Assert.False(receipt.Reviewed);
+            Assert.Contains(store.AuditLog(other), e => e.Action == "class_changed");
+            Assert.Equal("unknown", service.SetClass(other, "unknown").Class);
+            Assert.Throws<ArgumentException>(() => service.SetClass(other, "flyer"));
+
             var csv = Path.Combine(_dir, "export.csv");
             service.Export(csv);
             Assert.Equal(4, File.ReadAllLines(csv).Length);

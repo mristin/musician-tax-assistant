@@ -1,4 +1,11 @@
 <Solution>
+  <Folder Name="/dev/" />
+  <Folder Name="/dev/icon/">
+    <Project Path="dev/icon/MusicianTax.Icon.csproj" />
+  </Folder>
+  <Folder Name="/dev/screenshots/">
+    <Project Path="dev/screenshots/MusicianTax.Screenshots.csproj" />
+  </Folder>
   <Folder Name="/src/">
     <Project Path="src/MusicianTax.Archive/MusicianTax.Archive.csproj" />
     <Project Path="src/MusicianTax.Classification/MusicianTax.Classification.csproj" />
@@ -6,6 +13,7 @@
     <Project Path="src/MusicianTax.Constraints/MusicianTax.Constraints.csproj" />
     <Project Path="src/MusicianTax.Dataset/MusicianTax.Dataset.csproj" />
     <Project Path="src/MusicianTax.Degradation/MusicianTax.Degradation.csproj" />
+    <Project Path="src/MusicianTax.Desktop/MusicianTax.Desktop.csproj" />
     <Project Path="src/MusicianTax.Evaluation/MusicianTax.Evaluation.csproj" />
     <Project Path="src/MusicianTax.ExchangeRates/MusicianTax.ExchangeRates.csproj" />
     <Project Path="src/MusicianTax.Extraction/MusicianTax.Extraction.csproj" />
@@ -20,6 +28,7 @@
     <Project Path="src/MusicianTax.Synthesis/MusicianTax.Synthesis.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/MusicianTax.Desktop.Tests/MusicianTax.Desktop.Tests.csproj" />
     <Project Path="tests/MusicianTax.IntegrationTests/MusicianTax.IntegrationTests.csproj" />
     <Project Path="tests/MusicianTax.UnitTests/MusicianTax.UnitTests.csproj" />
   </Folder>

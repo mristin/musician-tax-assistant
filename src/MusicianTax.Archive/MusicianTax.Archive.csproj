@@ -17,9 +17,11 @@
     <ProjectReference Include="..\MusicianTax.Templates\MusicianTax.Templates.csproj" />
     <ProjectReference Include="..\MusicianTax.Uncertainty\MusicianTax.Uncertainty.csproj" />
     <ProjectReference Include="..\MusicianTax.Tax\MusicianTax.Tax.csproj" />
+    <ProjectReference Include="..\MusicianTax.Reconciliation\MusicianTax.Reconciliation.csproj" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="MusicianTax.UnitTests" />
     <InternalsVisibleTo Include="MusicianTax.IntegrationTests" />
+    <InternalsVisibleTo Include="MusicianTax.Desktop.Tests" />
   </ItemGroup>
 </Project>

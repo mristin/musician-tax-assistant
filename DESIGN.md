@@ -656,8 +656,8 @@ separately, as documented in `CONTRIBUTING.md`, not in `dev/requirements.txt`.
 - **Phase 6 – Templates:** detailed in §7.7.
 - **Phase 7 – Reconciliation:** detailed in §7.8.
 - **Phase 8 – Uncertainty:** detailed in §7.9.
-- **Phase 9 – Application:** detailed in §7.10 (core library and CLI; the Avalonia
-  UI and self-contained packages for every RID are still open).
+- **Phase 9 – Application:** detailed in §7.10 (core library, CLI and a first Avalonia
+  desktop application, D34; self-contained packages for every RID are still open).
 - **Phase 10 – Tax drafts:** detailed in §7.11.
 
 ### 7.3 Phase 2 — Ingestion (detailed)
@@ -1419,8 +1419,8 @@ files.
 ### 7.10 Phase 9 — Application (detailed)
 
 Date: 2026-12-27. The application core is a library (`MusicianTax.Archive`) with a CLI
-front end. The desktop UI (Avalonia) will call the same `ArchiveService` and is not
-built yet.
+front end. Since 2026-12-28 the desktop application (`MusicianTax.Desktop`, Avalonia) calls
+the same `ArchiveService` (D34, §7.10.8).
 
 #### 7.10.1 Flow of one file (`ArchiveService.Add`)
 
@@ -1482,7 +1482,16 @@ all files. `restore` needs an empty directory, rejects entries outside it, runs
 
 #### 7.10.7 CLI
 
-`mtax archive init | add | list [--by-risk] | show | correct | export | backup | restore | audit`.
+`mtax archive init | add | list [--by-risk] | show | correct | set-class | export | backup | restore | audit`.
+
+#### 7.10.8 Desktop application
+
+Date: 2026-12-28 (D34). Avalonia with CommunityToolkit.Mvvm; views and view models only,
+on `ArchiveService`. Open or create an archive (a folder), import files, a review queue by
+risk with the page and its marked values next to the editable fields, the class decision
+for documents flagged out of scope, payments from reconciliation, the tax draft (reviewed
+documents, dated by payments, marked as a draft), the audit log, export and backup.
+`mtax-desktop [--models <dir>] [--mapping <file>] [--no-ocr] [<archive>]`.
 
 ### 7.11 Phase 10 — Tax drafts (detailed)
 
@@ -1602,15 +1611,22 @@ mtax tax eval <dataset> --ingested <dir> [--split <s>…]
 - **Resolved on 2026-12-28** (docs/progress/followups-2026-12-28.md): incoming supplier
   credit notes and the § 4 Nr. 12 exemption for rehearsal-room rent are generated (D32);
   block features raise issuer-name recall on test from 64.6 % to 91.4 % (D33).
-- **Open after corpus-v3:**
+- **Resolved on 2026-12-28, S16** (docs/progress/followups-2026-12-28-unseen-layouts.md):
+  unseen layouts no longer break the chain. Variety worlds of generator 2.2 and an
+  out-of-scope threshold from left-out layout families (D36) raise class accuracy on
+  corpus-v4 test to 99.10 % (corpus-v3: 93.93 %), cut compact statements rejected as out of
+  scope from 66 % to 6 % and raise payment recall with pipeline fields from 75.4 % to
+  84.3 %. The output VAT error falls from 25.5 % to 2.0 %.
+- **Open after corpus-v4:**
   - The tax mapping (`mappings/de/euer-2026.json`) needs a qualified reviewer. ECB reference
     rates stand in for the monthly BMF rates that VAT in foreign currency requires (D27).
   - Issuer names in layouts unlike any training layout (a dark sidebar, a signed receipt,
     a contract form) are still missed (D33); more layout variety in the generator is the
     remedy. Templates recover them after one reviewed document.
-  - Unseen layouts weaken the whole chain on corpus-v3 test: hotel folios read as
-    invoices, a compact bank statement rejected as out of scope, payment matching at
-    61–65 % recall against 88 % on known layouts.
+  - Unknown documents are rejected less often since the threshold comes from left-out
+    families (81.4 % on corpus-v4 test, D36). Payment recall on unseen layouts with
+    pipeline fields is 72.9 % (`test_unseen_template`, corpus-v4) against 91.9 % on known
+    ones.
   - Partial and combined payments need a readable name or number on every part (D28).
     Overpayments followed by a refund are not matched as a sum.
-  - Avalonia UI and self-contained packages per RID (§7.10): next, after the models.
+  - Self-contained packages per RID (§7.10); the desktop application itself is built (D34).

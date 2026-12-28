@@ -444,16 +444,18 @@ internal static class RoyaltyParts
     {
         var f = ctx.Font.Bold;
         var bl = c.Y + c.Ascent(f, size);
-        c.Text(labelX, bl, ctx.L("distribution"), f, size, Tag.Label(FieldPaths.GrossTotal));
-        c.Text(
-            c.Right,
-            bl,
-            ctx.Fmt.Money(ctx.Txn.GrossTotal),
-            f,
-            size,
-            Tag.Value(FieldPaths.GrossTotal),
-            align: Align.Right
-        );
+        var label = ctx.L("distribution");
+        var amount = ctx.Fmt.Money(ctx.Txn.GrossTotal);
+        // A wide font would run the label into the amount: move the label left.
+        var overlap =
+            labelX + c.Measure(label, f, size) + 6 - (c.Right - c.Measure(amount, f, size));
+        if (overlap > 0)
+        {
+            labelX -= overlap;
+        }
+
+        c.Text(labelX, bl, label, f, size, Tag.Label(FieldPaths.GrossTotal));
+        c.Text(c.Right, bl, amount, f, size, Tag.Value(FieldPaths.GrossTotal), align: Align.Right);
         c.Y += Composer.LineHeight(size);
     }
 }

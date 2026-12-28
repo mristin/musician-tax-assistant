@@ -8,7 +8,7 @@ namespace MusicianTax.Cli;
 internal static class TemplateCommands
 {
     private static string Models(Args a, string option, string name) =>
-        a.Optional(option) ?? Path.Combine(Program.FindRoot(), "models", name);
+        a.Optional(option) ?? Path.Combine(Program.ModelsDir(), name);
 
     public static int Fingerprint(Args a)
     {

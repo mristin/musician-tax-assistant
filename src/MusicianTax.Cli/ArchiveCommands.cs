@@ -1,52 +1,27 @@
 using System.Globalization;
 using MusicianTax.Archive;
-using MusicianTax.Classification;
-using MusicianTax.Extraction;
-using MusicianTax.Schema;
-using MusicianTax.Uncertainty;
 
 namespace MusicianTax.Cli;
 
 /// <summary>The <c>mtax archive</c> commands (DESIGN.md §7.10.6).</summary>
 internal static class ArchiveCommands
 {
-    private static string Models(Args a, string option, string name) =>
-        a.Optional(option) ?? Path.Combine(Program.FindRoot(), "models", name);
+    /// <summary>The model locations from the command line (the repository's <c>models/</c> by default).</summary>
+    internal static ModelPaths Paths(Args a) =>
+        new()
+        {
+            ModelsDir = Program.ModelsDir(),
+            ClassifierDir = a.Optional("--classifier"),
+            ExtractorDir = a.Optional("--extractor"),
+            CalibrationDir = a.Optional("--calibration"),
+            ReconcilerDir = a.Optional("--reconciler"),
+        };
 
     private static int WithService(Args a, string root, Func<ArchiveStore, ArchiveService, int> run)
     {
         using var store = ArchiveStore.Open(root);
-        using var classifier = ClassifierModel.Load(
-            Models(a, "--classifier", "doc-classifier"),
-            useFusion: true
-        );
-        using var extractor = ExtractorModel.Load(Models(a, "--extractor", "field-extractor"));
-        var calibrationFile = Path.Combine(Models(a, "--calibration", "calibration"), "model.json");
-        var calibration = File.Exists(calibrationFile)
-            ? Json.Read<CalibrationModel>(calibrationFile)
-            : null;
-        if (
-            calibration is not null
-            && (
-                calibration.ClassifierVersion != classifier.Spec.ModelVersion
-                || calibration.ExtractorVersion != extractor.Spec.ModelVersion
-            )
-        )
-        {
-            calibration = null;
-        }
-
-        var profileFile = Path.Combine(root, "profile.json");
-        var profile = File.Exists(profileFile) ? Json.Read<UserProfile>(profileFile) : null;
-        var service = new ArchiveService(
-            store,
-            classifier,
-            extractor,
-            calibration,
-            IngestCommands.Options(a),
-            profile
-        );
-        return run(store, service);
+        using var models = ArchiveModels.Load(Paths(a), IngestCommands.Options(a));
+        return run(store, models.Service(store));
     }
 
     public static int Init(Args a)
@@ -110,6 +85,18 @@ internal static class ArchiveCommands
                 .ToList();
             var d = service.Correct(id, changes);
             Console.WriteLine($"{d.Id}: reviewed, template {d.TemplateId} → {d.NamedPath}");
+            return 0;
+        });
+
+    public static int SetClass(Args a) => WithService(a, a.Positional(0), (_, service) =>
+        {
+            var d = service.SetClass(
+                long.Parse(a.Positional(1), CultureInfo.InvariantCulture),
+                a.Positional(2)
+            );
+            Console.WriteLine(
+                $"{d.Id}: {d.Class}, risk {d.Risk.ToString("0.00", CultureInfo.InvariantCulture)} → {d.NamedPath}"
+            );
             return 0;
         });
 

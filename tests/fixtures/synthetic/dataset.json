@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "name": "fixture",
-  "generator_version": "2.1.0",
+  "generator_version": "2.2.0",
   "seed": 20261226,
   "config_sha256": "8e4bbae08b5b50989f1135b929c75502ac1b645304131bb9fbc02c40a37698fa",
   "config": {

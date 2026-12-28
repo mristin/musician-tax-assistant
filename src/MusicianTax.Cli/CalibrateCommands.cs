@@ -10,7 +10,7 @@ namespace MusicianTax.Cli;
 internal static class CalibrateCommands
 {
     private static string Models(Args a, string option, string name) =>
-        a.Optional(option) ?? Path.Combine(Program.FindRoot(), "models", name);
+        a.Optional(option) ?? Path.Combine(Program.ModelsDir(), name);
 
     private static void Progress(string msg)
     {
@@ -44,8 +44,7 @@ internal static class CalibrateCommands
         Console.Error.WriteLine();
         var name = Json.Read<DatasetManifest>(Path.Combine(dir, "dataset.json")).Name;
         var model = UncertaintyEvaluator.Fit(name, cv, ev, items);
-        var outDir = a.Optional("--out")
-            ?? Path.Combine(Program.FindRoot(), "models", "calibration");
+        var outDir = a.Optional("--out") ?? Path.Combine(Program.ModelsDir(), "calibration");
         Directory.CreateDirectory(outDir);
         AtomicFile.Write(Path.Combine(outDir, "model.json"), Json.ToBytes(model));
         Console.WriteLine(

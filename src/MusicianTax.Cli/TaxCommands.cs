@@ -10,39 +10,28 @@ namespace MusicianTax.Cli;
 internal static class TaxCommands
 {
     private static string Mapping(Args a) =>
-        a.Optional("--mapping")
-        ?? Path.Combine(Program.FindRoot(), "mappings", "de", "euer-2026.json");
+        a.Optional("--mapping") ?? ModelPaths.MappingNextTo(Program.ModelsDir());
 
-    /// <summary>A draft from an archive: reviewed documents only, unless --include-unreviewed.</summary>
+    /// <summary>
+    /// A draft from an archive: reviewed documents only, unless --include-unreviewed. With
+    /// --reconcile, payments found on the archive's bank statements date the documents and
+    /// copies of one transaction count once.
+    /// </summary>
     public static int Draft(Args a)
     {
         using var store = ArchiveStore.Open(a.Positional(0));
         var mapping = Json.Read<TaxMapping>(Mapping(a));
-        var items = store
-            .Documents()
-            .Where(d => TaxEvaluator.Classes.Contains(d.Class))
-            .Select(d =>
-            {
-                var c = System.Text.Json.JsonSerializer.Deserialize<DocumentClassification>(
-                    d.ClassificationJson,
-                    Json.Compact
-                )!;
-                var f = d.Fields;
-                return new DraftItem(
-                    d.Id.ToString(CultureInfo.InvariantCulture),
-                    d.Direction,
-                    c.Purpose?.Value,
-                    f.DocumentDate is FieldValue<DateOnly>.Present dt ? dt.Value : null,
-                    null,
-                    f.NetTotal is FieldValue<Money>.Present n ? n.Value : null,
-                    f.VatTotal is FieldValue<Money>.Present v ? v.Value : null,
-                    f.GrossTotal is FieldValue<Money>.Present g ? g.Value : null,
-                    d.Reviewed,
-                    d.Sha256,
-                    Reverses: Subtypes.Reverses(c.Subtype.Value)
-                );
-            })
-            .ToList();
+        var documents = store.Documents();
+        ArchiveReconciliation? reconciliation = null;
+        if (a.Flag("--reconcile"))
+        {
+            var reconciler = Json.Read<MusicianTax.Reconciliation.ReconcilerModel>(
+                Path.Combine(ArchiveCommands.Paths(a).Reconciler, "model.json")
+            );
+            reconciliation = ArchivePayments.Reconcile(documents, reconciler);
+        }
+
+        var items = ArchivePayments.DraftItems(documents, reconciliation, mapping.TaxYear);
         var ratesPath = a.Optional("--rates");
         var rates = ratesPath is not null
             ? new ExchangeRateTable(Json.Read<ExchangeRateSet>(ratesPath))
@@ -60,17 +49,15 @@ internal static class TaxCommands
     public static int Eval(Args a)
     {
         var dir = a.Positional(0);
-        var root = Program.FindRoot();
+        var models = Program.ModelsDir();
         var request = new TaxRequest
         {
             DatasetDir = dir,
             IngestedDir = a.Required("--ingested"),
-            ClassifierDir = a.Optional("--classifier")
-                ?? Path.Combine(root, "models", "doc-classifier"),
-            ExtractorDir = a.Optional("--extractor")
-                ?? Path.Combine(root, "models", "field-extractor"),
+            ClassifierDir = a.Optional("--classifier") ?? Path.Combine(models, "doc-classifier"),
+            ExtractorDir = a.Optional("--extractor") ?? Path.Combine(models, "field-extractor"),
             ReconcilerFile = Path.Combine(
-                a.Optional("--reconciler") ?? Path.Combine(root, "models", "reconciler"),
+                a.Optional("--reconciler") ?? Path.Combine(models, "reconciler"),
                 "model.json"
             ),
             MappingFile = Mapping(a),

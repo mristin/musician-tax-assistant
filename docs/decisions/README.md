@@ -22,3 +22,7 @@ D1–D15 are in DESIGN.md §10. Later decisions are one file each.
 | D31 | Unreadable values are neutral in reconciliation; an untagged breakdown rate is read from its row | [0031-missing-values-and-row-rates.md](0031-missing-values-and-row-rates.md) |
 | D32 | Supplier credit notes are their own subtype; exempt rent is a printed VAT statement | [0032-supplier-credit-notes-and-exempt-rent.md](0032-supplier-credit-notes-and-exempt-rent.md) |
 | D33 | Block features for names, chosen with a leave-families-out check on the train split | [0033-block-features-and-lofo-check.md](0033-block-features-and-lofo-check.md) |
+| D34 | The desktop application is a thin Avalonia front end on ArchiveService | [0034-desktop-application.md](0034-desktop-application.md) |
+| D35 | Interface languages are JSON catalogues with fixed formats, not resx and cultures | [0035-interface-languages.md](0035-interface-languages.md) |
+| D36 | Variety worlds for unseen layouts; the out-of-scope threshold from left-out layout families | [0036-variety-worlds-and-ood-threshold.md](0036-variety-worlds-and-ood-threshold.md) |
+| D37 | One self-contained folder per platform with both executables and the models | [0037-packages-per-platform.md](0037-packages-per-platform.md) |

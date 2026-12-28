@@ -186,7 +186,17 @@ public sealed class InvoiceSidebar : ILayoutFamily
         c.Line(ctx.L("customer"), f.Bold, 8, null, color: "#666666");
         Parts.RecipientLines(c, ctx, c.Left, size);
         var afterRecipient = c.Y;
-        c.Y = top;
+        // A recipient name that would run into the meta rows pushes them below it.
+        var recipient = ctx.Spec.Recipient;
+        var widest = new[]
+        {
+            ctx.Absent(FieldPaths.RecipientName) ? "" : recipient.Name,
+            Parts.AddressLine1(recipient.Address),
+            Parts.AddressLine2(recipient.Address),
+        }
+            .Select(t => c.Measure(t, f, size))
+            .Max();
+        c.Y = c.Left + widest + 6 > c.Right - 170 ? afterRecipient + 8 : top;
         c.KeyValues(Parts.MetaRows(ctx), f, size - 0.5, c.Right - 170, valueRight: c.Right);
         c.Y = Math.Max(afterRecipient, c.Y) + 18;
         var (cols, rows) = Parts.ItemsTable(ctx, c.Width, compact: true, withPosition: false);

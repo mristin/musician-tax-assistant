@@ -16,13 +16,18 @@ public class RenderingTests
         EnsureCoverage = true,
     };
 
-    private static IEnumerable<DocumentSpec> Specs(int worlds, string split = Splits.Train)
+    private static IEnumerable<DocumentSpec> Specs(
+        int worlds,
+        string split = Splits.Train,
+        bool variety = false
+    )
     {
         var gen = new WorldGenerator(Config, SupplierPool.Build(Config));
         for (var w = 0; w < worlds; w++)
         {
             foreach (
-                var d in gen.Generate(w, split).Documents.Where(d => FamilyRegistry.Has(d.Family))
+                var d in gen.Generate(variety ? 100 + w : w, split, variety)
+                    .Documents.Where(d => FamilyRegistry.Has(d.Family))
             )
             {
                 yield return d;
@@ -51,6 +56,7 @@ public class RenderingTests
             var spec in Specs(3)
                 .Concat(Specs(1, Splits.TestUnseenTemplate))
                 .Concat(Specs(1, Splits.TestUnknown))
+                .Concat(Specs(3, variety: true))
         )
         {
             var doc = renderer.Render(spec);
