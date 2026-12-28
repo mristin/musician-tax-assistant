@@ -168,6 +168,8 @@ public class ClassificationTests
     )]
     [InlineData("Umsatzsteuerfrei nach § 4 Nr. 21 UStG.", "exempt_teaching")]
     [InlineData("VAT exempt under § 4 No. 20 UStG.", "exempt_cultural")]
+    [InlineData("Steuerfreie Vermietung gemäß § 4 Nr. 12 a UStG.", "exempt_rent")]
+    [InlineData("Umsatzsteuerfrei nach § 4 Nr. 12 a) UStG (Vermietung von Räumen).", "exempt_rent")]
     [InlineData(
         "Steuerschuldnerschaft des Leistungsempfängers (Reverse Charge).",
         "reverse_charge"

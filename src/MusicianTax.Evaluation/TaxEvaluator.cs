@@ -161,6 +161,10 @@ public static class TaxEvaluator
         var rates = File.Exists(ratesFile)
             ? new ExchangeRateTable(Json.Read<ExchangeRateSet>(ratesFile))
             : ExchangeRateTable.Empty;
+        var transactions = Json.ReadJsonLines<EconomicTransaction>(
+                Path.Combine(request.DatasetDir, "transactions.jsonl")
+            )
+            .ToDictionary(t => t.Id, StringComparer.Ordinal);
         var paidOn = new Dictionary<string, DateOnly>(StringComparer.Ordinal);
         var bookedEur = new Dictionary<string, long>(StringComparer.Ordinal);
         foreach (var p in payments.Where(p => p.Date is not null))
@@ -201,7 +205,9 @@ public static class TaxEvaluator
                 var profile = data.ProfilesByWorld.GetValueOrDefault(d.WorldId);
                 var c = classifier.Classify(doc, profile);
                 var cls = ExtractionExport.ClosedClass(c);
-                var fields = ConstraintChecker.Check(extractor.Extract(doc, cls, profile)).Fields;
+                var fields = ConstraintChecker
+                    .Check(extractor.Extract(doc, cls, profile, subtype: c.Subtype.Value))
+                    .Fields;
                 var truth = Json.Read<DocumentAnnotation>(
                     Path.Combine(request.DatasetDir, "annotations", d.Id + ".json")
                 ).Fields;
@@ -248,7 +254,10 @@ public static class TaxEvaluator
                 .Select(r =>
                 {
                     var labels = data.Labels[r.Doc.Id];
-                    var tx = r.Doc.TransactionIds.Order(StringComparer.Ordinal).ToList();
+                    var tx = OwnTransactions
+                        .Of(r.Doc.TransactionIds, transactions)
+                        .Order(StringComparer.Ordinal)
+                        .ToList();
                     var dates = tx.Where(paidOn.ContainsKey).Select(t => paidOn[t]).ToList();
                     DateOnly? paid = dates.Count > 0 ? dates.Min() : null;
                     var booked = tx.Where(bookedEur.ContainsKey).Select(t => bookedEur[t]).ToList();
@@ -262,7 +271,7 @@ public static class TaxEvaluator
                         paid is not null ? PaymentStatus.Paid
                             : tx.Count > 0 ? PaymentStatus.NotFound
                             : PaymentStatus.Unknown,
-                        labels.Subtype == "cancellation",
+                        Subtypes.Reverses(labels.Subtype),
                         booked.Count > 0 ? new Money(Math.Abs(booked.Sum()), Currency.Eur) : null
                     );
                 })
@@ -335,7 +344,7 @@ public static class TaxEvaluator
                             coverage,
                             mapping.TaxYear
                         ),
-                        r.Subtype == "cancellation",
+                        Subtypes.Reverses(r.Subtype),
                         paidEur.TryGetValue(r.Doc.Id, out var eur) ? eur : null
                     );
                 })

@@ -166,7 +166,8 @@ public sealed class InvoiceSidebar : ILayoutFamily
         if (
             issuer.Account is { } acct
             && !ctx.Absent(FieldPaths.IssuerIban)
-            && ctx.Spec.Subtype is not ("credit_note" or "cancellation")
+            && ctx.Spec.Subtype
+                is not ("credit_note" or "cancellation" or Subtypes.CreditNoteIncoming)
         )
         {
             c.Gap(6);

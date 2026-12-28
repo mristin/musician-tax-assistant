@@ -174,14 +174,31 @@ public static class Decoder
                 ?
                 [
                     .. Rows(entities, "vat_breakdown")
-                        .Select(r => new VatGroupFields
+                        .Select(r =>
                         {
-                            Rate = Cell<decimal>(r, "rate", s =>
+                            var net = Cell(r, "net", Amount);
+                            var vat = Cell(r, "vat", Amount);
+                            var rate = Cell<decimal>(r, "rate", s =>
                                 ValueParsers.Rate(s) is { } d ? [d] : []
-                            ),
-                            Net = Cell(r, "net", Amount),
-                            Vat = Cell(r, "vat", Amount),
-                            Gross = Cell(r, "gross", Amount),
+                            );
+                            if (
+                                rate is FieldValue<decimal>.Absent
+                                && net is FieldValue<Money>.Present n
+                                && vat is FieldValue<Money>.Present v
+                                && PrintedRowRate(graph, r.Anchor, n.Value, v.Value) is { } found
+                            )
+                            {
+                                rate = found;
+                                review.Add("rate_from_row:vat_breakdown");
+                            }
+
+                            return new VatGroupFields
+                            {
+                                Rate = rate,
+                                Net = net,
+                                Vat = vat,
+                                Gross = Cell(r, "gross", Amount),
+                            };
                         }),
                 ]
                 : [],
@@ -511,6 +528,65 @@ public static class Decoder
     }
 
     private static EvidenceRef Evidence(Entity e) => new(e.Page, e.Box.Rounded(), e.WordIds);
+
+    /// <summary>
+    /// The printed rate of a VAT breakdown row the tagger left untagged: a word, or a word
+    /// and the next one ("7", "%"), on the anchor's row that reads as a rate whose VAT on
+    /// the row's net is the row's VAT (within a cent of rounding). Null if there is none or
+    /// more than one. A row with a deliberately wrong VAT amount matches no rate.
+    /// </summary>
+    private static FieldValue<decimal>.Present? PrintedRowRate(
+        WordGraph g,
+        Entity anchor,
+        Money net,
+        Money vat
+    )
+    {
+        var found = new List<(decimal Rate, string Text, int[] Nodes)>();
+        for (var i = 0; i < g.Count; i++)
+        {
+            var w = g.Words[i];
+            var h = Math.Max(w.Box.Y1 - w.Box.Y0, anchor.Box.Height);
+            if (w.Page != anchor.Page || Math.Abs(g.RowY[i] - anchor.RowY) >= 0.5 * h)
+            {
+                continue;
+            }
+
+            var next = Enumerable
+                .Range(0, g.Count)
+                .FirstOrDefault(
+                    j =>
+                        g.LineOf[j] == g.LineOf[i]
+                        && g.PositionInLine[j] == g.PositionInLine[i] + 1,
+                    -1
+                );
+            (string, int[])[] options =
+                next >= 0
+                    ? [(w.Text, [i]), (w.Text + " " + g.Words[next].Text, [i, next])]
+                    : [(w.Text, [i])];
+            foreach (var (text, nodes) in options)
+            {
+                if (
+                    ValueParsers.Rate(text) is { } rate
+                    && Math.Abs(
+                        Math.Round(net.Minor * rate, MidpointRounding.AwayFromZero) - vat.Minor
+                    ) <= 1
+                    && found.All(f => f.Rate != rate)
+                )
+                {
+                    found.Add((rate, text, nodes));
+                }
+            }
+        }
+
+        if (found.Count != 1)
+        {
+            return null;
+        }
+
+        var (r, t, ns) = found[0];
+        return new FieldValue<decimal>.Present(r, t, Evidence([.. ns.Select(n => g.Words[n])]));
+    }
 
     private static IReadOnlyList<EvidenceRef> Evidence(IReadOnlyList<IngestedWord> words) =>
         [

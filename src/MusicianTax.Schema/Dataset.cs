@@ -1,6 +1,21 @@
 namespace MusicianTax.Schema;
 
 /// <summary>The split names.</summary>
+/// <summary>Document subtypes with a meaning outside the classifier.</summary>
+public static class Subtypes
+{
+    public const string Cancellation = "cancellation";
+
+    /// <summary>A supplier's credit note to the user: it reduces an expense.</summary>
+    public const string CreditNoteIncoming = "credit_note_incoming";
+
+    /// <summary>
+    /// Whether a document of this subtype reverses an earlier one: it is subtracted however
+    /// its amounts are printed.
+    /// </summary>
+    public static bool Reverses(string? subtype) => subtype is Cancellation or CreditNoteIncoming;
+}
+
 public static class Splits
 {
     public const string Train = "train";

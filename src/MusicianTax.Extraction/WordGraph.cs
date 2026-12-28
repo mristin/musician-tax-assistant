@@ -207,6 +207,36 @@ public static class GraphBuilder
         "line_keywords",
     ];
 
+    /// <summary>
+    /// Layout-independent cues of names and address blocks: relative text height, the line's
+    /// rank on the page, an address directly below, a legal form, the user's own block.
+    /// </summary>
+    private static readonly string[] BlockFeatures =
+    [
+        "height_rel_max",
+        "height_rel_median",
+        "line_index",
+        "segment_alpha",
+        "address_line",
+        "address_below",
+        "address_above",
+        "legal_form",
+        "self_block",
+        "block_first",
+        "signature_below",
+        "contact_below",
+        "self_elsewhere",
+        "user_issues",
+        "user_receives",
+    ];
+
+    /// <summary>Subtypes the user issues; for other known subtypes the user receives.</summary>
+    private static readonly HashSet<string> IssuedByUser = new(StringComparer.Ordinal)
+    {
+        "invoice_outgoing",
+        "cancellation",
+    };
+
     private static readonly string[] NeighbourFeatures =
     [
         "exists",
@@ -223,6 +253,7 @@ public static class GraphBuilder
         .. Geometry,
         .. Types,
         .. LineFeatures,
+        .. BlockFeatures,
         .. Lexicon.Groups.Select(g => "kw:" + g),
         .. Lexicon.Groups.Select(g => "left_kw:" + g),
         .. Lexicon.Groups.Select(g => "above_kw:" + g),
@@ -263,7 +294,18 @@ public static class GraphBuilder
         return keep;
     }
 
-    public static WordGraph Build(IngestedDocument doc, UserProfile? profile, string predictedClass)
+    /// <param name="doc"></param>
+    /// <param name="profile"></param>
+    /// <param name="predictedClass"></param>    /// <param name="subtype">
+    /// The predicted subtype, if known: it says whether the user issued the document, which
+    /// decides which of two similar name-and-address blocks is the issuer's.
+    /// </param>
+    public static WordGraph Build(
+        IngestedDocument doc,
+        UserProfile? profile,
+        string predictedClass,
+        string? subtype = null
+    )
     {
         var mask = NodeMask(doc.Words);
         var index = new int[doc.Words.Count];
@@ -512,6 +554,11 @@ public static class GraphBuilder
             e++;
         }
 
+        var block = BlockCues(words, info, lines, lineOf, above, below, self, Aspect);
+        var knownSubtype = subtype is not null && subtype != "unknown";
+        var userIssues = knownSubtype && IssuedByUser.Contains(subtype!);
+        var userReceives = knownSubtype && !userIssues;
+
         // Node features.
         var width = NodeNames.Count;
         var dense = new float[n * width];
@@ -570,6 +617,26 @@ public static class GraphBuilder
             f[k++] = Math.Min(line.Length, 40) / 20f;
             f[k++] = Math.Min(lineAmounts[lineOf[i]], 10) / 5f;
             f[k++] = Math.Min(lineKeywords[lineOf[i]], 10) / 5f;
+            var l0 = lineOf[i];
+            f[k++] = block.MaxHeight[w.Page] > 0 ? (float)(b.Height / block.MaxHeight[w.Page]) : 0;
+            f[k++] =
+                block.MedianHeight[w.Page] > 0
+                    ? (float)Math.Min(3, b.Height / block.MedianHeight[w.Page]) / 3
+                    : 0;
+            f[k++] = Math.Min(block.LineIndex[l0], 30) / 30f;
+            var s0 = block.SegmentOf[i];
+            f[k++] = block.Alpha[s0];
+            f[k++] = block.Address[s0] ? 1 : 0;
+            f[k++] = block.AddressBelow[s0];
+            f[k++] = block.AddressAbove[s0];
+            f[k++] = block.Legal[s0] ? 1 : 0;
+            f[k++] = block.SelfBlock[s0] ? 1 : 0;
+            f[k++] = block.BlockFirst[s0] ? 1 : 0;
+            f[k++] = block.SignatureBelow[s0];
+            f[k++] = block.ContactBelow[s0];
+            f[k++] = block.SelfPages.Contains(w.Page) && !block.SelfBlock[s0] ? 1 : 0;
+            f[k++] = userIssues ? 1 : 0;
+            f[k++] = userReceives ? 1 : 0;
             f[k + group[i]] = 1;
             k += groups;
             var leftLabel = 0;
@@ -656,6 +723,318 @@ public static class GraphBuilder
             Lines = lines,
             RowY = rowY,
         };
+    }
+
+    /// <summary>Block cues: per visual line (its rank) and per column segment of a line.</summary>
+    private sealed record Blocks(
+        Dictionary<int, double> MaxHeight,
+        Dictionary<int, double> MedianHeight,
+        int[] LineIndex,
+        int[] SegmentOf,
+        float[] Alpha,
+        bool[] Address,
+        float[] AddressBelow,
+        float[] AddressAbove,
+        bool[] Legal,
+        bool[] SelfBlock,
+        bool[] BlockFirst,
+        float[] SignatureBelow,
+        float[] ContactBelow,
+        HashSet<int> SelfPages
+    );
+
+    /// <summary>How many segments down contact details of an issuer's block are looked for.</summary>
+    private const int ContactReach = 6;
+
+    /// <summary>How many segments up or down address and self cues are looked for.</summary>
+    private const int BlockReach = 3;
+
+    /// <summary>A horizontal gap wider than this many word heights starts a new column segment.</summary>
+    private const double SegmentGap = 2.5;
+
+    /// <summary>
+    /// Cues of the block a word belongs to. A visual line can hold several blocks side by side
+    /// (a sidebar and the recipient, an issuer and the invoice title), so lines are cut into
+    /// segments at wide gaps, and segments are linked to the nearest segments above and below
+    /// through the words' vertical neighbours.
+    /// </summary>
+    private static Blocks BlockCues(
+        List<IngestedWord> words,
+        WordInfo[] info,
+        List<int[]> lines,
+        int[] lineOf,
+        int[] above,
+        int[] below,
+        int[] self,
+        Func<int, double> aspect
+    )
+    {
+        var maxHeight = new Dictionary<int, double>();
+        var medianHeight = new Dictionary<int, double>();
+        foreach (var g in Enumerable.Range(0, words.Count).GroupBy(i => words[i].Page))
+        {
+            var heights = g.Select(i => words[i].Box.Height).Order().ToList();
+            maxHeight[g.Key] = heights[^1];
+            medianHeight[g.Key] = heights[heights.Count / 2];
+        }
+
+        var lineIndex = new int[lines.Count];
+        int? page = null;
+        var index = 0;
+        var segments = new List<int[]>();
+        var segmentOf = new int[words.Count];
+        for (var l = 0; l < lines.Count; l++)
+        {
+            var line = lines[l];
+            var p = words[line[0]].Page;
+            index = p == page ? index + 1 : 0;
+            page = p;
+            lineIndex[l] = index;
+            var current = new List<int> { line[0] };
+            for (var k = 1; k < line.Length; k++)
+            {
+                var a = words[line[k - 1]].Box;
+                var b = words[line[k]].Box;
+                // Boxes are relative to the page: widths times the aspect compare with heights.
+                if ((b.X0 - a.X1) * aspect(p) > SegmentGap * Math.Max(a.Height, b.Height))
+                {
+                    segments.Add([.. current]);
+                    current.Clear();
+                }
+
+                current.Add(line[k]);
+            }
+
+            segments.Add([.. current]);
+        }
+
+        for (var sg = 0; sg < segments.Count; sg++)
+        {
+            foreach (var i in segments[sg])
+            {
+                segmentOf[i] = sg;
+            }
+        }
+
+        var count = segments.Count;
+        var alpha = new float[count];
+        var address = new bool[count];
+        var legal = new bool[count];
+        var selfSegment = new bool[count];
+        var signature = new bool[count];
+        var contact = new bool[count];
+        var signatureGroup = Lexicon.Index("signature");
+        var up = new int[count];
+        var down = new int[count];
+        for (var sg = 0; sg < count; sg++)
+        {
+            var seg = segments[sg];
+            alpha[sg] = (float)seg.Count(k => info[k].AlphaShare >= 0.6) / seg.Length;
+            address[sg] = IsAddressLine(seg.Select(k => words[k].Text).ToArray());
+            legal[sg] = seg.Any(k => IsLegalForm(words[k].Text));
+            selfSegment[sg] = seg.Any(k => self[k] == (int)TokenKind.SelfName);
+            signature[sg] = seg.Any(k => Lexicon.GroupOf(words[k].Text) == signatureGroup);
+            contact[sg] = seg.Any(k => IsContact(words[k].Text, info[k]));
+            // The nearest segments above and below: the lowest line above, the highest below.
+            var ups = seg.Select(k => above[k]).Where(j => j >= 0).ToList();
+            up[sg] = ups.Count > 0 ? segmentOf[ups.MaxBy(j => lineOf[j])] : -1;
+            var downs = seg.Select(k => below[k]).Where(j => j >= 0).ToList();
+            down[sg] = downs.Count > 0 ? segmentOf[downs.MinBy(j => lineOf[j])] : -1;
+        }
+
+        var addressBelow = new float[count];
+        var addressAbove = new float[count];
+        var selfBlock = new bool[count];
+        var first = new bool[count];
+        var signatureBelow = new float[count];
+        var contactBelow = new float[count];
+        for (var sg = 0; sg < count; sg++)
+        {
+            selfBlock[sg] = selfSegment[sg];
+            for (int j = down[sg], step = 1; j >= 0 && step <= ContactReach; j = down[j], step++)
+            {
+                if (contact[j])
+                {
+                    contactBelow[sg] = 1 - ((step - 1) / (float)ContactReach);
+                    break;
+                }
+            }
+            for (int j = down[sg], step = 1; j >= 0 && step <= 2; j = down[j], step++)
+            {
+                if (signature[j])
+                {
+                    signatureBelow[sg] = step == 1 ? 1 : 0.5f;
+                    break;
+                }
+            }
+
+            for (int j = down[sg], step = 1; j >= 0 && step <= BlockReach; j = down[j], step++)
+            {
+                if (address[j] && addressBelow[sg] == 0)
+                {
+                    addressBelow[sg] = 1 - ((step - 1) / (float)BlockReach);
+                }
+
+                selfBlock[sg] |= selfSegment[j];
+            }
+
+            for (int j = up[sg], step = 1; j >= 0 && step <= BlockReach; j = up[j], step++)
+            {
+                if (address[j] && addressAbove[sg] == 0)
+                {
+                    addressAbove[sg] = 1 - ((step - 1) / (float)BlockReach);
+                }
+
+                selfBlock[sg] |= selfSegment[j];
+            }
+
+            // First line of a block: nothing in its column within two line heights above.
+            var seg = segments[sg];
+            var height = seg.Max(k => words[k].Box.Height);
+            first[sg] =
+                up[sg] < 0
+                || segments[up[sg]].Max(k => words[k].Box.Y1)
+                    < seg.Min(k => words[k].Box.Y0) - (2 * height);
+        }
+
+        return new Blocks(
+            maxHeight,
+            medianHeight,
+            lineIndex,
+            segmentOf,
+            alpha,
+            address,
+            addressBelow,
+            addressAbove,
+            legal,
+            selfBlock,
+            first,
+            signatureBelow,
+            contactBelow,
+            [
+                .. Enumerable
+                    .Range(0, count)
+                    .Where(sg => selfSegment[sg])
+                    .Select(sg => words[segments[sg][0]].Page),
+            ]
+        );
+    }
+
+    /// <summary>
+    /// Contact details an issuer prints under its address: e-mail, web address, phone, VAT ID,
+    /// tax number or IBAN.
+    /// </summary>
+    private static bool IsContact(string text, WordInfo info)
+    {
+        if (info.VatId || info.TaxNumber || info.Iban)
+        {
+            return true;
+        }
+
+        var f = TextNormalizer.Fold(text).TrimEnd(':', '.', ',');
+        return f.Contains('@', StringComparison.Ordinal)
+            || f.StartsWith("www", StringComparison.Ordinal)
+            || f.StartsWith("http", StringComparison.Ordinal)
+            || f is "tel" or "telefon" or "fon" or "phone" or "fax" or "e-mail" or "email" or "web"
+            || (f.StartsWith('+') && f.Skip(1).All(char.IsAsciiDigit) && f.Length > 3);
+    }
+
+    private static readonly string[] StreetSuffixes =
+    [
+        "str",
+        "straße",
+        "strasse",
+        "weg",
+        "platz",
+        "allee",
+        "gasse",
+        "ring",
+        "damm",
+        "ufer",
+        "chaussee",
+        "markt",
+        "steig",
+        "street",
+        "st",
+        "road",
+        "rd",
+        "avenue",
+        "ave",
+        "lane",
+    ];
+
+    /// <summary>
+    /// A street with a house number, or a postcode followed by a place name (German 5-digit,
+    /// Austrian and Swiss 4-digit, optional country prefix such as "D-").
+    /// </summary>
+    public static bool IsAddressLine(IReadOnlyList<string> texts)
+    {
+        for (var k = 0; k < texts.Count; k++)
+        {
+            var t = texts[k].Trim().TrimEnd(',');
+            var core = t.Length > 2 && t[1] == '-' && char.IsAsciiLetterUpper(t[0]) ? t[2..] : t;
+            var next = k + 1 < texts.Count ? texts[k + 1].Trim() : "";
+            if (
+                core.Length is 4 or 5
+                && core.All(char.IsAsciiDigit)
+                && next.Length > 1
+                && char.IsUpper(next[0])
+                // A place name, not a unit or currency code such as "EUR".
+                && (next.Any(char.IsLower) || next.Count(char.IsLetter) >= 4)
+            )
+            {
+                return true;
+            }
+
+            var fold = TextNormalizer.Fold(t).TrimEnd('.');
+            var houseNumber =
+                next.Length is > 0 and <= 5
+                && char.IsAsciiDigit(next[0])
+                && next.Count(char.IsAsciiDigit) <= 4;
+            if (
+                houseNumber
+                && StreetSuffixes.Any(s =>
+                    fold.EndsWith(s, StringComparison.Ordinal)
+                    && (fold.Length > s.Length + 2 || fold == s)
+                )
+            )
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private static readonly HashSet<string> LegalForms = new(StringComparer.Ordinal)
+    {
+        "gmbh",
+        "mbh",
+        "ug",
+        "ag",
+        "kg",
+        "ohg",
+        "gbr",
+        "e.k",
+        "e.v",
+        "ev",
+        "partg",
+        "kgaa",
+        "ltd",
+        "inc",
+        "llc",
+        "plc",
+        "corp",
+        "s.a",
+        "sarl",
+        "b.v",
+    };
+
+    /// <summary>A legal form such as GmbH, e.K. or Ltd.</summary>
+    public static bool IsLegalForm(string text)
+    {
+        var f = TextNormalizer.Fold(text).Trim('(', ')', ',', '&').TrimEnd('.');
+        return f.Length > 0 && LegalForms.Contains(f);
     }
 
     /// <summary>The vocabulary key of a word: folded, digits masked.</summary>

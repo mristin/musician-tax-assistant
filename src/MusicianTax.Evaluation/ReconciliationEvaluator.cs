@@ -254,8 +254,15 @@ public static class ReconciliationEvaluator
                             Path.Combine(request.IngestedDir!, d.Id + ".json")
                         );
                         var profile = data.ProfilesByWorld.GetValueOrDefault(d.WorldId);
-                        var cls = ExtractionExport.ClosedClass(classifier.Classify(doc, profile));
-                        read[d.Id] = (cls, extractor!.Extract(doc, cls, profile).Fields, truth);
+                        var classified = classifier.Classify(doc, profile);
+                        var cls = ExtractionExport.ClosedClass(classified);
+                        read[d.Id] = (
+                            cls,
+                            extractor!
+                                .Extract(doc, cls, profile, subtype: classified.Subtype.Value)
+                                .Fields,
+                            truth
+                        );
                     }
 
                     var n = Interlocked.Increment(ref done);
@@ -286,7 +293,9 @@ public static class ReconciliationEvaluator
                     if (EvidenceClasses.Contains(cls))
                     {
                         evidence.Add(Evidence.Of(d.Id, fields));
-                        evidenceTx[d.Id] = d.TransactionIds.ToHashSet(StringComparer.Ordinal);
+                        evidenceTx[d.Id] = OwnTransactions
+                            .Of(d.TransactionIds, transactions)
+                            .ToHashSet(StringComparer.Ordinal);
                     }
 
                     if (cls == "bank_statement")

@@ -12,6 +12,9 @@ namespace MusicianTax.Synthesis;
 /// </summary>
 public sealed class Formatter
 {
+    /// <summary>The German name of a month (1–12).</summary>
+    public static string GermanMonth(int month) => GermanMonths[month - 1];
+
     private static readonly string[] GermanMonths =
     [
         "Januar",
@@ -208,6 +211,10 @@ public static class Labels
         ["credit_note_title"] = (
             ["Gutschrift", "GUTSCHRIFT", "Gutschrift (Abrechnung)", "Gutschrift"],
             ["Credit Note", "CREDIT NOTE", "Self-billing statement", "Credit Note"]
+        ),
+        ["supplier_credit_title"] = (
+            ["Gutschrift", "Rechnungskorrektur", "Gutschrift (Retoure)", "GUTSCHRIFT"],
+            ["Credit Note", "CREDIT NOTE", "Credit memo", "Credit Note"]
         ),
         ["cancellation_title"] = (
             ["Stornorechnung", "Storno", "Rechnungskorrektur (Storno)", "STORNORECHNUNG"],
@@ -437,6 +444,13 @@ public static class Labels
                 "Die Leistung ist nach § 4 Nr. 20 a) UStG umsatzsteuerfrei (Bescheinigung anbei).",
             ],
             (PrintedVatTreatment.ExemptCultural, true) => ["VAT exempt under § 4 No. 20 UStG."],
+            (PrintedVatTreatment.ExemptRent, false) =>
+            [
+                "Steuerfreie Vermietung gemäß § 4 Nr. 12 a UStG.",
+                "Die Miete ist nach § 4 Nr. 12 UStG von der Umsatzsteuer befreit.",
+                "Umsatzsteuerfrei nach § 4 Nr. 12 a) UStG (Vermietung von Räumen).",
+            ],
+            (PrintedVatTreatment.ExemptRent, true) => ["VAT exempt letting under § 4 No. 12 UStG."],
             (PrintedVatTreatment.ReverseCharge, false) =>
             [
                 "Steuerschuldnerschaft des Leistungsempfängers (Reverse Charge).",

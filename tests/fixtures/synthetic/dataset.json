@@ -1,9 +1,9 @@
 {
   "schema_version": "1.0.0",
   "name": "fixture",
-  "generator_version": "2.0.0",
+  "generator_version": "2.1.0",
   "seed": 20261226,
-  "config_sha256": "455e2095de1466fefc5da061d47e1361e51687d0de676489354903088297ad36",
+  "config_sha256": "8e4bbae08b5b50989f1135b929c75502ac1b645304131bb9fbc02c40a37698fa",
   "config": {
     "name": "fixture",
     "seed": 20261226,
@@ -17,7 +17,9 @@
     "unknown_documents_per_world": 4,
     "ensure_coverage": true,
     "dpi": 100,
-    "write_page_pngs": false
+    "write_page_pngs": false,
+    "supplier_credit_note_weight": 2.5,
+    "rent_exempt_share": 0.6
   },
   "world_count": 2,
   "document_count": 29,
@@ -26,13 +28,13 @@
     "train": 24
   },
   "documents_per_class": {
-    "administrative": 1,
-    "bank_statement": 3,
+    "administrative": 2,
+    "bank_statement": 2,
     "contract": 1,
     "insurance": 1,
-    "invoice": 11,
-    "receipt": 6,
-    "royalty_statement": 1,
+    "invoice": 12,
+    "receipt": 4,
+    "royalty_statement": 2,
     "unknown": 5
   },
   "held_out_suppliers": [

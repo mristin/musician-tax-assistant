@@ -65,14 +65,15 @@ public sealed class ArchiveService(
         var fingerprint = Fingerprints.Of(doc);
         var template = MatchTemplate(fingerprint);
         var extraction = template is null
-            ? _extractor.Extract(doc, cls, profile)
+            ? _extractor.Extract(doc, cls, profile, subtype: classification.Subtype.Value)
             : TemplateLearner.Extract(
                 _extractor,
                 doc,
                 cls,
                 profile,
                 template,
-                TemplatePolicy.Adaptive
+                TemplatePolicy.Adaptive,
+                classification.Subtype.Value
             );
         var checks = ConstraintChecker.Check(extraction);
         var row = new DocumentRow
@@ -190,7 +191,11 @@ public sealed class ArchiveService(
         var row = store.Document(id) ?? throw new ArgumentException($"No document {id}.");
         var doc = JsonSerializer.Deserialize<IngestedDocument>(row.IngestedJson, Json.Compact)!;
         var cls = row.Class == "unknown" ? "invoice" : row.Class;
-        var graph = GraphBuilder.Build(doc, profile, cls);
+        var stored = JsonSerializer.Deserialize<DocumentClassification>(
+            row.ClassificationJson,
+            Json.Compact
+        );
+        var graph = GraphBuilder.Build(doc, profile, cls, stored?.Subtype.Value);
         var fields = row.Fields;
         var details = new List<string>();
         foreach (var (field, text) in changes)

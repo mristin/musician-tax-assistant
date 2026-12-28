@@ -38,7 +38,8 @@ internal static class TaxCommands
                     f.VatTotal is FieldValue<Money>.Present v ? v.Value : null,
                     f.GrossTotal is FieldValue<Money>.Present g ? g.Value : null,
                     d.Reviewed,
-                    d.Sha256
+                    d.Sha256,
+                    Reverses: Subtypes.Reverses(c.Subtype.Value)
                 );
             })
             .ToList();

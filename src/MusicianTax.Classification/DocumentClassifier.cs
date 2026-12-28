@@ -21,6 +21,7 @@ public sealed class DocumentClassifier(ClassifierModel model)
         ["invoice_outgoing"] = "income",
         ["credit_note"] = "income",
         ["cancellation"] = "income",
+        [Subtypes.CreditNoteIncoming] = "expense",
         ["distribution_statement"] = "income",
         ["performance_contract"] = "income",
         ["teaching_agreement"] = "income",
@@ -86,7 +87,14 @@ public sealed class DocumentClassifier(ClassifierModel model)
             cls = "invoice";
             fixedSubtype = e.TypeCode switch
             {
-                "381" => "credit_note",
+                "389" => "credit_note",
+                // A credit note names its seller: the user cancels a sale, a supplier credits one.
+                "381" => SellerIsUser(e.Fields, profile) switch
+                {
+                    true => "cancellation",
+                    false => Subtypes.CreditNoteIncoming,
+                    null => null,
+                },
                 "384" => "cancellation",
                 _ => SellerIsUser(e.Fields, profile) switch
                 {
@@ -101,7 +109,10 @@ public sealed class DocumentClassifier(ClassifierModel model)
         var allowed = model.Spec.SubtypesOfClass.GetValueOrDefault(cls) ?? [];
         if (fromEInvoice && fixedSubtype is null)
         {
-            allowed = ["invoice_incoming", "invoice_outgoing"];
+            allowed =
+                doc.EInvoice!.TypeCode == "381"
+                    ? [Subtypes.CreditNoteIncoming, "cancellation"]
+                    : ["invoice_incoming", "invoice_outgoing"];
         }
 
         var subtypeHead = Head(

@@ -174,6 +174,42 @@ public class TaxDraftSignAndCurrencyTests
     }
 
     [Fact]
+    public void A_supplier_credit_note_reduces_the_expense_and_the_input_vat()
+    {
+        DraftItem Software(string id, long net, long vat, string subtype) =>
+            new(
+                id,
+                "expense",
+                "software",
+                Day,
+                Day,
+                new Money(net, Currency.Eur),
+                new Money(vat, Currency.Eur),
+                new Money(net + vat, Currency.Eur),
+                true,
+                id,
+                Reverses: Subtypes.Reverses(subtype)
+            );
+
+        // Printed with negative or with positive amounts, the credit is subtracted.
+        foreach (var sign in new[] { -1, 1 })
+        {
+            var d = TaxDraftBuilder.Build(
+                Mapping,
+                [
+                    Software("invoice", 10000, 1900, "invoice_incoming"),
+                    Software("credit", sign * 2500, sign * 475, Subtypes.CreditNoteIncoming),
+                ],
+                includeUnreviewed: false
+            );
+            Assert.Equal(8925, d.Lines.Single(l => l.Key == "expense.software").Gross);
+            Assert.Equal(1425, d.Vat.Where(v => v.Side == "input").Sum(v => v.Vat));
+        }
+
+        Assert.False(Subtypes.Reverses("credit_note"));
+    }
+
+    [Fact]
     public void A_document_without_a_payment_on_covering_statements_is_left_out()
     {
         var unpaid = Gig("open", 10000, 700) with { Payment = PaymentStatus.NotFound };

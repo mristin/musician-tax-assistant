@@ -437,7 +437,7 @@ public sealed class ReceiptQuittung : ILayoutFamily
                 f,
                 size
             ) + c.Measure(" ", f, size);
-        c.Text(
+        xx += c.Text(
             xx,
             bl3,
             fmt.Date(ctx.Spec.DocumentDate),
@@ -445,11 +445,19 @@ public sealed class ReceiptQuittung : ILayoutFamily
             size,
             Tag.Value(FieldPaths.DocumentDate)
         );
+        // A long name that would run into the date is signed on the next line.
+        var signFont = new FontRef("dejavu_serif", FontStyle.Italic);
+        if (c.Right - c.Measure(ctx.Spec.Issuer.Name, signFont, size + 1) < xx + 12)
+        {
+            c.Y += Composer.LineHeight(size);
+            bl3 = c.Y + c.Ascent(signFont, size + 1);
+        }
+
         c.Text(
             c.Right,
             bl3,
             ctx.Spec.Issuer.Name,
-            new FontRef("dejavu_serif", FontStyle.Italic),
+            signFont,
             size + 1,
             Tag.Value(FieldPaths.IssuerName),
             "#1a3fa6",

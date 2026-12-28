@@ -17,5 +17,7 @@
   "documents_per_world_max": 30,
   "unknown_documents_per_world": 10,
   "ensure_coverage": true,
-  "dpi": 150
+  "dpi": 150,
+  "supplier_credit_note_weight": 2.5,
+  "rent_exempt_share": 0.6
 }

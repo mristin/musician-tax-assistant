@@ -88,8 +88,9 @@ public static class ExtractionExport
 
             var doc = Json.Read<IngestedDocument>(path);
             var profile = data.ProfilesByWorld.GetValueOrDefault(d.WorldId);
-            var cls = ClosedClass(classifier.Classify(doc, profile));
-            var graph = GraphBuilder.Build(doc, profile, cls);
+            var classification = classifier.Classify(doc, profile);
+            var cls = ClosedClass(classification);
+            var graph = GraphBuilder.Build(doc, profile, cls, classification.Subtype.Value);
             var annotation = Json.Read<DocumentAnnotation>(
                 Path.Combine(datasetDir, "annotations", d.Id + ".json")
             );

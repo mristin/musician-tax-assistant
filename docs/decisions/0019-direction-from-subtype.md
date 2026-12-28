@@ -19,3 +19,6 @@ data has cases the table gets wrong: credit notes and cancellations *received* b
 user (expense side), refunds. The generator does not produce them yet; when a later
 dataset does, direction becomes a learned head again or the table gains profile-based
 rules for those subtypes. Reversible.
+
+**Update (D32).** Supplier credit notes became the subtype `credit_note_incoming` (expense):
+the table gained a row instead of a learned direction head.

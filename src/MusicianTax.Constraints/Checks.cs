@@ -126,6 +126,7 @@ public static class Checks
         "small_business_no_vat",
         "exempt_teaching",
         "exempt_cultural",
+        "exempt_rent",
         "reverse_charge",
     };
 

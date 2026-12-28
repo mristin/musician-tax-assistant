@@ -51,6 +51,15 @@ public static class VatRules
             ]
         ),
         (
+            "exempt_rent",
+            [
+                ["§", "4", "nr.", "12*"],
+                ["§", "4", "no.", "12*"],
+                ["§4", "nr.", "12*"],
+                ["§", "4", "nr.12*"],
+            ]
+        ),
+        (
             "insurance_tax",
             [
                 ["versicherungsteuer*"],

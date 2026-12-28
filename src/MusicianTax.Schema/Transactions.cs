@@ -82,6 +82,9 @@ public enum PrintedVatTreatment
     /// <summary>Exempt cultural wording (§ 4 Nr. 20 UStG).</summary>
     ExemptCultural,
 
+    /// <summary>Exempt letting of rooms (§ 4 Nr. 12 UStG), such as a rented rehearsal room.</summary>
+    ExemptRent,
+
     /// <summary>Reverse-charge wording (tax liability of the recipient).</summary>
     ReverseCharge,
 

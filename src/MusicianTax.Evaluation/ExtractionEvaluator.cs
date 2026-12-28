@@ -342,8 +342,14 @@ public static class ExtractionEvaluator
 
                 var doc = Json.Read<IngestedDocument>(path);
                 var profile = data.ProfilesByWorld.GetValueOrDefault(d.WorldId);
-                var cls = ExtractionExport.ClosedClass(classifier.Classify(doc, profile));
-                var result = extractor.Extract(doc, cls, profile);
+                var classified = classifier.Classify(doc, profile);
+                var cls = ExtractionExport.ClosedClass(classified);
+                var result = extractor.Extract(
+                    doc,
+                    cls,
+                    profile,
+                    subtype: classified.Subtype.Value
+                );
                 var annotation = Json.Read<DocumentAnnotation>(
                     Path.Combine(request.DatasetDir, "annotations", d.Id + ".json")
                 );

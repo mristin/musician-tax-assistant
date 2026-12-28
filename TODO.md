@@ -54,13 +54,21 @@ only once.
     `resolve` 97.70 and `override` 95.04. It is judged on `validation_unseen_template`
     after retraining.
   - Skipped on purpose: incoming supplier credit notes, and the §4 Nr. 12 exemption
-    for rehearsal-room rent.
-- [ ] **S10. Corpus v2** (generated and validated; one gate fails on one watermark token,
-      IoU 0.897 < 0.9, see notes; ingestion running) (#4, #7, #8, #9): extra edge cases for unseen layouts
+    for rehearsal-room rent (done later as S14).
+- [x] **S10. Corpus v2** (#4, #7, #8, #9): extra edge cases for unseen layouts
       (+500 train, +500 test), VAT breakdowns (+200/+200), inconsistencies, purpose
       variety; generate, validate, ingest (OCR), export features.
-- [ ] **S11. Retrain everything** (#1 and all data changes): classifier, extractor,
+- [x] **S11. Retrain everything** (#1 and all data changes): classifier, extractor,
       reconciler, calibration; template policy rule chosen on validation only.
-- [ ] **S12. Evaluate once on test**; update model cards, progress reports, DESIGN §11,
+- [x] **S12. Evaluate once on test**; update model cards, progress reports, DESIGN §11,
       EVALUATION.md; remove finished items here.
+
+  Results: docs/progress/followups-2026-12-27.md. Decisions D27–D31.
+- [x] **S14. Supplier credit notes, exempt rent** (asked on 2026-12-28): generator 2.1
+      (`credit_note_incoming`, `exempt_rent`), corpus-v3, classifier and tax-draft rules.
+- [x] **S15. Issuer names on new layouts** (asked on 2026-12-28): block features and a
+      leave-families-out check for the extractor; everything retrained on corpus-v3 and
+      evaluated once on its test splits.
+
+  Results: docs/progress/followups-2026-12-28.md. Decisions D32–D33.
 - [ ] **S13. Later** (#3): Avalonia UI and self-contained packages per platform.

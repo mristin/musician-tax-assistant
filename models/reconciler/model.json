@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "model_version": "r1-de2eef3ddea1",
-  "dataset": "corpus-v1",
+  "model_version": "r1-89bba99d818b",
+  "dataset": "corpus-v3",
   "evidence": {
     "comparisons": [
       "number",
@@ -11,31 +11,31 @@
     ],
     "weights": {
       "amount": {
-        "currency": -3.902321,
-        "differ": -6.407847,
-        "equal": 2.944976,
-        "na": -0.906589
+        "currency": -2.847669,
+        "differ": -6.046342,
+        "equal": 0.691811,
+        "na": 0
       },
       "date": {
-        "far": -3.614639,
-        "month": 1.172853,
-        "na": 0.77981,
-        "same": -0.009346
+        "far": -5.09896,
+        "month": -5.521817,
+        "na": 0,
+        "same": 0.696907
       },
       "issuer": {
-        "high": 2.420982,
-        "na": -0.452583,
-        "none": -6.46385
+        "high": 0.617487,
+        "na": 0,
+        "none": -5.991964
       },
       "number": {
-        "differ": -2.370756,
-        "equal": 3.804801,
-        "na": -0.650653
+        "differ": -6.557772,
+        "equal": 3.324236,
+        "na": 0
       }
     },
     "threshold": 0,
-    "matches": 714,
-    "non_matches": 54
+    "matches": 867,
+    "non_matches": 97
   },
   "lines": {
     "comparisons": [
@@ -55,12 +55,11 @@
         "same": 0
       },
       "reference": {
-        "equal": -0.183297,
-        "na": 0.154847
+        "equal": 0
       }
     },
     "threshold": -1,
-    "matches": 6972,
+    "matches": 10084,
     "non_matches": 0
   },
   "payment": {
@@ -72,35 +71,36 @@
     ],
     "weights": {
       "amount": {
-        "differ": 2.881046,
-        "equal": 1.871371,
-        "na": 1.725738,
-        "near": -5.137717
+        "currency": 3.001244,
+        "differ": 4.482428,
+        "equal": 1.769101,
+        "na": 0,
+        "near": -6.123538
       },
       "days": {
-        "before": -5.449514,
-        "four_months": -1.149045,
-        "later": -4.226604,
-        "na": 0.244218,
-        "same": 3.261929,
-        "six_weeks": -0.885166,
-        "two_weeks": 2.081519,
-        "week_before": -5.386994
+        "before": -6.071827,
+        "four_months": -1.256165,
+        "later": -4.517106,
+        "na": 0,
+        "same": 3.59048,
+        "six_weeks": -0.434371,
+        "two_weeks": 2.242538,
+        "week_before": -5.64767
       },
       "name": {
-        "high": 5.123597,
-        "na": -0.353703,
-        "none": -7.050737,
-        "some": -4.265726
+        "high": 2.219777,
+        "na": 0,
+        "none": -7.496191,
+        "some": -4.817555
       },
       "reference": {
-        "contains": 4.973558,
-        "na": -0.162154,
-        "no": -6.666176
+        "contains": 6.419956,
+        "na": 0,
+        "no": -8.111341
       }
     },
     "threshold": 0,
-    "matches": 2396,
-    "non_matches": 333
+    "matches": 3722,
+    "non_matches": 689
   }
 }

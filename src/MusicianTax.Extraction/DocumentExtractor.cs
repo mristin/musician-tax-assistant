@@ -21,11 +21,13 @@ public sealed class DocumentExtractor(ExtractorModel? model)
     /// Optional: changes the tag probabilities before decoding (a learned template,
     /// DESIGN.md §7.7); not used for e-invoices.
     /// </param>
+    /// <param name="subtype"></param>
     public DocumentExtraction Extract(
         IngestedDocument doc,
         string cls,
         UserProfile? profile,
-        Func<WordGraph, float[], float[]>? adjustTags = null
+        Func<WordGraph, float[], float[]>? adjustTags = null,
+        string? subtype = null
     )
     {
         if (doc.EInvoice is { } e)
@@ -40,7 +42,7 @@ public sealed class DocumentExtractor(ExtractorModel? model)
             if (model is not null && doc.Words.Count > 0)
             {
                 // Hybrid: the XML values are the result; the PDF only supplies evidence.
-                var g = GraphBuilder.Build(doc, profile, cls);
+                var g = GraphBuilder.Build(doc, profile, cls, subtype);
                 var (n, ed) = model.Score(g);
                 var shown = Decoder.Decode(g, n, ed, doc.Words, null).Fields;
                 fields = AttachEvidence(e.Fields, shown, review);
@@ -58,7 +60,7 @@ public sealed class DocumentExtractor(ExtractorModel? model)
             };
         }
 
-        var graph = GraphBuilder.Build(doc, profile, cls);
+        var graph = GraphBuilder.Build(doc, profile, cls, subtype);
         float[] nodes;
         float[]? edges = null;
         if (model is null)

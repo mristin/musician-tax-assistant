@@ -289,7 +289,9 @@ public static class TemplateEvaluator
             string Truth(Item it) => it.Doc.Id;
             var first = items[members[0]];
             var profile0 = data.ProfilesByWorld.GetValueOrDefault(first.Doc.WorldId);
-            var cls0 = ExtractionExport.ClosedClass(classifier.Classify(first.Ingested, profile0));
+            var classified0 = classifier.Classify(first.Ingested, profile0);
+            var cls0 = ExtractionExport.ClosedClass(classified0);
+            var subtype0 = classified0.Subtype.Value;
             var reviewed = Json.Read<DocumentAnnotation>(
                 Path.Combine(request.DatasetDir, "annotations", Truth(first) + ".json")
             );
@@ -298,12 +300,12 @@ public static class TemplateEvaluator
                 .Score(
                     first.Doc.Id,
                     reviewed.Fields,
-                    extractor.Extract(first.Ingested, cls0, profile0).Fields
+                    extractor.Extract(first.Ingested, cls0, profile0, subtype: subtype0).Fields
                 )
                 .Fields.Where(f => DocumentOutcome.FieldCounts(f) is { } c && c.Fp + c.Fn > 0)
                 .Select(f => f.Field);
             var template = TemplateLearner.Learn(
-                GraphBuilder.Build(first.Ingested, profile0, cls0),
+                GraphBuilder.Build(first.Ingested, profile0, cls0, subtype0),
                 reviewed.Fields,
                 first.Ingested.SourceSha256,
                 first.Fingerprint,
@@ -313,14 +315,17 @@ public static class TemplateEvaluator
             {
                 var it = items[m];
                 var profile = data.ProfilesByWorld.GetValueOrDefault(it.Doc.WorldId);
-                var cls = ExtractionExport.ClosedClass(classifier.Classify(it.Ingested, profile));
+                var classified = classifier.Classify(it.Ingested, profile);
+                var cls = ExtractionExport.ClosedClass(classified);
                 var truth = Json.Read<DocumentAnnotation>(
                     Path.Combine(request.DatasetDir, "annotations", Truth(it) + ".json")
                 );
                 var plain = ExtractionEvaluator.Score(
                     it.Doc.Id,
                     truth.Fields,
-                    extractor.Extract(it.Ingested, cls, profile).Fields
+                    extractor
+                        .Extract(it.Ingested, cls, profile, subtype: classified.Subtype.Value)
+                        .Fields
                 );
                 foreach (var policy in policies)
                 {
@@ -330,7 +335,8 @@ public static class TemplateEvaluator
                         cls,
                         profile,
                         template,
-                        policy
+                        policy,
+                        classified.Subtype.Value
                     );
                     outcomes.Add(
                         (

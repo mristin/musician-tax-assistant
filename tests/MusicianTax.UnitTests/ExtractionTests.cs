@@ -276,6 +276,42 @@ public class ExtractionTests
         Assert.IsType<FieldValue<decimal>.Absent>(rows[1].Quantity);
     }
 
+    [Theory]
+    [InlineData("2,10", 0.07)] // 30,00 × 7 % = 2,10: the printed "7 %" is taken
+    [InlineData("2,50", null)] // a wrong VAT amount fits no printed rate
+    public void An_untagged_breakdown_rate_is_read_from_its_row_when_it_fits(
+        string vat,
+        double? expected
+    )
+    {
+        var doc = Doc(
+            ("7", 0.10, 0.50, 0.02),
+            ("%", 0.13, 0.50, 0.02),
+            ("30,00", 0.30, 0.50, 0.06),
+            (vat, 0.50, 0.50, 0.05),
+            ("19", 0.10, 0.60, 0.03),
+            ("%", 0.14, 0.60, 0.02)
+        );
+        var g = GraphBuilder.Build(doc, null, "invoice");
+        var n = g.Words.Select((w, i) => (w.Text, i)).ToDictionary(x => x.Text + x.i, x => x.i);
+        var p = Probabilities(
+            g,
+            (n["30,002"], "vat_breakdown[].net", 0.9f),
+            (n[vat + "3"], "vat_breakdown[].vat", 0.9f)
+        );
+        var row = Assert.Single(Decoder.Decode(g, p, null, doc.Words, null).Fields.VatBreakdown);
+        if (expected is { } r)
+        {
+            var rate = Assert.IsType<FieldValue<decimal>.Present>(row.Rate);
+            Assert.Equal((decimal)r, rate.Value);
+            Assert.Equal("7 %", rate.VisibleText);
+        }
+        else
+        {
+            Assert.IsType<FieldValue<decimal>.Absent>(row.Rate);
+        }
+    }
+
     [Fact]
     public void Evaluation_scores_values_states_and_rows()
     {
@@ -335,4 +371,31 @@ public class ExtractionTests
         Assert.Equal(new Counts(1, 0, 0), o.Rows["line_items"]); // extra cells do not break a row
         Assert.Equal(new Counts(4, 2, 1), o.Total()); // + description and line total; + quantity
     }
+}
+
+public class BlockCueTests
+{
+    [Theory]
+    [InlineData("Bachstraße 82", true)]
+    [InlineData("Händelplatz 55 · 22765 Hamburg", true)]
+    [InlineData("24103 Kiel", true)]
+    [InlineData("D-80331 München", true)]
+    [InlineData("8001 Zürich", true)]
+    [InlineData("12 Baker Street", false)]
+    [InlineData("221 Baker St 5", true)]
+    [InlineData("Rechnung 2026 vom 04.10.2026", false)]
+    [InlineData("Menge 12345 EUR", false)]
+    [InlineData("Weg 3", true)]
+    public void Address_lines(string line, bool expected) =>
+        Assert.Equal(expected, GraphBuilder.IsAddressLine(line.Split(' ')));
+
+    [Theory]
+    [InlineData("GmbH", true)]
+    [InlineData("e.K.", true)]
+    [InlineData("(haftungsbeschränkt)", false)]
+    [InlineData("UG", true)]
+    [InlineData("Ltd.", true)]
+    [InlineData("Musik", false)]
+    public void Legal_forms(string word, bool expected) =>
+        Assert.Equal(expected, GraphBuilder.IsLegalForm(word));
 }

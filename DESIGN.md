@@ -123,7 +123,7 @@ tests/
   MusicianTax.IntegrationTests/
   fixtures/synthetic/        # small checked-in dataset (§6.11); binaries in LFS
 assets/fonts/                # bundled OFL/Bitstream-licensed fonts + license files (LFS)
-configs/synthesis/           # fixture.json, smoke.json, corpus-v1.json
+configs/synthesis/           # fixture.json, smoke.json, corpus-v1/v2/v3.json
 schemas/                     # exported JSON Schemas (checked in, snapshot-tested)
 dev/
   build.py  dotnet_env.py    # build/test/run with telemetry off (as hajde-ano)
@@ -391,7 +391,7 @@ membership, income level, share of foreign income.
 
 | Class | Examples | Notes |
 |---|---|---|
-| Invoice (incoming/outgoing), credit note, cancellation | shop invoice, repair invoice, fee invoice by the musician, Gutschrift, Storno | net pricing, multiple VAT groups, discounts, multi-page |
+| Invoice (incoming/outgoing), credit note (self-billed, or from a supplier), cancellation | shop invoice, repair invoice, rehearsal-room rent (§ 4 Nr. 12), fee invoice by the musician, Gutschrift, Storno, supplier Gutschrift/Rechnungskorrektur | net pricing, multiple VAT groups, discounts, multi-page |
 | Receipt | till receipt (80 mm thermal), hotel bill, train ticket-like, taxi | gross pricing, returns lines with negative amounts |
 | Bank statement | monthly account statement | many transactions, multi-page, carry-over balances, combined transfers, private lines |
 | Performance / teaching contract | gig contract, teaching agreement | prose with clauses, fee, dates, parties; often no VAT |
@@ -919,7 +919,9 @@ training and run time compute identical inputs.
 
 1. **Rules for e-invoices**: an XML e-invoice (standalone or embedded) is class
    `invoice`; the type code gives the subtype (380 invoice, 381 credit note, 384
-   cancellation), and the seller compared with the profile gives incoming or outgoing.
+   cancellation, 389 self-billed credit note), and the seller compared with the profile
+   gives incoming or outgoing (a 381 sold by the user is a cancellation, one sold by a
+   supplier a `credit_note_incoming`).
    Purpose still comes from the text model.
 2. **Baseline (M1)**: one linear SVM per learned head (one-vs-rest, `LinearSVC`, `C`
    chosen on `validation` from a fixed grid), trained in `dev/training/` on the exported
@@ -959,7 +961,8 @@ statement about its VAT treatment; ordinary VAT lines are amounts, extracted in 
 The head therefore says which statement is printed, or `none`. Ordered patterns over the
 normalized text: reverse charge ("Steuerschuldnerschaft des Leistungsempfängers",
 "reverse charge", § 13b), small business (§ 19 UStG, "Kleinunternehmer"), exempt teaching
-(§ 4 Nr. 21), exempt cultural (§ 4 Nr. 20), insurance tax ("Versicherungsteuer"),
+(§ 4 Nr. 21), exempt cultural (§ 4 Nr. 20), exempt letting of rooms (§ 4 Nr. 12),
+insurance tax ("Versicherungsteuer"),
 otherwise `none`. The matched words are the evidence. Scored against the annotation:
 `present` → its value, `absent` → `none`; `illegible` and `not_applicable` are not
 scored.
@@ -1592,18 +1595,22 @@ mtax tax eval <dataset> --ingested <dir> [--split <s>…]
   - whether PaddleOCR models export and run cleanly with ONNX Runtime on all
     three systems;
   - a final license check of every pinned package version.
-- **Found while building Phases 4–10 (2026-12-27):**
-  - `string.Normalize` is a no-op under `InvariantGlobalization` (Directory.Build.props):
-    NFKC folding of text features, NFC of OCR text and of the e-invoice discrepancy check
-    do nothing. Training and inference agree (both C#), but ligatures and decomposed
-    accents in real PDFs are not folded. A fix changes features and needs retraining.
-  - The tax mapping (`mappings/de/euer-2026.json`) needs a qualified reviewer; credit notes
-    and cancellations are not yet subtracted in drafts (§7.11.2).
-  - VAT breakdown columns (rate, net, gross) are not annotated by the generator, so they
-    cannot be learned (§7.5).
-  - A VAT total on a document whose printed VAT statement says no VAT should be a
-    constraint conflict (§7.6); not yet checked.
-  - Templates: switching to the `override` policy per template when its reviewed documents
-    show the model erring (large gains on unseen layouts, §7.7) needs a rule that can be
-    chosen without test data.
-  - Avalonia UI and self-contained packages per RID (§7.10).
+- **Found while building Phases 4–10 and resolved on 2026-12-27** (TODO.md,
+  docs/progress/followups-2026-12-27.md): Unicode normalization (`UnicodeNormalizer`), credit
+  notes and cancellations, VAT breakdown labels, the "no VAT" conflict, the template policy
+  (`adaptive`, D30), partial payments (D28), foreign currency (D27).
+- **Resolved on 2026-12-28** (docs/progress/followups-2026-12-28.md): incoming supplier
+  credit notes and the § 4 Nr. 12 exemption for rehearsal-room rent are generated (D32);
+  block features raise issuer-name recall on test from 64.6 % to 91.4 % (D33).
+- **Open after corpus-v3:**
+  - The tax mapping (`mappings/de/euer-2026.json`) needs a qualified reviewer. ECB reference
+    rates stand in for the monthly BMF rates that VAT in foreign currency requires (D27).
+  - Issuer names in layouts unlike any training layout (a dark sidebar, a signed receipt,
+    a contract form) are still missed (D33); more layout variety in the generator is the
+    remedy. Templates recover them after one reviewed document.
+  - Unseen layouts weaken the whole chain on corpus-v3 test: hotel folios read as
+    invoices, a compact bank statement rejected as out of scope, payment matching at
+    61–65 % recall against 88 % on known layouts.
+  - Partial and combined payments need a readable name or number on every part (D28).
+    Overpayments followed by a refund are not matched as a sum.
+  - Avalonia UI and self-contained packages per RID (§7.10): next, after the models.

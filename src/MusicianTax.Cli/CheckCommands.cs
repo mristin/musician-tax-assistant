@@ -25,12 +25,16 @@ internal static class CheckCommands
             Models(a, "--classifier", "doc-classifier"),
             useFusion: true
         );
-        var cls = ExtractionExport.ClosedClass(
-            new DocumentClassifier(classifierModel).Classify(doc, profile)
-        );
+        var classified = new DocumentClassifier(classifierModel).Classify(doc, profile);
+        var cls = ExtractionExport.ClosedClass(classified);
         using var model = ExtractorModel.Load(Models(a, "--model", "field-extractor"));
         var report = ConstraintChecker.Check(
-            new DocumentExtractor(model).Extract(doc, cls, profile)
+            new DocumentExtractor(model).Extract(
+                doc,
+                cls,
+                profile,
+                subtype: classified.Subtype.Value
+            )
         );
         var json = Json.ToBytes(report);
         if (a.Optional("--out") is { } outPath)

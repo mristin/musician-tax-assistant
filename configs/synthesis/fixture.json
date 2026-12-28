@@ -11,5 +11,7 @@
   "unknown_documents_per_world": 4,
   "ensure_coverage": true,
   "dpi": 100,
-  "write_page_pngs": false
+  "write_page_pngs": false,
+  "supplier_credit_note_weight": 2.5,
+  "rent_exempt_share": 0.6
 }

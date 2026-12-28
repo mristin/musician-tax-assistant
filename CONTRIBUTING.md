@@ -84,9 +84,12 @@ and bump `SynthesisConfig.GeneratorVersion` if datasets made before are no longe
 reproducible. To add a character the generator draws, extend `UNICODES` in
 `dev/subset_fonts.py` and regenerate the font subsets (see `assets/fonts/README.md`).
 
-Whole-corpus configurations live in `configs/synthesis/`. `corpus-v2.json` (generator 2.x)
-is the current one. Its distributions follow `docs/research/german-musician-paperwork.md`,
-and it adds the split `validation_unseen_template` (D30).
+Whole-corpus configurations live in `configs/synthesis/`. `corpus-v3.json` (generator 2.1)
+is the current one. Its distributions follow `docs/research/german-musician-paperwork.md`
+(corpus-v2), with the split `validation_unseen_template` (D30), plus supplier credit notes
+and VAT-exempt rehearsal-room rent, both oversampled on purpose (D32). The test splits of
+corpus-v2 and corpus-v3 have been used; a model change measured on test needs a new
+corpus, or its results must be reported as re-evaluated.
 
 ## Unicode tables
 
@@ -127,12 +130,12 @@ python3 -m venv .venv
 The classifier is trained on features computed in C# from ingested documents:
 
 ```sh
-mtax ingest batch artifacts/datasets/corpus-v1 --out artifacts/ingested/corpus-v1   # OCR: 1–2 h
-mtax features export artifacts/datasets/corpus-v1 --ingested artifacts/ingested/corpus-v1 \
-  --out artifacts/features/corpus-v1
-.venv/bin/python dev/training/train_classifier.py --features artifacts/features/corpus-v1 \
+mtax ingest batch artifacts/datasets/corpus-v3 --out artifacts/ingested/corpus-v3   # OCR: 1–2 h
+mtax features export artifacts/datasets/corpus-v3 --ingested artifacts/ingested/corpus-v3 \
+  --out artifacts/features/corpus-v3
+.venv/bin/python dev/training/train_classifier.py --features artifacts/features/corpus-v3 \
   --out models/doc-classifier --fusion
-mtax classify eval artifacts/datasets/corpus-v1 --ingested artifacts/ingested/corpus-v1 --split validation
+mtax classify eval artifacts/datasets/corpus-v3 --ingested artifacts/ingested/corpus-v3 --split validation
 ```
 
 The training script runs `mtax classify check` and rejects the model if C# does not
@@ -145,23 +148,31 @@ it names) for the graph network; it is only needed for `--model graph`.
 The field extractor (Phase 4) is trained on word graphs exported by C#:
 
 ```sh
-mtax extract export artifacts/datasets/corpus-v1 --ingested artifacts/ingested/corpus-v1 \
-  --out artifacts/features/extraction-v1
+mtax extract export artifacts/datasets/corpus-v3 --ingested artifacts/ingested/corpus-v3 \
+  --out artifacts/features/extraction-v3
 .venv/bin/python dev/training/train_extractor.py --model lightgbm \
-  --features artifacts/features/extraction-v1 --out artifacts/models/extractor-m1 \
+  --features artifacts/features/extraction-v3 --out artifacts/models/extractor-v3 \
   --mtax "dotnet src/MusicianTax.Cli/bin/Debug/net10.0/mtax.dll"
-mtax extract eval artifacts/datasets/corpus-v1 --ingested artifacts/ingested/corpus-v1 \
-  --split validation --model artifacts/models/extractor-m1 --label val-m1
+mtax extract eval artifacts/datasets/corpus-v3 --ingested artifacts/ingested/corpus-v3 \
+  --split validation --model artifacts/models/extractor-v3 --label val-v3
 ```
 
 `--model graph` trains the graph network instead. Both scripts check the ONNX export
 against Python and run `mtax extract check`.
 
+To judge a feature change on new layouts without the test splits, run the
+leave-families-out check on the train split (D33); `--drop` leaves features out:
+
+```sh
+.venv/bin/python dev/training/lofo_extractor.py --features artifacts/features/extraction-v3 \
+  --dataset artifacts/datasets/corpus-v3 --field issuer_name --field recipient_name
+```
+
 The later models need no Python:
 
 ```sh
-mtax reconcile train artifacts/datasets/corpus-v1 --out models/reconciler --thresholds 0,-1,0
-mtax calibrate fit artifacts/datasets/corpus-v1 --ingested artifacts/ingested/corpus-v1   # calibration split
+mtax reconcile train artifacts/datasets/corpus-v3 --out models/reconciler --thresholds 0,-1,0
+mtax calibrate fit artifacts/datasets/corpus-v3 --ingested artifacts/ingested/corpus-v3   # calibration split
 ```
 
 Evaluations of the later phases: `mtax check eval`, `mtax template eval`,

@@ -39,6 +39,9 @@ public sealed record PairModel
         return s;
     }
 
+    /// <summary>The level of a comparison when a value is missing on either side.</summary>
+    public const string MissingLevel = "na";
+
     public static PairModel Fit(
         IReadOnlyList<string> comparisons,
         IEnumerable<(IReadOnlyList<string> Levels, bool Match)> pairs,
@@ -83,7 +86,11 @@ public sealed record PairModel
             {
                 var pm = (m[i].GetValueOrDefault(level) + 1.0) / (matches + k);
                 var pu = (u[i].GetValueOrDefault(level) + 1.0) / (nonMatches + k);
-                w[level] = Math.Round(Math.Log(pm / pu), 6);
+                // A value that could not be read is no evidence either way. Fitted on
+                // annotated pairs, "na" occurs almost only in non-matches (true matches
+                // always carry the printed values), which would punish every unreadable
+                // field of a real document.
+                w[level] = level == MissingLevel ? 0 : Math.Round(Math.Log(pm / pu), 6);
             }
 
             weights[comparisons[i]] = w;

@@ -92,6 +92,17 @@ public class ReconciliationTests
         Assert.True(m.Weights["amount"]["equal"] > 0);
         Assert.True(m.Weights["amount"]["differ"] < 0);
     }
+
+    [Fact]
+    public void A_missing_value_is_neutral_however_often_non_matches_miss_it()
+    {
+        var m = PairModel.Fit(
+            ["name"],
+            [(["high"], true), (["na"], false), (["na"], false), (["none"], false)],
+            0
+        );
+        Assert.Equal(0, m.Weights["name"][PairModel.MissingLevel]);
+    }
 }
 
 public class SumMatchTests

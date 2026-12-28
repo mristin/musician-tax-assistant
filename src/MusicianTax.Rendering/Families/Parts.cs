@@ -251,6 +251,7 @@ public static class Parts
         ctx.Spec.Subtype switch
         {
             "credit_note" => ctx.L("credit_note_title"),
+            Subtypes.CreditNoteIncoming => ctx.L("supplier_credit_title"),
             "cancellation" => ctx.L("cancellation_title"),
             _ => ctx.L("invoice_title"),
         };
@@ -697,6 +698,24 @@ public static class Parts
                     ctx.English
                         ? "The amount will be transferred to your account."
                         : "Der Betrag wird Ihrem Konto gutgeschrieben."
+                )
+            );
+        }
+        else if (ctx.Spec.Subtype is Subtypes.CreditNoteIncoming)
+        {
+            segs.Add(
+                new Seg(
+                    ctx.English
+                        ? "This credit note refers to invoice"
+                        : "Diese Gutschrift bezieht sich auf die Rechnung"
+                )
+            );
+            segs.Add(new Seg((ctx.Spec.Corrected?.Number ?? "") + "."));
+            segs.Add(
+                new Seg(
+                    ctx.English
+                        ? "We will refund the amount to your account."
+                        : "Den Betrag erstatten wir auf Ihr Konto."
                 )
             );
         }

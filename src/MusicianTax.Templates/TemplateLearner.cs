@@ -441,21 +441,28 @@ public static class TemplateLearner
         string cls,
         UserProfile? profile,
         DocumentTemplate template,
-        TemplatePolicy policy
+        TemplatePolicy policy,
+        string? subtype = null
     )
     {
-        var model = extractor.Extract(doc, cls, profile);
+        var model = extractor.Extract(doc, cls, profile, subtype: subtype);
         if (model.Source == ExtractionSource.EInvoice)
         {
             return model;
         }
 
         SortedDictionary<string, int[]> located = [];
-        var withTemplate = extractor.Extract(doc, cls, profile, (g, probs) =>
-        {
-            located = Locate(g, template);
-            return Adjust(g, probs, located);
-        });
+        var withTemplate = extractor.Extract(
+            doc,
+            cls,
+            profile,
+            (g, probs) =>
+            {
+                located = Locate(g, template);
+                return Adjust(g, probs, located);
+            },
+            subtype
+        );
         var m = JsonSerializer.SerializeToNode(model.Fields, Json.Compact)!.AsObject();
         var t = JsonSerializer.SerializeToNode(withTemplate.Fields, Json.Compact)!.AsObject();
         var used = new List<string>();

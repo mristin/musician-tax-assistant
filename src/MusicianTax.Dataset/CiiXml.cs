@@ -58,7 +58,9 @@ public static class CiiXml
                 Ram,
                 spec.Subtype switch
                 {
-                    "credit_note" => "381",
+                    // A self-billed credit note (Gutschrift) is 389; a supplier's credit note 381.
+                    "credit_note" => "389",
+                    Subtypes.CreditNoteIncoming => "381",
                     "cancellation" => "384",
                     _ => "380",
                 }
@@ -305,6 +307,7 @@ public static class CiiXml
             PrintedVatTreatment.SmallBusinessNoVat => ("E", "Kleinunternehmer gemäß § 19 UStG"),
             PrintedVatTreatment.ExemptTeaching => ("E", "Steuerfrei gemäß § 4 Nr. 21 UStG"),
             PrintedVatTreatment.ExemptCultural => ("E", "Steuerfrei gemäß § 4 Nr. 20 UStG"),
+            PrintedVatTreatment.ExemptRent => ("E", "Steuerfrei gemäß § 4 Nr. 12 UStG"),
             PrintedVatTreatment.ReverseCharge => ("AE", "Reverse Charge"),
             _ => (rate == 0 ? "Z" : "S", (string?)null),
         };

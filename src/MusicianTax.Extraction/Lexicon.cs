@@ -36,6 +36,8 @@ public static class Lexicon
         "counterparty",
         "balance",
         "title",
+        "issuer",
+        "signature",
     ];
 
     private static readonly Dictionary<string, int> Words = Build(
@@ -254,6 +256,37 @@ public static class Lexicon
                 "contract",
                 "bescheid",
                 "folio",
+            ],
+            ["issuer"] =
+            [
+                "absender",
+                "aussteller",
+                "rechnungssteller",
+                "leistungserbringer",
+                "veranstalter",
+                "vermieter",
+                "verkäufer",
+                "lieferant",
+                "anbieter",
+                "versicherer",
+                "from",
+                "seller",
+                "supplier",
+                "vendor",
+                "issuer",
+                "provider",
+                "landlord",
+            ],
+            ["signature"] =
+            [
+                "unterschrift",
+                "stempel",
+                "gez",
+                "unterzeichnet",
+                "signature",
+                "signed",
+                "authorised",
+                "authorized",
             ],
         }
     );

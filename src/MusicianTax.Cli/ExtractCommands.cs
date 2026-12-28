@@ -41,11 +41,15 @@ internal static class ExtractCommands
             : Ingestor.Ingest(System.IO.File.ReadAllBytes(path), IngestCommands.Options(a));
         var profile = a.Optional("--profile") is { } p ? Json.Read<UserProfile>(p) : null;
         using var classifierModel = ClassifierModel.Load(ClassifierDir(a), useFusion: true);
-        var cls = ExtractionExport.ClosedClass(
-            new DocumentClassifier(classifierModel).Classify(doc, profile)
-        );
+        var classified = new DocumentClassifier(classifierModel).Classify(doc, profile);
+        var cls = ExtractionExport.ClosedClass(classified);
         using var model = a.Flag("--rules") ? null : ExtractorModel.Load(ModelDir(a));
-        var result = new DocumentExtractor(model).Extract(doc, cls, profile);
+        var result = new DocumentExtractor(model).Extract(
+            doc,
+            cls,
+            profile,
+            subtype: classified.Subtype.Value
+        );
         var json = Json.ToBytes(result);
         if (a.Optional("--out") is { } outPath)
         {

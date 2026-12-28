@@ -209,7 +209,12 @@ public static class UncertaintyEvaluator
                 );
                 var profile = data.ProfilesByWorld.GetValueOrDefault(d.WorldId);
                 var c = classifier.Classify(doc, profile);
-                var extraction = extractor.Extract(doc, ExtractionExport.ClosedClass(c), profile);
+                var extraction = extractor.Extract(
+                    doc,
+                    ExtractionExport.ClosedClass(c),
+                    profile,
+                    subtype: c.Subtype.Value
+                );
                 var report = ConstraintChecker.Check(extraction);
                 var truth = Json.Read<DocumentAnnotation>(
                     Path.Combine(request.DatasetDir, "annotations", d.Id + ".json")

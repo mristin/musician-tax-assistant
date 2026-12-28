@@ -257,7 +257,9 @@ public static class Reconciler
             NameLevel(e.IssuerName, s.Counterparty) is var i && i == "high" ? i
             : NameLevel(e.RecipientName, s.Counterparty) is var r && r == "high" ? r
             : i == "some" || r == "some" ? "some"
-            : i == "na" && r == "na" ? "na"
+            // One of the two names is the user's own, so "none" on one side says nothing
+            // when the other side is unreadable: only two readable, unrelated names are "none".
+            : i == "na" || r == "na" ? "na"
             : "none",
             number.Length < 3 || reference.Length == 0 ? "na"
             : reference.Contains(number, StringComparison.Ordinal) ? "contains"

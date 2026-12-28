@@ -9,7 +9,7 @@ public sealed record SynthesisConfig
     public const int GeneratorMajor = 2;
 
     /// <summary>The full generator version written into <c>dataset.json</c>.</summary>
-    public const string GeneratorVersion = "2.0.0";
+    public const string GeneratorVersion = "2.1.0";
 
     public required string Name { get; init; }
 
@@ -54,6 +54,19 @@ public sealed record SynthesisConfig
     /// Drawn before the general hard cases; 0 draws nothing.
     /// </summary>
     public double VatMismatchShare { get; init; }
+
+    /// <summary>
+    /// Weight of supplier credit notes among invoices, next to 55 for incoming invoices
+    /// (research §9.3: refunds and credit notes are about 3 % of incoming documents). Each
+    /// comes with the original invoice. 0 draws none (generator 2.0 behaviour).
+    /// </summary>
+    public double SupplierCreditNoteWeight { get; init; }
+
+    /// <summary>
+    /// Share of monthly rehearsal-room invoices from landlords (not small businesses) that let
+    /// the room VAT-free under § 4 Nr. 12 UStG. 0 draws none (generator 2.0 behaviour).
+    /// </summary>
+    public double RentExemptShare { get; init; }
 
     /// <summary>Share of training worlds whose issuers print in mixed layout families.</summary>
     public double MixedLayoutTrainShare { get; init; }

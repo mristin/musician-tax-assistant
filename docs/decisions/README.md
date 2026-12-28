@@ -19,3 +19,6 @@ D1–D15 are in DESIGN.md §10. Later decisions are one file each.
 | D28 | Partial and combined payments are matched by unique subset sums after the 1:1 pass | [0028-subset-sum-payments.md](0028-subset-sum-payments.md) |
 | D29 | Unpaid documents and cancellations are decided in the tax draft, not by a model | [0029-payment-status-and-signs.md](0029-payment-status-and-signs.md) |
 | D30 | A held-out validation family for choosing settings on unseen layouts | [0030-validation-unseen-template.md](0030-validation-unseen-template.md) |
+| D31 | Unreadable values are neutral in reconciliation; an untagged breakdown rate is read from its row | [0031-missing-values-and-row-rates.md](0031-missing-values-and-row-rates.md) |
+| D32 | Supplier credit notes are their own subtype; exempt rent is a printed VAT statement | [0032-supplier-credit-notes-and-exempt-rent.md](0032-supplier-credit-notes-and-exempt-rent.md) |
+| D33 | Block features for names, chosen with a leave-families-out check on the train split | [0033-block-features-and-lofo-check.md](0033-block-features-and-lofo-check.md) |

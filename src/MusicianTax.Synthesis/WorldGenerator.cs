@@ -724,22 +724,28 @@ public sealed class WorldGenerator
             for (var i = 0; i < count; i++)
             {
                 var rng = _rng.Child($"invoice/{i}");
-                var forceKind = _g._config.EnsureCoverage && i < 4 ? i : -1;
-                var kind =
-                    forceKind >= 0
-                        ? new[]
-                        {
+                string[] forced =
+                    _g._config.SupplierCreditNoteWeight > 0
+                        ?
+                        [
                             "invoice_incoming",
                             "invoice_outgoing",
                             "credit_note",
                             "cancellation",
-                        }[forceKind]
+                            Subtypes.CreditNoteIncoming,
+                        ]
+                        : ["invoice_incoming", "invoice_outgoing", "credit_note", "cancellation"];
+                var forceKind = _g._config.EnsureCoverage && i < forced.Length ? i : -1;
+                var kind =
+                    forceKind >= 0
+                        ? forced[forceKind]
                         : rng.Weighted<string>([
                             ("invoice_incoming", 55),
                             ("invoice_outgoing", 35),
                             ("credit_note", agency is null && platform is null ? 0 : 4),
                             ("cancellation", 3),
                             ("deposit", 3),
+                            (Subtypes.CreditNoteIncoming, _g._config.SupplierCreditNoteWeight),
                         ]);
                 if (kind == "credit_note" && agency is null && platform is null)
                 {
@@ -749,7 +755,18 @@ public sealed class WorldGenerator
                 switch (kind)
                 {
                     case "invoice_incoming":
-                        IncomingInvoice(rng, rng.Pick(invoiceSuppliers));
+                        // Generator 2.1: rent comes monthly, so rehearsal rooms bill more often
+                        // (research §9.3: about 5 % of incoming documents).
+                        IncomingInvoice(
+                            rng,
+                            _g._config.RentExemptShare > 0
+                                ? rng.Weighted<Party>([
+                                    .. invoiceSuppliers.Select(x =>
+                                        (x, x.Category == "rehearsal_room" ? 2.0 : 1.0)
+                                    ),
+                                ])
+                                : rng.Pick(invoiceSuppliers)
+                        );
                         break;
                     case "invoice_outgoing":
                         OutgoingInvoice(
@@ -766,6 +783,9 @@ public sealed class WorldGenerator
                     case "deposit":
                         DepositGig(rng, organizers);
                         break;
+                    case Subtypes.CreditNoteIncoming:
+                        SupplierCreditNote(rng, invoiceSuppliers);
+                        break;
                     default:
                         Cancellation(rng, organizers);
                         break;
@@ -775,7 +795,12 @@ public sealed class WorldGenerator
             CombineTransfers();
         }
 
-        private void IncomingInvoice(Rng rng, Party supplier)
+        /// <param name="rng"></param>
+        /// <param name="supplier"></param>        /// <param name="original">
+        /// The invoice is the original of a supplier credit note: paid on time, in EUR, all
+        /// business, without hard cases or XML.
+        /// </param>
+        private EconomicTransaction IncomingInvoice(Rng rng, Party supplier, bool original = false)
         {
             var currency = SupplierPool.CurrencyOf(supplier);
             var foreign = currency != Currency.Eur;
@@ -783,6 +808,7 @@ public sealed class WorldGenerator
             var vatDespite =
                 supplier.SmallBusiness
                 && !foreign
+                && !original
                 && rng.Chance(_g._config.VatDespiteExemptionShare);
             var lines = CatalogueLines(
                 rng,
@@ -795,17 +821,62 @@ public sealed class WorldGenerator
                 lines = [.. lines];
             }
 
-            var date = RandomDate(rng, 5, 355);
+            var date = RandomDate(rng, 5, original ? 320 : 355);
             var serviceStart = rng.Chance(0.7) ? date : date.AddDays(-rng.Between(1, 20));
+            // A landlord lets the rehearsal room VAT-free (§ 4 Nr. 12 a UStG) unless it opts
+            // to tax under § 9 (research §3: about 60 % exempt, 80–300 EUR a month).
+            var rentExempt =
+                _g._config.RentExemptShare > 0
+                && supplier.Category == "rehearsal_room"
+                && !supplier.SmallBusiness
+                && !foreign
+                && !vatDespite
+                && rng.Child("rent").Chance(_g._config.RentExemptShare);
+            if (rentExempt)
+            {
+                var rent = rng.Child("rent/lines");
+                var month = string.Create(
+                    CultureInfo.InvariantCulture,
+                    $"{Formatter.GermanMonth(date.Month)} {date.Year}"
+                );
+                lines =
+                [
+                    new LineInput(
+                        rent.Pick(["Miete Proberaum", "Proberaummiete", "Raummiete"]) + " " + month,
+                        1,
+                        "Monat",
+                        rent.Price(80, 300),
+                        0m,
+                        0m
+                    ),
+                ];
+                if (rent.Chance(0.4))
+                {
+                    lines.Add(
+                        new LineInput(
+                            "Nebenkostenvorauszahlung",
+                            1,
+                            "pauschal",
+                            rent.Price(15, 60),
+                            0m,
+                            0m
+                        )
+                    );
+                }
+
+                serviceStart = new DateOnly(date.Year, date.Month, 1);
+            }
+
             var treatment =
                 foreign ? PrintedVatTreatment.ReverseCharge
+                : rentExempt ? PrintedVatTreatment.ExemptRent
                 : supplier.SmallBusiness ? PrintedVatTreatment.SmallBusinessNoVat
                 : PrintedVatTreatment.Standard;
             var purpose = Pools
                 .SupplierCategories.First(c => c.Category == supplier.Category)
                 .Purpose;
             var privateShare =
-                supplier.Category == "electronics" && rng.Chance(0.5)
+                supplier.Category == "electronics" && !original && rng.Chance(0.5)
                     ? rng.Pick([0.2m, 0.3m, 0.5m])
                     : 0m;
             var t = MakeTxn(
@@ -821,13 +892,13 @@ public sealed class WorldGenerator
                 treatment,
                 rng,
                 NextNumber(supplier, rng),
-                docDiscount: rng.Chance(0.08) ? 0.03m : 0m,
+                docDiscount: !original && rng.Chance(0.08) ? 0.03m : 0m,
                 due: rng.Chance(0.7) ? date.AddDays(rng.Pick([7, 14, 30])) : null,
                 expected: ["invoice_incoming"],
                 privateShare: privateShare,
                 review: foreign ? ["foreign_currency", "reverse_charge"] : null
             );
-            PayExpense(rng, t, supplier, allowCash: false);
+            PayExpense(rng, t, supplier, allowCash: false, onTimeOnly: original);
             AddDoc(
                 rng,
                 DocumentClass.Invoice,
@@ -835,8 +906,125 @@ public sealed class WorldGenerator
                 supplier,
                 Musician,
                 t,
-                xml: rng.Chance(_g._config.XmlShare) && !foreign,
+                xml: !original && rng.Chance(_g._config.XmlShare) && !foreign,
                 extraHard: vatDespite ? "vat_despite_exemption" : null
+            );
+            return t;
+        }
+
+        /// <summary>
+        /// A supplier's credit note (Gutschrift, Rechnungskorrektur) for goods returned, a
+        /// defect or a bonus, with its original invoice. The supplier refunds the amount to
+        /// the musician's account; the credit reduces the expense (§ 11 EStG, research §9.4).
+        /// </summary>
+        private void SupplierCreditNote(Rng rng, List<Party> suppliers)
+        {
+            var goods = suppliers
+                .Where(s =>
+                    SupplierPool.CurrencyOf(s) == Currency.Eur
+                    && s.Category is not ("rehearsal_room" or "studio")
+                )
+                .ToList();
+            if (goods.Count == 0)
+            {
+                IncomingInvoice(rng, rng.Pick(suppliers));
+                return;
+            }
+
+            var supplier = rng.Pick(goods);
+            var original = IncomingInvoice(rng.Child("original"), supplier, original: true);
+            var reason = rng.Weighted<string>([("return", 5), ("defect", 3), ("bonus", 1)]);
+            var first = original.Lines[0];
+            List<LineInput> lines;
+            switch (reason)
+            {
+                case "return":
+                {
+                    var item = rng.Pick(original.Lines);
+                    var qty = item.Quantity > 1 && rng.Chance(0.5) ? 1m : item.Quantity;
+                    lines =
+                    [
+                        new LineInput(
+                            rng.Pick(["Rücksendung: ", "Retoure: ", "Rückgabe "])
+                                + item.Description,
+                            qty,
+                            item.Unit,
+                            -item.UnitPrice,
+                            item.VatRate,
+                            item.DiscountRate
+                        ),
+                    ];
+                    break;
+                }
+
+                case "defect":
+                {
+                    var share = rng.Pick([0.1m, 0.15m, 0.2m, 0.25m, 0.3m]);
+                    lines =
+                    [
+                        new LineInput(
+                            $"Preisnachlass wegen Mangel ({(int)(share * 100)} %): {first.Description}",
+                            1,
+                            "pauschal",
+                            -Math.Round(first.UnitPrice * first.Quantity * share, 2),
+                            first.VatRate,
+                            0m
+                        ),
+                    ];
+                    break;
+                }
+
+                default:
+                {
+                    var share = rng.Pick([0.02m, 0.03m, 0.05m]);
+                    lines =
+                    [
+                        new LineInput(
+                            $"Bonus / Rückvergütung {_year}",
+                            1,
+                            "pauschal",
+                            -Math.Max(1m, Math.Round(original.NetTotal.Minor / 100m * share, 2)),
+                            first.VatRate,
+                            0m
+                        ),
+                    ];
+                    break;
+                }
+            }
+
+            var date = Clamp(original.DocumentDate.AddDays(rng.Between(5, 40)));
+            var credit = MakeTxn(
+                Direction.Expense,
+                supplier,
+                original.Purpose,
+                Currency.Eur,
+                PricingMode.Net,
+                lines,
+                date,
+                original.ServiceStart,
+                original.ServiceEnd,
+                original.PrintedVatTreatment,
+                rng,
+                rng.Pick(["GS-", "G-", "RK-"]) + NextNumber(supplier, rng),
+                expected: [Subtypes.CreditNoteIncoming],
+                corrects: original.Id
+            );
+            AddPayment(
+                PaymentKind.Refund,
+                Clamp(date.AddDays(rng.Between(1, 10))),
+                credit.GrossTotal.Negate(),
+                [new(credit.Id, credit.GrossTotal)],
+                supplier,
+                $"Gutschrift {credit.Number} {supplier.Name}"
+            );
+            AddDoc(
+                rng,
+                DocumentClass.Invoice,
+                Subtypes.CreditNoteIncoming,
+                supplier,
+                Musician,
+                credit,
+                corrected: original
             );
         }
 

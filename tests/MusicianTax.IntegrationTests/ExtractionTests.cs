@@ -40,9 +40,10 @@ public sealed class ExtractionTests
                 new IngestionOptions()
             );
             var profile = data.ProfilesByWorld.GetValueOrDefault(d.WorldId);
-            var cls = ExtractionExport.ClosedClass(classifier.Classify(doc, profile));
-            var a = extractor.Extract(doc, cls, profile);
-            var b = extractor.Extract(doc, cls, profile);
+            var classified = classifier.Classify(doc, profile);
+            var cls = ExtractionExport.ClosedClass(classified);
+            var a = extractor.Extract(doc, cls, profile, subtype: classified.Subtype.Value);
+            var b = extractor.Extract(doc, cls, profile, subtype: classified.Subtype.Value);
             Assert.Equal(Json.ToBytes(a), Json.ToBytes(b));
             var annotation = Json.Read<DocumentAnnotation>(
                 Path.Combine(fixture, "annotations", d.Id + ".json")

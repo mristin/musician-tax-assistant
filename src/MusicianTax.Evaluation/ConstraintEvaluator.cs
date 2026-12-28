@@ -199,8 +199,14 @@ public static class ConstraintEvaluator
                     Path.Combine(request.IngestedDir, d.Id + ".json")
                 );
                 var profile = data.ProfilesByWorld.GetValueOrDefault(d.WorldId);
-                var cls = ExtractionExport.ClosedClass(classifier.Classify(doc, profile));
-                var extraction = extractor.Extract(doc, cls, profile);
+                var classified = classifier.Classify(doc, profile);
+                var cls = ExtractionExport.ClosedClass(classified);
+                var extraction = extractor.Extract(
+                    doc,
+                    cls,
+                    profile,
+                    subtype: classified.Subtype.Value
+                );
                 var report = ConstraintChecker.Check(extraction);
                 var annotation = Json.Read<DocumentAnnotation>(
                     Path.Combine(request.DatasetDir, "annotations", d.Id + ".json")
