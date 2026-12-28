@@ -48,7 +48,8 @@
       </Grid>
     </Border>
     <Grid ColumnDefinitions="3*,8,2*">
-      <Border Classes="card" Padding="0">
+      <!-- The German table mirrors the German form: left to right in every language. -->
+      <Border Classes="card" Padding="0" FlowDirection="LeftToRight">
         <DockPanel>
           <Grid DockPanel.Dock="Top" ColumnDefinitions="*,110,110,110,70" Margin="14,10,14,6">
             <TextBlock Text="Position (EÜR)" FontWeight="SemiBold" />

@@ -8,7 +8,10 @@ namespace MusicianTax.Desktop.Services;
 /// How values are shown in the interface language (<see cref="Localizer.Current"/>), by the
 /// patterns of its <see cref="LanguageFormat"/>: German <c>28.03.2026</c> and
 /// <c>1.234,56 €</c>, English <c>28 Mar 2026</c> and <c>€1,234.56</c>. Fixed patterns, not
-/// cultures: the product runs with invariant globalization (no ICU).
+/// cultures: the product runs with invariant globalization (no ICU). In a right-to-left
+/// language (Arabic) numbers, amounts, percentages and dates are left-to-right isolates
+/// (<see cref="Localizer.LeftToRight"/>), so they read as on the German documents; the
+/// German forms (<see cref="GermanAmount"/>, <see cref="GermanEur"/>) never are.
 /// </summary>
 public static class Display
 {
@@ -17,7 +20,7 @@ public static class Display
     private static Texts T => Localizer.Current.T;
 
     /// <summary>Two decimals with the language's separators: <c>1.234,56</c> / <c>1,234.56</c>.</summary>
-    public static string Amount(decimal value) => Number(value, Format);
+    public static string Amount(decimal value) => Localizer.LeftToRight(Number(value, Format));
 
     private static string Number(decimal value, LanguageFormat format)
     {
@@ -36,12 +39,13 @@ public static class Display
     public static string Money(decimal value, string currency)
     {
         var f = Format;
-        var number = Amount(Math.Abs(value));
+        var number = Number(Math.Abs(value), f);
+        var inv = CultureInfo.InvariantCulture;
         var text =
             currency == "EUR"
-                ? Localizer.Format(f.MoneyEur, number)
-                : Localizer.Format(f.MoneyOther, number, currency);
-        return value < 0 ? "-" + text : text;
+                ? string.Format(inv, f.MoneyEur, number)
+                : string.Format(inv, f.MoneyOther, number, currency);
+        return Localizer.LeftToRight(value < 0 ? "-" + text : text);
     }
 
     /// <summary>Minor units of EUR, without the currency.</summary>
@@ -51,7 +55,9 @@ public static class Display
     public static string GermanEur(long minor) => GermanAmount(minor / 100m);
 
     /// <summary>A date by the language's pattern (<c>yyyy</c>, <c>MMM</c>, <c>MM</c>, <c>M</c>, <c>dd</c>, <c>d</c>).</summary>
-    public static string Date(DateOnly d)
+    public static string Date(DateOnly d) => Localizer.LeftToRight(PlainDate(d));
+
+    private static string PlainDate(DateOnly d)
     {
         var f = Format;
         var p = f.Date;
@@ -112,21 +118,31 @@ public static class Display
             return iso;
         }
 
-        return Date(DateOnly.FromDateTime(t.UtcDateTime))
-            + " "
-            + t.UtcDateTime.ToString("HH:mm:ss", CultureInfo.InvariantCulture)
-            + " UTC";
+        return Localizer.LeftToRight(
+            PlainDate(DateOnly.FromDateTime(t.UtcDateTime))
+                + " "
+                + t.UtcDateTime.ToString("HH:mm:ss", CultureInfo.InvariantCulture)
+                + " UTC"
+        );
     }
 
     /// <summary><c>42 %</c> in German, <c>42%</c> in English.</summary>
     public static string Percent(double p) =>
-        Localizer.Format(Format.Percent, (p * 100).ToString("0", CultureInfo.InvariantCulture));
+        Localizer.LeftToRight(
+            string.Format(
+                CultureInfo.InvariantCulture,
+                Format.Percent,
+                (p * 100).ToString("0", CultureInfo.InvariantCulture)
+            )
+        );
 
     /// <summary>A number with one decimal: <c>0,9</c> / <c>0.9</c>.</summary>
     public static string Decimal1(double value) =>
-        value
-            .ToString("0.0", CultureInfo.InvariantCulture)
-            .Replace(".", Format.DecimalSeparator, StringComparison.Ordinal);
+        Localizer.LeftToRight(
+            value
+                .ToString("0.0", CultureInfo.InvariantCulture)
+                .Replace(".", Format.DecimalSeparator, StringComparison.Ordinal)
+        );
 
     public static string Field(string key) =>
         key switch

@@ -36,6 +36,22 @@ be chosen and `CultureInfo.CurrentUICulture` is always invariant.
 - No font is bundled. Avalonia falls back per character to system fonts (Skia font
   manager; fontconfig on Linux), which covers Chinese, Japanese, Korean and Devanagari on
   current Windows and macOS and on Linux with Noto CJK / Devanagari installed.
+- Right-to-left languages (Arabic, TODO.md S20) set `"direction": "rtl"` in the
+  `language` block, so a new one needs no code either. The main window, and with it the
+  first-start chooser, binds `FlowDirection` and is mirrored live when the language
+  changes; the native file dialogs follow the operating system. What is German or a
+  picture stays left to right: the page preview, the review fields (document values), the
+  German tax-draft table, the audit details and the logo. Without ICU there is no
+  digit substitution: every language writes Western digits. `Display` makes numbers,
+  amounts, percentages and dates left-to-right isolates (U+2066 … U+2069), so `-12.00 €`
+  keeps its minus sign in front, and `Localizer.Format` puts every inserted value into a
+  first-strong isolate (U+2068 … U+2069), so a Latin name or a path cannot reorder the
+  sentence. Both only in a right-to-left language; the other languages' strings are
+  unchanged. Avalonia lays the isolates out by the Unicode bidirectional algorithm and
+  draws no glyph for them. Deriving the direction from the code (a list of RTL codes)
+  was rejected: the catalogue already holds everything else about how a language writes.
+  Arabic glyphs come from the system as well (Noto Sans/Naskh Arabic or DejaVu Sans on
+  Linux).
 
 **Consequences.** Adding a language is one JSON file (plus a plural rule in `PluralRules`
 if its code needs one other than English's). resx with `ResourceManager` and per-culture

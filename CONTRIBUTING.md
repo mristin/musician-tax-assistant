@@ -125,9 +125,11 @@ that lack it); use it as `T.Key` in a view model (`F(T.Key, args)` for placehold
 Bosnian/Croatian/Serbian, `zh` for Simplified Chinese), fill in the `language` block and
 translate the `texts`. The file is embedded and offered automatically; add the code to
 `UiLanguages.Order` for its place in the lists and, if its plural rule is not English's,
-to `PluralRules` (French, Hindi, Chinese, Japanese, Korean, Russian, Polish and
-Bosnian/Croatian/Serbian are there already). If Windows reports the language with a
-primary language ID not yet in `SystemLanguage`, add it there.
+to `PluralRules` (French, Hindi, Chinese, Japanese, Korean, Russian, Polish,
+Bosnian/Croatian/Serbian and Arabic are there already). If Windows reports the language with a
+primary language ID not yet in `SystemLanguage`, add it there. A right-to-left language
+sets `"direction": "rtl"` in its `language` block (see below); nothing else in the code
+changes.
 
 ### Translator guide
 
@@ -155,7 +157,17 @@ File format (UTF-8, two-space indentation, keys in the order of `en.json`):
 
 - `language.name` is the language's own name as it appears in the language list
   (Deutsch, English, Français, Italiano, Español, Русский, Polski, 中文, 日本語, 한국어,
-  हिन्दी, Türkçe, Bosanski/Hrvatski/Srpski).
+  हिन्दी, Türkçe, Bosanski/Hrvatski/Srpski, العربية).
+- `direction` is optional: `ltr` (the default) or `rtl` (Arabic). A right-to-left language
+  mirrors the window and the first-start chooser, switching live with the language. The
+  German document values stay left to right (the review fields, the German tax-draft
+  table, the audit details, the logo), numbers, amounts, percentages and dates are
+  left-to-right isolates (U+2066 … U+2069), and every value inserted into a `{0}` is a
+  first-strong isolate (U+2068 … U+2069), so a Latin name, a path or a minus sign cannot
+  reorder the sentence. Write Latin parts that start or end with a neutral character
+  (`#{0}`, `--models <dir>`) inside `\u2066 … \u2069` in the file. Use Western digits
+  0–9 (`Display` writes no other digits) and the language's own punctuation (Arabic
+  `،` `؛`).
 - `date` uses `yyyy`, `MMM` (from `months`, twelve entries), `MM`, `M`, `dd`, `d`; every
   other character is printed as is (`yyyy年M月d日` works). `money_eur` gets the number as
   `{0}`; `money_other` the number as `{0}` and the currency code as `{1}`; `percent` the
@@ -166,7 +178,9 @@ File format (UTF-8, two-space indentation, keys in the order of `en.json`):
 - **Plurals.** A text that is an object has one form per plural category of the language:
   `one`/`other` (German, English, Italian, Spanish, Turkish; French and Hindi use `one` for
   0 and 1), only `other` (Chinese, Japanese, Korean), `one`/`few`/`many` (Russian, Polish)
-  or `one`/`few`/`other` (Bosnian/Croatian/Serbian). `{0}` is the count; a form may leave
+  or `one`/`few`/`other` (Bosnian/Croatian/Serbian), or all six `zero`/`one`/`two`/`few`/
+  `many`/`other` (Arabic: 0; 1; 2; 3–10, 103–110 …; 11–99, 111–199 …; 100–102, 1000 …).
+  `{0}` is the count; a form may leave
   it out (“one document”) but `other` must keep every placeholder of the English text. For
   a plain text with a number, prefer a wording that needs no plural (“Fehlgeschlagen: 3”).
   The counts in `Imported`, `DraftCountsReviewed` and `DraftCountsUnreviewed` are such bare
@@ -212,7 +226,14 @@ every non-German file (English included) puts the German term in brackets after 
 translated one, in exactly this spelling: “Tax number (Steuernummer)”. Once per text, at
 the first occurrence; not where a text already contains the term; no brackets on buttons
 and tabs (the German term goes into the tooltip if needed). Chinese and Japanese use
-full-width brackets（…）; the German inside stays unchanged.
+full-width brackets（…）; the German inside stays unchanged. Arabic keeps the German term in
+Latin script inside ordinary brackets (the bidirectional algorithm mirrors them).
+
+**Fonts.** No font is bundled for the interface scripts beyond Inter (Latin, Cyrillic):
+Avalonia takes missing characters from a system font. Windows and macOS have them; on
+Linux install Noto CJK (Chinese, Japanese, Korean), Noto Sans Devanagari (Hindi) and Noto
+Sans Arabic or Noto Naskh Arabic (Arabic; DejaVu Sans also covers it), e.g. `fonts-noto-cjk
+fonts-noto-core` on Debian and Ubuntu.
 
 | Key | German term in brackets |
 |---|---|

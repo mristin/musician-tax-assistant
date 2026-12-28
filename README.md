@@ -34,9 +34,12 @@ are rendered by `dev/screenshots` (see [Screenshots](#screenshots)).*
   payments found. Drafts are marked *ENTWURF – nicht zur Abgabe* and are never for filing.
 - **Keep** originals unchanged (content-addressed), add copies with readable names, log
   every change, export CSV / XLSX and back up to a verified ZIP.
-- **Speak your language**: the interface is in German or English, chosen at the first
-  start and switchable at any time with the globe in the toolbar; the tax draft itself
-  stays German, because it follows the German forms.
+- **Speak your language**: the interface is in German, English, French, Italian, Spanish,
+  Russian, Polish, Chinese, Japanese, Korean, Hindi, Turkish, Bosnian/Croatian/Serbian or
+  Arabic (right to left), chosen at the first start and switchable at any time with the
+  globe in the toolbar; the tax draft itself stays German, because it follows the German
+  forms. Chinese, Japanese, Korean, Hindi and Arabic use the system's fonts: on Linux
+  install Noto CJK, Noto Sans Devanagari and Noto Sans Arabic (or DejaVu Sans).
 
 ## Status
 

@@ -7,6 +7,7 @@
   x:Class="MusicianTax.Desktop.Views.MainWindow"
   x:DataType="vm:MainWindowViewModel"
   Title="{Binding Title}"
+  FlowDirection="{Binding FlowDirection}"
   Icon="avares://mtax-desktop/Assets/icon.ico"
   Width="1440"
   Height="900"
@@ -21,7 +22,9 @@
       <Border DockPanel.Dock="Top" Classes="toolbar" Background="#1E2A3A" Padding="16,10">
         <Grid ColumnDefinitions="Auto,*,Auto">
           <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+            <!-- The logo and the product name are not mirrored in a right-to-left language. -->
             <Image
+              FlowDirection="LeftToRight"
               Source="avares://mtax-desktop/Assets/icon.png"
               Width="30"
               Height="30"

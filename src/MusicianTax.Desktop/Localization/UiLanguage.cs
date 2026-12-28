@@ -40,6 +40,17 @@ public sealed record LanguageFormat
     /// <summary>A percentage: <c>{0}</c> is the number, for example <c>{0} %</c>.</summary>
     [JsonPropertyName("percent")]
     public required string Percent { get; init; }
+
+    /// <summary>
+    /// The writing direction, <c>ltr</c> (the default) or <c>rtl</c> (Arabic): a right-to-left
+    /// language mirrors the window and isolates numbers, amounts, dates and inserted values.
+    /// </summary>
+    [JsonPropertyName("direction")]
+    public string Direction { get; init; } = "ltr";
+
+    /// <summary>Whether <see cref="Direction"/> is <c>rtl</c>.</summary>
+    [JsonIgnore]
+    public bool IsRightToLeft => Direction == "rtl";
 }
 
 /// <summary>An interface language: its formats and texts, read from <c>Languages/&lt;code&gt;.json</c>.</summary>
@@ -170,6 +181,7 @@ public static class UiLanguages
         "hi",
         "tr",
         "hbs",
+        "ar",
     ];
 
     private const string ResourcePrefix = "MusicianTax.Desktop.Languages.";

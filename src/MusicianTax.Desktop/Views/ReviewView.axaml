@@ -66,8 +66,14 @@
 
     <GridSplitter Grid.Column="1" Background="Transparent" />
 
-    <!-- Document -->
-    <Border Grid.Column="2" Classes="card" Padding="0" Background="#E9EDF2">
+    <!-- Document: the page is never mirrored, also in a right-to-left language. -->
+    <Border
+      Grid.Column="2"
+      Classes="card"
+      Padding="0"
+      Background="#E9EDF2"
+      FlowDirection="LeftToRight"
+    >
       <Panel>
         <ScrollViewer HorizontalScrollBarVisibility="Disabled">
           <ItemsControl ItemsSource="{Binding Pages}" Margin="16">
@@ -165,8 +171,10 @@
                       TextWrapping="Wrap"
                       Margin="0,0,6,0"
                     />
+                    <!-- The values are the German document's: left to right in every language. -->
                     <TextBox
                       Grid.Column="1"
+                      FlowDirection="LeftToRight"
                       Text="{Binding Text}"
                       FontSize="13"
                       MinHeight="28"

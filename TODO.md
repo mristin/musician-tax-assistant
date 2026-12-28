@@ -133,3 +133,40 @@ only once.
       Done: 11 languages translated and reviewed; source cleanup (Gutschrift = self-billing,
       payment counts in documents, EÜR line, mapping ≠ match, German terms in brackets)
       applied to all 13 files (docs/translations/cleanup-report.md).
+- [x] **S20. Arabic interface language** (asked on 2026-12-28): Arabic catalogue with the
+      six CLDR plural forms, right-to-left layout switched live, system font fallback for
+      Arabic script; one translator agent and a separate reviewer agent, reports in German.
+      Result: `ar.json` (Modern Standard Arabic, Western digits, `"direction": "rtl"`),
+      Arabic plural rule and Windows LCID 0x01; the window mirrors live, values are
+      bidi isolates, page preview, review fields and German tax table stay left to right
+      (D35); tests and Arabic screenshots checked; translator report in
+      docs/translations/ar-translation.md.
+
+The items below follow once S20 is done, committed and pushed (asked on 2026-12-28).
+Each task is committed and pushed when it is done.
+
+Known model weaknesses (from S16, corpus-v4 test):
+
+- [ ] **S21. Input VAT error**: the input VAT still deviates by 19.4 %.
+- [ ] **S22. Payment matching on unseen layouts**: only 72.9 % of the payments are found
+      on test_unseen_template (89.2 % with annotation fields; the compact statement has no
+      reference column).
+- [ ] **S23. Contract issuer**: the issuer of contracts (family `contract_form`) is never
+      found (0 of 36).
+- [ ] **S24. Rejecting unknown documents**: only 81.4 % of the out-of-scope documents are
+      rejected (corpus-v3: 84.0 %), the price of the cross-family threshold (D36).
+
+Translation details:
+
+- [ ] **S25. EÜR purposes untranslated**: the 16 EÜR purposes in the hint text
+      `ExcludedNoPosition` are not translated.
+- [ ] **S26. Cut-off texts**: long texts with German terms in brackets may be cut off in
+      the document-type drop-down; check in the real window, in every language.
+- [ ] **S27. German screenshots**: regenerate them
+      (`--language de --shots review,tax-draft`).
+
+Missing app features (noted as still open under S13):
+
+- [ ] **S28. Restore from a backup** in the desktop app.
+- [ ] **S29. Edit line items** (invoice positions) in the desktop app.
+- [ ] **S30. Profile editor** in the desktop app.

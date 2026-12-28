@@ -32,6 +32,7 @@ public static class PluralRules
             Kind.Slavic => ["one", "few", "many"],
             Kind.SouthSlavic => ["one", "few", "other"],
             Kind.Polish => ["one", "few", "many"],
+            Kind.Arabic => ["zero", "one", "two", "few", "many", "other"],
             _ => ["one", "other"],
         };
 
@@ -54,6 +55,15 @@ public static class PluralRules
             Kind.Polish => abs == 1 ? "one"
             : few ? "few"
             : "many",
+            Kind.Arabic => abs switch
+            {
+                0 => "zero",
+                1 => "one",
+                2 => "two",
+                _ when mod100 is >= 3 and <= 10 => "few",
+                _ when mod100 is >= 11 and <= 99 => "many",
+                _ => "other",
+            },
             _ => abs == 1 ? "one" : "other",
         };
     }
@@ -77,6 +87,12 @@ public static class PluralRules
 
         /// <summary>Polish: one (only 1) / few / many.</summary>
         Polish,
+
+        /// <summary>
+        /// Arabic: zero (0), one (1), two (2), few (3–10, 103–110, …), many (11–99, 111–199,
+        /// …) and other (100–102, 200–202, …).
+        /// </summary>
+        Arabic,
     }
 
     private static Kind Rule(string code) =>
@@ -87,6 +103,7 @@ public static class PluralRules
             "ru" or "uk" => Kind.Slavic,
             "hbs" or "bs" or "hr" or "sr" => Kind.SouthSlavic,
             "pl" => Kind.Polish,
+            "ar" => Kind.Arabic,
             _ => Kind.OneOther,
         };
 }

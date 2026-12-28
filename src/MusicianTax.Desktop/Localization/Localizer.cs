@@ -40,9 +40,53 @@ public sealed partial class Localizer : ObservableObject
         return Format(form, [count, .. args]);
     }
 
-    /// <summary>Fills the <c>{0}</c> placeholders of a text (numbers in invariant form).</summary>
-    public static string Format(string text, params object?[] args) =>
-        string.Format(CultureInfo.InvariantCulture, text, args);
+    /// <summary>
+    /// Fills the <c>{0}</c> placeholders of a text (numbers in invariant form). In a
+    /// right-to-left language every value is a bidirectional isolate (<see cref="Isolate"/>),
+    /// so that a Latin name, a path, a number or a minus sign cannot reorder the sentence
+    /// around it.
+    /// </summary>
+    public static string Format(string text, params object?[] args)
+    {
+        ArgumentNullException.ThrowIfNull(args);
+        if (Current.Language.Format.IsRightToLeft)
+        {
+            args =
+            [
+                .. args.Select(a =>
+                    (object?)Isolate(Convert.ToString(a, CultureInfo.InvariantCulture) ?? "")
+                ),
+            ];
+        }
+
+        return string.Format(CultureInfo.InvariantCulture, text, args);
+    }
+
+    /// <summary>U+2068 FIRST STRONG ISOLATE: the direction of the value's first letter (left-to-right if it has none).</summary>
+    public const char FirstStrongIsolate = '\u2068';
+
+    /// <summary>U+2066 LEFT-TO-RIGHT ISOLATE: numbers, amounts and dates as on the German documents.</summary>
+    public const char LeftToRightIsolate = '\u2066';
+
+    /// <summary>U+2069 POP DIRECTIONAL ISOLATE: ends an isolate.</summary>
+    public const char PopDirectionalIsolate = '\u2069';
+
+    /// <summary>
+    /// <paramref name="value"/> as a first-strong isolate (Unicode bidirectional algorithm):
+    /// laid out in the direction of its first letter, independent of the text around it.
+    /// </summary>
+    public static string Isolate(string value) =>
+        FirstStrongIsolate + value + PopDirectionalIsolate;
+
+    /// <summary>
+    /// <paramref name="value"/> (a number, an amount, a date) as a left-to-right isolate in a
+    /// right-to-left language, so that <c>-12.00 €</c> keeps its minus sign in front and its
+    /// digits in order; unchanged in a left-to-right language.
+    /// </summary>
+    public static string LeftToRight(string value) =>
+        Current.Language.Format.IsRightToLeft
+            ? LeftToRightIsolate + value + PopDirectionalIsolate
+            : value;
 
     /// <summary>
     /// The text of property <paramref name="key"/> of <see cref="Texts"/>, now and after every

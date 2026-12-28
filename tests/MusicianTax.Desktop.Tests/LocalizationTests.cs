@@ -201,6 +201,30 @@ public sealed partial class LocalizationTests
         );
         Assert.Equal(["one", "few", "many"], PluralRules.Categories("ru"));
 
+        // Arabic: zero, one, two, few (n % 100 in 3..10), many (n % 100 in 11..99), other.
+        Assert.Equal(
+            [
+                "zero",
+                "one",
+                "two",
+                "few",
+                "few",
+                "many",
+                "many",
+                "other",
+                "other",
+                "other",
+                "few",
+                "many",
+                "other",
+                "few",
+            ],
+            new long[] { 0, 1, 2, 3, 10, 11, 99, 100, 101, 102, 103, 111, 1000, 1003 }.Select(n =>
+                PluralRules.Category("ar", n)
+            )
+        );
+        Assert.Equal(["zero", "one", "two", "few", "many", "other"], PluralRules.Categories("ar"));
+
         using (Lang.Use(UiLanguages.German))
         {
             Assert.Equal("1 Beleg", Localizer.Plural(UiLanguages.German.Texts.DocumentCount, 1));
@@ -215,6 +239,17 @@ public sealed partial class LocalizationTests
             Assert.Equal("1 документ", Localizer.Plural(ru, 1));
             Assert.Equal("3 документа", Localizer.Plural(ru, 3));
             Assert.Equal("16 документов", Localizer.Plural(ru, 16));
+        }
+
+        var arabic = UiLanguages.Get("ar")!;
+        using (Lang.Use(arabic))
+        {
+            var ar = arabic.Texts.DocumentCount;
+            Assert.Equal("مستند واحد", Localizer.Plural(ar, 1));
+            Assert.Equal("مستندان", Localizer.Plural(ar, 2));
+            Assert.Equal("\u20683\u2069 مستندات", Localizer.Plural(ar, 3));
+            Assert.Equal("\u206816\u2069 مستندًا", Localizer.Plural(ar, 16));
+            Assert.Equal("\u2068100\u2069 مستند", Localizer.Plural(ar, 100));
         }
 
         // A plural text read from a language file is that language's, never the English
@@ -308,6 +343,56 @@ public sealed partial class LocalizationTests
 
         // The German tax draft keeps German numbers in every interface language.
         Assert.Equal("1.234,56", Display.GermanEur(123_456));
+    }
+
+    [Fact]
+    public void Right_to_left_languages_are_marked_and_isolate_their_values()
+    {
+        foreach (var code in UiLanguages.Codes())
+        {
+            var format = Catalogue(code).Format;
+            Assert.True(
+                format.Direction is "ltr" or "rtl",
+                $"{code}: direction is {format.Direction}"
+            );
+            Assert.Equal(code == "ar", format.IsRightToLeft);
+        }
+
+        // Left to right: nothing is added.
+        Assert.Equal("Archive x opened.", Localizer.Format("Archive {0} opened.", "x"));
+        Assert.Equal("€1,234.56", Display.Money(1234.56m, "EUR"));
+
+        // Right to left: amounts, dates and percentages are left-to-right isolates (the
+        // minus sign stays in front), inserted values first-strong isolates, and the German
+        // amounts of the tax draft and the review fields stay plain.
+        using (Lang.Use(UiLanguages.Get("ar")!))
+        {
+            Assert.Equal("\u2066-1,234.56 €\u2069", Display.Money(-1234.56m, "EUR"));
+            Assert.Equal("\u206612.00 USD\u2069", Display.Money(12m, "USD"));
+            Assert.Equal("\u206628/03/2026\u2069", Display.Date(new DateOnly(2026, 3, 28)));
+            Assert.Equal("\u206642%\u2069", Display.Percent(0.42));
+            Assert.Equal("\u20660.9\u2069", Display.Decimal1(0.9));
+            Assert.Equal(
+                "\u206628/12/2026 09:05:00 UTC\u2069",
+                Display.Timestamp("2026-12-28T09:05:00Z")
+            );
+            Assert.Equal("1.234,56", Display.GermanEur(123_456));
+            Assert.Equal(
+                "تم فتح الأرشيف \u2068/home/a/Archiv\u2069.",
+                Localizer.Format(Localizer.Current.T.ArchiveOpened, "/home/a/Archiv")
+            );
+            Assert.Equal("فاتورة (Rechnung)", Display.Class("invoice"));
+            Assert.Equal(
+                "غير مؤكد: \u2068المبلغ الإجمالي\u2069",
+                Reasons.Of("low_margin:gross_total")
+            );
+        }
+
+        Assert.Equal(UiLanguages.Get("ar"), SystemLanguage.Detect(_ => null, 0x0C01)); // ar-EG
+        Assert.Equal(
+            UiLanguages.Get("ar"),
+            SystemLanguage.Detect(name => name == "LANG" ? "ar_EG.UTF-8" : null, null)
+        );
     }
 
     [Fact]
@@ -500,10 +585,23 @@ public sealed partial class LocalizationTests
                 Assert.Equal("Kein Archiv geöffnet", main.ArchiveName);
                 Assert.Equal(MainWindowViewModel.ProductName, window.Title);
 
+                Assert.Equal(Avalonia.Media.FlowDirection.LeftToRight, window.FlowDirection);
+
+                // Arabic mirrors the window at once; the German values stay left to right.
+                box.SelectedItem = main.Languages.Single(l => l.Code == "ar");
+                Ui.Settle();
+                Assert.True(Shows(window, UiLanguages.Get("ar")!.Texts.WelcomeTitle));
+                Assert.Equal(Avalonia.Media.FlowDirection.RightToLeft, window.FlowDirection);
+                Assert.Equal(
+                    Avalonia.Media.FlowDirection.RightToLeft,
+                    window.FindControl<Button>("OpenButton")!.FlowDirection
+                );
+
                 main.SelectedLanguage = UiLanguages.English;
                 Ui.Settle();
                 Assert.True(Shows(window, "Your documents, your computer"));
                 Assert.Same(main.Languages[1], box.SelectedItem);
+                Assert.Equal(Avalonia.Media.FlowDirection.LeftToRight, window.FlowDirection);
                 window.Close();
                 return Task.CompletedTask;
             },

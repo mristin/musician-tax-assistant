@@ -27,6 +27,7 @@ public static class SystemLanguage
     /// <summary>Primary language IDs of Windows (the low ten bits of a LANGID) by language code.</summary>
     private static readonly Dictionary<int, string> WindowsPrimary = new()
     {
+        [0x01] = "ar",
         [0x04] = "zh",
         [0x07] = "de",
         [0x09] = "en",

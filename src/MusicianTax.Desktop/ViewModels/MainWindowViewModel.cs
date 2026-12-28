@@ -112,6 +112,17 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IWorkspace, IDi
         }
     }
 
+    /// <summary>
+    /// The window's direction: right to left in Arabic (the layout is mirrored), else left to
+    /// right; it follows every change of language, the first-start chooser included.
+    /// </summary>
+#pragma warning disable CA1822 // An instance property: the window binds to it and is notified.
+    public Avalonia.Media.FlowDirection FlowDirection =>
+        Localizer.Current.Language.Format.IsRightToLeft
+            ? Avalonia.Media.FlowDirection.RightToLeft
+            : Avalonia.Media.FlowDirection.LeftToRight;
+#pragma warning restore CA1822
+
     /// <summary>False while the language chooser is shown.</summary>
     public bool IsUsable => !IsChoosingLanguage;
 
@@ -152,6 +163,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IWorkspace, IDi
         }
 
         OnPropertyChanged(nameof(SelectedLanguage));
+        OnPropertyChanged(nameof(FlowDirection));
         OnPropertyChanged(nameof(Status));
         OnPropertyChanged(nameof(ModelsText));
         OnPropertyChanged(nameof(ArchiveName));
