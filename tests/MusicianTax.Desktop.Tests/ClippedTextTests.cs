@@ -14,8 +14,8 @@ namespace MusicianTax.Desktop.Tests;
 
 /// <summary>
 /// No text is cut off, in any interface language, at the default and at the smallest window
-/// size: every page, the first-start language chooser, the opened drop-downs and the
-/// question before a restore. A text that
+/// size: every page, the first-start language chooser, the opened drop-downs, the line
+/// items of a document with doubts and an error, and the question before a restore. A text that
 /// must stay in a fixed width is shortened with an ellipsis and shows in full in a tooltip.
 /// Set <c>MTAX_CLIP_REPORT</c> to a file to list every finding (also the allowed ones), and
 /// <c>MTAX_CLIP_SHOTS</c> to a folder to save the window and the drop-downs per language
@@ -208,6 +208,33 @@ public sealed class ClippedTextTests(ITestOutputHelper output)
                     );
                 }
 
+                // The line items of the till receipt with doubts, an error, and the
+                // drop-downs of a line (S29); then undone.
+                var receipt = main.Review.Queue.Single(q =>
+                    main.Documents.Single(d => d.Id == q.Id).OriginalName
+                    == "doc_fh73pwa00j8qsa82t01b.pdf"
+                );
+                main.Review.Selected = receipt;
+                await main.Review.Loaded;
+                main.Review.Lines[0].Quantity = "3";
+                main.Review.Lines[1].LineTotal = "1,00";
+                main.Review.AddLineCommand.Execute(null);
+                main.Review.Lines[^1].Quantity = "x";
+                Ui.Settle();
+                // Scrolled to the end of the section: the doubts, the error and Add line.
+                window
+                    .GetVisualDescendants()
+                    .OfType<Button>()
+                    .Single(b => b.Name == "AddLineButton")
+                    .BringIntoView();
+                Ui.Settle();
+                Collect(window, $"{where} review lines", report, failures);
+                Shoot(window, shots, $"lines-{language.Code}-{width}");
+                Open(window, "LineVatBox", $"{where} review lines", report, failures, null);
+                Open(window, "LinePurposeBox", $"{where} review lines", report, failures, null);
+                main.Review.RevertCommand.Execute(null);
+                Ui.Settle();
+
                 Open(
                     window,
                     "ClassBox",
@@ -239,8 +266,12 @@ public sealed class ClippedTextTests(ITestOutputHelper output)
         string? shot
     )
     {
-        var box = window.GetVisualDescendants().OfType<ComboBox>().Single(c => c.Name == name);
-        if (!box.IsEffectivelyVisible)
+        // The first visible one (a line item has its own drop-downs).
+        var box = window
+            .GetVisualDescendants()
+            .OfType<ComboBox>()
+            .FirstOrDefault(c => c.Name == name && c.IsEffectivelyVisible);
+        if (box is null)
         {
             return;
         }

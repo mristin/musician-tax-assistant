@@ -67,6 +67,9 @@ public static class Program
           mtax archive show <dir> <id>         print a document's fields (JSON)
           mtax archive correct <dir> <id> [--set <field>=<value>]…
                                                correct header fields, mark reviewed, learn the template
+          mtax archive lines <dir> <id> [--edit <n>:<column>=<value>]… [--add <column>=<value>[;…]]… [--delete <n>]…
+                                               list line items and their doubts, or correct them (columns: description,
+                                               quantity, unit_price, vat_rate, line_total, purpose; empty value clears)
           mtax archive set-class <dir> <id> <class>
                                                set the class (e.g. of a document flagged out of scope), extract again
           mtax archive export <dir> <file.csv|file.xlsx>
@@ -166,6 +169,7 @@ public static class Program
                 "list" => ArchiveCommands.List(rest),
                 "show" => ArchiveCommands.Show(rest),
                 "correct" => ArchiveCommands.Correct(rest),
+                "lines" => ArchiveCommands.Lines(rest),
                 "set-class" => ArchiveCommands.SetClass(rest),
                 "export" => ArchiveCommands.Export(rest),
                 "backup" => ArchiveCommands.Backup(rest),

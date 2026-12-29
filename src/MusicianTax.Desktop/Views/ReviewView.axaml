@@ -167,45 +167,249 @@
           </WrapPanel>
         </StackPanel>
         <ScrollViewer>
-          <ItemsControl Name="FieldList" ItemsSource="{Binding Fields}" Margin="6,0">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="vm:FieldViewModel">
-                <Border
-                  Classes="field"
-                  Classes.attention="{Binding NeedsAttention}"
-                  Classes.selected="{Binding IsSelected}"
-                  Margin="0,1"
-                >
-                  <Grid ColumnDefinitions="150,*" RowDefinitions="Auto,Auto">
+          <StackPanel>
+            <ItemsControl Name="FieldList" ItemsSource="{Binding Fields}" Margin="6,0">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:FieldViewModel">
+                  <Border
+                    Classes="field"
+                    Classes.attention="{Binding NeedsAttention}"
+                    Classes.selected="{Binding IsSelected}"
+                    Margin="0,1"
+                  >
+                    <Grid ColumnDefinitions="150,*" RowDefinitions="Auto,Auto">
+                      <TextBlock
+                        Text="{Binding Label}"
+                        VerticalAlignment="Center"
+                        FontSize="13"
+                        TextWrapping="Wrap"
+                        Margin="0,0,6,0"
+                      />
+                      <!-- The values are the German document's: left to right in every language. -->
+                      <TextBox
+                        Grid.Column="1"
+                        FlowDirection="LeftToRight"
+                        Text="{Binding Text}"
+                        FontSize="13"
+                        MinHeight="28"
+                        Padding="6,3"
+                      />
+                      <TextBlock
+                        Grid.Row="1"
+                        Grid.Column="1"
+                        Text="{Binding Hint}"
+                        Classes="hint"
+                        FontSize="11"
+                        Margin="2,1,0,0"
+                      />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <!-- Line items (D43): one card per line, below the header fields. -->
+            <StackPanel
+              Name="LineSection"
+              IsVisible="{Binding ShowLines}"
+              Margin="6,10,6,4"
+              Spacing="4"
+            >
+              <TextBlock Classes="h2" Text="{l:Tr LineItemsTitle}" TextWrapping="Wrap" />
+              <TextBlock Classes="hint small" Text="{l:Tr LineItemsHint}" TextWrapping="Wrap" />
+              <TextBlock
+                Classes="hint small"
+                Text="{l:Tr LineItemsNone}"
+                TextWrapping="Wrap"
+                IsVisible="{Binding HasNoLines}"
+              />
+              <ItemsControl Name="LineList" ItemsSource="{Binding Lines}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:LineItemViewModel">
+                    <Border Classes="field" Classes.attention="{Binding HasError}" Margin="0,1">
+                      <Grid
+                        ColumnDefinitions="*,8,*"
+                        RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"
+                      >
+                        <TextBlock
+                          Text="{Binding NumberText}"
+                          FontWeight="SemiBold"
+                          VerticalAlignment="Center"
+                          TextWrapping="Wrap"
+                        />
+                        <Button
+                          Grid.Column="2"
+                          HorizontalAlignment="Right"
+                          Content="{l:Tr LineDelete}"
+                          FontSize="12"
+                          Padding="8,2"
+                          Command="{Binding $parent[ItemsControl].((vm:ReviewViewModel)DataContext).DeleteLineCommand}"
+                          CommandParameter="{Binding}"
+                        />
+                        <TextBlock
+                          Grid.Row="1"
+                          Grid.ColumnSpan="3"
+                          Classes="hint"
+                          FontSize="11"
+                          Text="{l:Tr LineDescription}"
+                          TextWrapping="Wrap"
+                          Margin="0,4,0,1"
+                        />
+                        <!-- The values are the German document's: left to right in every language. -->
+                        <TextBox
+                          Grid.Row="2"
+                          Grid.ColumnSpan="3"
+                          FlowDirection="LeftToRight"
+                          Text="{Binding Description}"
+                          FontSize="13"
+                          MinHeight="32"
+                          VerticalContentAlignment="Center"
+                          Padding="6,3"
+                        />
+                        <TextBlock
+                          Grid.Row="3"
+                          Classes="hint"
+                          FontSize="11"
+                          Text="{l:Tr LineQuantity}"
+                          TextWrapping="Wrap"
+                          Margin="0,4,0,1"
+                        />
+                        <TextBlock
+                          Grid.Row="3"
+                          Grid.Column="2"
+                          Classes="hint"
+                          FontSize="11"
+                          Text="{l:Tr LineUnitPrice}"
+                          TextWrapping="Wrap"
+                          Margin="0,4,0,1"
+                        />
+                        <TextBox
+                          Grid.Row="4"
+                          FlowDirection="LeftToRight"
+                          Text="{Binding Quantity}"
+                          FontSize="13"
+                          MinHeight="32"
+                          VerticalContentAlignment="Center"
+                          Padding="6,3"
+                        />
+                        <TextBox
+                          Grid.Row="4"
+                          Grid.Column="2"
+                          FlowDirection="LeftToRight"
+                          Text="{Binding UnitPrice}"
+                          FontSize="13"
+                          MinHeight="32"
+                          VerticalContentAlignment="Center"
+                          Padding="6,3"
+                        />
+                        <TextBlock
+                          Grid.Row="5"
+                          Classes="hint"
+                          FontSize="11"
+                          Text="{l:Tr LineVatRate}"
+                          TextWrapping="Wrap"
+                          Margin="0,4,0,1"
+                        />
+                        <TextBlock
+                          Grid.Row="5"
+                          Grid.Column="2"
+                          Classes="hint"
+                          FontSize="11"
+                          Text="{l:Tr LineTotal}"
+                          TextWrapping="Wrap"
+                          Margin="0,4,0,1"
+                        />
+                        <ComboBox
+                          Name="LineVatBox"
+                          Grid.Row="6"
+                          ItemsSource="{Binding VatRates}"
+                          SelectedItem="{Binding VatRate}"
+                          HorizontalAlignment="Stretch"
+                          FontSize="13"
+                        >
+                          <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:LineOption">
+                              <TextBlock Text="{Binding Label}" TextWrapping="Wrap" />
+                            </DataTemplate>
+                          </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <TextBox
+                          Grid.Row="6"
+                          Grid.Column="2"
+                          FlowDirection="LeftToRight"
+                          Text="{Binding LineTotal}"
+                          FontSize="13"
+                          MinHeight="32"
+                          VerticalContentAlignment="Center"
+                          Padding="6,3"
+                        />
+                        <TextBlock
+                          Grid.Row="7"
+                          Grid.ColumnSpan="3"
+                          Classes="hint"
+                          FontSize="11"
+                          Text="{l:Tr LinePurpose}"
+                          TextWrapping="Wrap"
+                          Margin="0,4,0,1"
+                        />
+                        <!-- Purpose names are long with their German terms: they wrap. -->
+                        <ComboBox
+                          Name="LinePurposeBox"
+                          Grid.Row="8"
+                          Grid.ColumnSpan="3"
+                          ItemsSource="{Binding Purposes}"
+                          SelectedItem="{Binding Purpose}"
+                          HorizontalAlignment="Stretch"
+                          FontSize="13"
+                        >
+                          <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:LineOption">
+                              <TextBlock Text="{Binding Label}" TextWrapping="Wrap" />
+                            </DataTemplate>
+                          </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <TextBlock
+                          Grid.Row="9"
+                          Grid.ColumnSpan="3"
+                          Text="{Binding Error}"
+                          IsVisible="{Binding HasError}"
+                          Foreground="#B3261E"
+                          FontSize="12"
+                          TextWrapping="Wrap"
+                          Margin="0,4,0,0"
+                        />
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <ItemsControl ItemsSource="{Binding LineWarnings}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="x:String">
                     <TextBlock
-                      Text="{Binding Label}"
-                      VerticalAlignment="Center"
-                      FontSize="13"
+                      Text="{Binding StringFormat='• {0}'}"
+                      Foreground="#9A5B00"
+                      FontSize="12"
                       TextWrapping="Wrap"
-                      Margin="0,0,6,0"
                     />
-                    <!-- The values are the German document's: left to right in every language. -->
-                    <TextBox
-                      Grid.Column="1"
-                      FlowDirection="LeftToRight"
-                      Text="{Binding Text}"
-                      FontSize="13"
-                      MinHeight="28"
-                      Padding="6,3"
-                    />
-                    <TextBlock
-                      Grid.Row="1"
-                      Grid.Column="1"
-                      Text="{Binding Hint}"
-                      Classes="hint"
-                      FontSize="11"
-                      Margin="2,1,0,0"
-                    />
-                  </Grid>
-                </Border>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock
+                Text="{Binding LineErrorText}"
+                IsVisible="{Binding HasLineErrors}"
+                Foreground="#B3261E"
+                FontSize="12"
+                TextWrapping="Wrap"
+              />
+              <WrapPanel ItemSpacing="8" LineSpacing="6">
+                <Button
+                  Name="AddLineButton"
+                  Content="{l:Tr LineAdd}"
+                  Command="{Binding AddLineCommand}"
+                />
+              </WrapPanel>
+            </StackPanel>
+          </StackPanel>
         </ScrollViewer>
       </DockPanel>
     </Border>

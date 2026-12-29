@@ -31,3 +31,4 @@ D1–D15 are in DESIGN.md §10. Later decisions are one file each.
 | D40 | Names next to a party label are read by a decoder rule when the tagger finds none | [0040-party-label-rows.md](0040-party-label-rows.md) |
 | D41 | A document without an amount is out of scope; out-of-scope kinds for tuning in calibration | [0041-amount-rule-and-tuning-unknowns.md](0041-amount-rule-and-tuning-unknowns.md) |
 | D42 | A restore is verified first, staged next to the target and swapped in by renaming; a replaced archive is kept | [0042-verified-staged-restore.md](0042-verified-staged-restore.md) |
+| D43 | Line items are corrected like header fields; a purpose per line splits a document in the tax draft | [0043-line-item-corrections.md](0043-line-item-corrections.md) |

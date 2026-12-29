@@ -138,7 +138,8 @@ public static class ArchivePayments
                                 fact?.Matched ?? false
                             ),
                         Reverses: Subtypes.Reverses(c.Subtype.Value),
-                        PaidEur: fact?.PaidEur
+                        PaidEur: fact?.PaidEur,
+                        Lines: LineItemCorrections.DraftLines(d)
                     );
                 }),
         ];

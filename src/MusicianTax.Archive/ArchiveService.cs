@@ -216,10 +216,18 @@ public sealed class ArchiveService(
     }
 
     /// <summary>
-    /// Applies corrections to header fields, marks the document reviewed, learns or updates
-    /// its template and renames its named copy. Every change goes to the audit log.
+    /// Applies corrections to header fields and, when <paramref name="lines"/> is given, to
+    /// the line items (the whole new table, D43), marks the document reviewed, learns or
+    /// updates its template and renames its named copy. Every change goes to the audit log;
+    /// the extraction stays as read. A line that cannot be saved (see
+    /// <see cref="LineItemError"/>) throws an <see cref="ArgumentException"/> and changes
+    /// nothing.
     /// </summary>
-    public DocumentRow Correct(long id, IReadOnlyList<(string Field, string Text)> changes)
+    public DocumentRow Correct(
+        long id,
+        IReadOnlyList<(string Field, string Text)> changes,
+        IReadOnlyList<LineItemInput>? lines = null
+    )
     {
         var row = store.Document(id) ?? throw new ArgumentException($"No document {id}.");
         var doc = JsonSerializer.Deserialize<IngestedDocument>(row.IngestedJson, Json.Compact)!;
@@ -246,6 +254,24 @@ public sealed class ArchiveService(
             );
         }
 
+        var linePurposes = row.LinePurposesJson;
+        var lineDetail = "";
+        if (lines is not null)
+        {
+            var result = LineItemCorrections.Apply(fields, row.LinePurposes, lines, graph);
+            if (result.Errors.Count > 0)
+            {
+                throw new ArgumentException(
+                    string.Join("; ", result.Errors.Select(e => e.Message)) + "."
+                );
+            }
+
+            fields = result.Fields;
+            linePurposes = JsonSerializer.Serialize(result.Purposes, Json.Compact);
+            lineDetail =
+                $",\"lines\":[{string.Join(",", result.Changes)}],\"line_warnings\":[{string.Join(",", result.Warnings.Select(w => Quote(w.Message)))}]";
+        }
+
         var existing = row.TemplateId is null
             ? null
             : store.Templates().FirstOrDefault(t => t.Id == row.TemplateId);
@@ -261,6 +287,7 @@ public sealed class ArchiveService(
         var updated = row with
         {
             FieldsJson = Text(fields),
+            LinePurposesJson = linePurposes,
             Reviewed = true,
             TemplateId = template.Id,
             Risk = 0,
@@ -269,7 +296,7 @@ public sealed class ArchiveService(
         store.Update(
             updated,
             "corrected",
-            $"{{\"changes\":[{string.Join(",", details)}],\"template\":{Quote(template.Id + "@" + template.Version.ToString(CultureInfo.InvariantCulture))}}}"
+            $"{{\"changes\":[{string.Join(",", details)}]{lineDetail},\"template\":{Quote(template.Id + "@" + template.Version.ToString(CultureInfo.InvariantCulture))}}}"
         );
         return store.Document(id)!;
     }
@@ -342,6 +369,8 @@ public sealed class ArchiveService(
                 FieldsJson = Text(checks.Fields),
                 Risk = Risk(inScope, extraction, checks),
                 TemplateId = null,
+                // The lines were read again: corrections of the old ones no longer apply.
+                LinePurposesJson = null,
             };
         }
 

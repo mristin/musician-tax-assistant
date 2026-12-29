@@ -27,6 +27,8 @@ public enum PaymentStatus
 /// reconciliation and is preferred over <c>DocumentDate</c>. <c>Reverses</c> marks a
 /// cancellation (Storno), which is subtracted however its amounts are printed.
 /// <c>PaidEur</c> is the EUR amount booked for a foreign-currency document, when known.
+/// <c>Lines</c> are the document's line items when the user corrected them (D43); the
+/// document is then split over their purposes and VAT rates.
 /// </summary>
 public sealed record DraftItem(
     string Id,
@@ -41,7 +43,8 @@ public sealed record DraftItem(
     string Group,
     PaymentStatus Payment = PaymentStatus.Unknown,
     bool Reverses = false,
-    Money? PaidEur = null
+    Money? PaidEur = null,
+    IReadOnlyList<DraftLine>? Lines = null
 );
 
 /// <summary>Builds tax drafts (DESIGN.md §7.11.2). Pure: no I/O, no clock.</summary>
@@ -141,16 +144,43 @@ public static class TaxDraftBuilder
                     $"amount in {amounts.Value.Currency.Code} (no exchange rate for {date.Value:yyyy-MM-dd}: run mtax fx fetch)";
             }
 
-            var position = mapping.Positions.FirstOrDefault(p =>
-                p.Direction == item.Direction
-                && item.Purpose is not null
-                && p.Purposes.Contains(item.Purpose)
-            );
-            if (reason is null && position is null)
+            TaxPosition? PositionOf(string? purpose) =>
+                mapping.Positions.FirstOrDefault(p =>
+                    p.Direction == item.Direction
+                    && purpose is not null
+                    && p.Purposes.Contains(purpose)
+                );
+
+            // The document as one share, or split over the purposes and rates of the line
+            // items the user corrected (D43).
+            IReadOnlyList<DraftPart> parts =
+            [
+                new DraftPart(item.Purpose, null, amounts?.Net ?? 0, amounts?.Vat ?? 0),
+            ];
+            if (reason is null && item.Lines is { Count: > 0 } lines)
             {
-                reason = item.Purpose is null or "mixed"
-                    ? "mixed or unknown purpose (split by hand)"
-                    : $"no position for {item.Purpose}";
+                parts = LineSplit.Split(
+                    lines,
+                    item.Purpose,
+                    item.Net,
+                    item.Gross,
+                    amounts!.Value.Net,
+                    amounts.Value.Vat,
+                    out var mismatch
+                );
+                if (mismatch)
+                {
+                    warnings.Add($"lines_mismatch:{item.Id}");
+                }
+            }
+
+            if (reason is null && parts.Any(p => p.Purpose is null or "mixed" or "unknown"))
+            {
+                reason = "mixed or unknown purpose (split by hand)";
+            }
+            else if (reason is null && parts.All(p => PositionOf(p.Purpose) is null))
+            {
+                reason = $"no position for {parts[0].Purpose}";
             }
 
             if (reason is not null)
@@ -159,7 +189,7 @@ public static class TaxDraftBuilder
                 continue;
             }
 
-            var (net, tax, gross, currency, vatKnown, conversion) = amounts!.Value;
+            var (_, _, _, _, vatKnown, conversion) = amounts!.Value;
             if (item.PaymentDate is null)
             {
                 byDocument.Add(item.Id);
@@ -170,30 +200,47 @@ public static class TaxDraftBuilder
                 warnings.Add($"vat_unknown:{item.Id}");
             }
 
-            var t = totals[position!.Key];
-            t.Docs.Add(item.Id);
-            totals[position.Key] = (t.Net + net, t.Vat + tax, t.Gross + gross, t.Docs);
-            var side = item.Direction == "income" ? "output" : "input";
-            var rate =
-                !vatKnown ? "unknown"
-                : tax == 0 ? "0%"
-                : Math.Abs((decimal)tax - (net * 0.19m)) <= 1 + (Math.Abs(net) / 1000m) ? "19%"
-                : Math.Abs((decimal)tax - (net * 0.07m)) <= 1 + (Math.Abs(net) / 1000m) ? "7%"
-                : "mixed";
-            var v = vat.GetValueOrDefault((side, rate));
-            vat[(side, rate)] = (v.Net + net, v.Vat + tax);
-            contributions.Add(
-                new TaxContribution(
-                    item.Id,
-                    position.Key,
-                    date!.Value,
-                    net,
-                    tax,
-                    gross,
-                    rate,
-                    conversion
-                )
-            );
+            foreach (var part in parts)
+            {
+                if (PositionOf(part.Purpose) is not { } position)
+                {
+                    // A line for a purpose without a position (private, say) is left out.
+                    warnings.Add($"line_no_position:{item.Id}:{part.Purpose}");
+                    continue;
+                }
+
+                var (net, tax) = (part.Net, part.Vat);
+                var gross = net + tax;
+                var t = totals[position.Key];
+                if (!t.Docs.Contains(item.Id))
+                {
+                    t.Docs.Add(item.Id);
+                }
+
+                totals[position.Key] = (t.Net + net, t.Vat + tax, t.Gross + gross, t.Docs);
+                var side = item.Direction == "income" ? "output" : "input";
+                var rate =
+                    !vatKnown ? "unknown"
+                    : part.Rate is { } printed ? printed
+                    : tax == 0 ? "0%"
+                    : Math.Abs((decimal)tax - (net * 0.19m)) <= 1 + (Math.Abs(net) / 1000m) ? "19%"
+                    : Math.Abs((decimal)tax - (net * 0.07m)) <= 1 + (Math.Abs(net) / 1000m) ? "7%"
+                    : "mixed";
+                var v = vat.GetValueOrDefault((side, rate));
+                vat[(side, rate)] = (v.Net + net, v.Vat + tax);
+                contributions.Add(
+                    new TaxContribution(
+                        item.Id,
+                        position.Key,
+                        date!.Value,
+                        net,
+                        tax,
+                        gross,
+                        rate,
+                        conversion
+                    )
+                );
+            }
         }
 
         return new TaxDraft

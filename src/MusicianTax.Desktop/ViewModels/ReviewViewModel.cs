@@ -1,11 +1,14 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MusicianTax.Archive;
+using MusicianTax.Desktop.Localization;
 using MusicianTax.Desktop.Services;
 using MusicianTax.Extraction;
 using MusicianTax.Schema;
+using MusicianTax.Tax;
 
 namespace MusicianTax.Desktop.ViewModels;
 
@@ -23,6 +26,8 @@ public sealed class ClassOption(string key) : ViewModelBase
 /// The review queue (DESIGN.md §7.9.3): unreviewed documents by calibrated risk, riskiest
 /// first; the selected document drawn next to its extracted fields, which can be corrected.
 /// Confirming saves the corrections, marks the document reviewed and teaches its template.
+/// The line items (D43) can be edited, added and deleted below the fields; they are saved
+/// with the other corrections.
 /// </summary>
 public sealed partial class ReviewViewModel(IWorkspace workspace) : ViewModelBase
 {
@@ -65,6 +70,49 @@ public sealed partial class ReviewViewModel(IWorkspace workspace) : ViewModelBas
     /// <summary>Set while a document is put on screen, so that showing its class does not change it.</summary>
     private bool _showing;
 
+    /// <summary>Whether the document can have line items (an evidence class) or has some.</summary>
+    [ObservableProperty]
+    private bool _showLines;
+
+    [ObservableProperty]
+    private IReadOnlyList<string> _lineWarnings = [];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LineErrorText))]
+    [NotifyCanExecuteChangedFor(nameof(ConfirmCommand))]
+    private bool _hasLineErrors;
+
+    /// <summary>The line items of the selected document, as edited.</summary>
+    public ObservableCollection<LineItemViewModel> Lines { get; } = [];
+
+    /// <summary>The VAT rates a line can have: the German ones and none.</summary>
+    public IReadOnlyList<LineOption> VatRateOptions { get; } =
+    [
+        new("19 %", () => Display.Percent(0.19)),
+        new("7 %", () => Display.Percent(0.07)),
+        new("0 %", () => Display.Percent(0)),
+        new("", () => Localizer.Current.T.LineVatNone),
+    ];
+
+    /// <summary>The purposes a line can have; the first is the document's own.</summary>
+    public IReadOnlyList<LineOption> PurposeOptions { get; } =
+    [
+        new(null, () => Localizer.Current.T.LinePurposeDocument),
+        .. LineItemCorrections.Purposes.Select(p => new LineOption(p, () => Display.Purpose(p))),
+    ];
+
+    public bool HasNoLines => ShowLines && Lines.Count == 0;
+
+    public string LineErrorText => HasLineErrors ? T.LineErrorsBlock : "";
+
+    /// <summary>Whether a line was edited, added or deleted.</summary>
+    public bool LinesChanged =>
+        _shown is { } shown
+        && (
+            Lines.Count != shown.Detail.Row.Fields.LineItems.Count
+            || Lines.Select((l, i) => l.Source != i || l.IsChanged).Any(c => c)
+        );
+
     public IReadOnlyList<ClassOption> ClassOptions { get; } =
     [.. ArchiveService.Classes.Select(c => new ClassOption(c))];
 
@@ -100,10 +148,27 @@ public sealed partial class ReviewViewModel(IWorkspace workspace) : ViewModelBas
             field.Relocalize();
         }
 
+        foreach (var option in VatRateOptions.Concat(PurposeOptions))
+        {
+            option.Relocalize();
+        }
+
+        foreach (var line in Lines)
+        {
+            line.Relocalize();
+            foreach (var option in line.VatRates.Except(VatRateOptions))
+            {
+                option.Relocalize();
+            }
+        }
+
         if (_shown is { } shown)
         {
             ShowTexts(shown);
+            CheckLines();
         }
+
+        OnPropertyChanged(nameof(LineErrorText));
     }
 
     /// <summary>Takes the documents as read; keeps (or sets) the selection.</summary>
@@ -209,6 +274,8 @@ public sealed partial class ReviewViewModel(IWorkspace workspace) : ViewModelBas
         _shown = null;
         Pages.Clear();
         Fields.Clear();
+        SetLines([]);
+        ShowLines = false;
         Title = Summary = RiskText = TablesText = NoPreview = "";
         Reasons = [];
     }
@@ -300,6 +367,23 @@ public sealed partial class ReviewViewModel(IWorkspace workspace) : ViewModelBas
             );
         }
 
+        var purposes = row.LinePurposes;
+        SetLines([
+            .. row.Fields.LineItems.Select(
+                (l, i) =>
+                    new LineItemViewModel(
+                        i,
+                        l,
+                        purposes is not null && i < purposes.Count ? purposes[i] : null,
+                        VatRateOptions,
+                        PurposeOptions
+                    )
+            ),
+        ]);
+        ShowLines =
+            TaxDraftBuilder.EvidenceClasses.Contains(row.Class) || row.Fields.LineItems.Count > 0;
+        OnPropertyChanged(nameof(HasNoLines));
+
         Pages.Clear();
         foreach (var (page, i) in detail.Pages.Select((p, i) => (p, i)))
         {
@@ -307,6 +391,7 @@ public sealed partial class ReviewViewModel(IWorkspace workspace) : ViewModelBas
         }
 
         ShowTexts(_shown);
+        CheckLines();
         SelectedField = Fields.FirstOrDefault(x => x.NeedsAttention) ?? Fields.FirstOrDefault();
         UpdateHighlights();
     }
@@ -385,8 +470,132 @@ public sealed partial class ReviewViewModel(IWorkspace workspace) : ViewModelBas
 
     private bool CanAct() => Selected is not null;
 
-    /// <summary>Saves the corrections, marks the document reviewed and moves on to the next one.</summary>
+    private bool CanConfirm() => Selected is not null && !HasLineErrors;
+
+    /// <summary>Replaces the lines on screen, following their edits.</summary>
+    private void SetLines(IReadOnlyList<LineItemViewModel> lines)
+    {
+        foreach (var line in Lines)
+        {
+            line.PropertyChanged -= OnLineChanged;
+        }
+
+        Lines.Clear();
+        foreach (var line in lines)
+        {
+            Lines.Add(line);
+            line.PropertyChanged += OnLineChanged;
+        }
+
+        Renumber();
+    }
+
+    private void Renumber()
+    {
+        for (var i = 0; i < Lines.Count; i++)
+        {
+            Lines[i].Number = i + 1;
+        }
+
+        OnPropertyChanged(nameof(HasNoLines));
+    }
+
+    private void OnLineChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (
+            e.PropertyName
+            is nameof(LineItemViewModel.Description)
+                or nameof(LineItemViewModel.Quantity)
+                or nameof(LineItemViewModel.UnitPrice)
+                or nameof(LineItemViewModel.VatRate)
+                or nameof(LineItemViewModel.LineTotal)
+                or nameof(LineItemViewModel.Purpose)
+        )
+        {
+            CheckLines();
+        }
+    }
+
+    /// <summary>The lines as the correction would save them: errors per line and the doubts.</summary>
+    private LineItemResult? CheckLines()
+    {
+        if (_shown is not { } shown)
+        {
+            LineWarnings = [];
+            HasLineErrors = false;
+            return null;
+        }
+
+        var row = shown.Detail.Row;
+        var result = LineItemCorrections.Apply(
+            row.Fields,
+            row.LinePurposes,
+            [.. Lines.Select(l => l.Input)]
+        );
+        foreach (var (line, i) in Lines.Select((l, i) => (l, i)))
+        {
+            line.Error = string.Join(
+                "\n",
+                result.Errors.Where(e => e.Line == i + 1).Select(LineError).Distinct()
+            );
+        }
+
+        HasLineErrors = result.Errors.Count > 0;
+        LineWarnings = [.. result.Warnings.Select(LineWarning)];
+        return result;
+    }
+
+    private static string Column(string column) =>
+        column switch
+        {
+            LineColumns.Description => T.LineDescription,
+            LineColumns.Quantity => T.LineQuantity,
+            LineColumns.UnitPrice => T.LineUnitPrice,
+            LineColumns.VatRate => T.LineVatRate,
+            LineColumns.LineTotal => T.LineTotal,
+            _ => T.LinePurpose,
+        };
+
+    private static string LineError(LineItemError e) =>
+        e.Code == "no_total" ? T.LineErrorNoTotal : F(T.LineErrorInvalid, Column(e.Column), e.Text);
+
+    private static string LineWarning(LineItemWarning w)
+    {
+        static string M(Money? m) => m is { } x ? Display.Money(x) : "–";
+        return w.Code switch
+        {
+            "line_product" => F(T.LineWarningProduct, w.Line, M(w.Expected), M(w.Value)),
+            "lines_sum" => F(T.LineWarningSum, M(w.Value), M(w.Expected), M(w.Other)),
+            "lines_vat" => F(T.LineWarningVat, M(w.Value), M(w.Expected)),
+            _ => F(T.LineWarningNoTotal, w.Line),
+        };
+    }
+
+    /// <summary>Adds an empty line at the end.</summary>
     [RelayCommand(CanExecute = nameof(CanAct))]
+    private void AddLine()
+    {
+        var line = new LineItemViewModel(null, null, null, VatRateOptions, PurposeOptions);
+        line.PropertyChanged += OnLineChanged;
+        Lines.Add(line);
+        Renumber();
+        CheckLines();
+    }
+
+    /// <summary>Removes a line (saved only on confirming; undo brings it back).</summary>
+    [RelayCommand]
+    private void DeleteLine(LineItemViewModel? line)
+    {
+        if (line is not null && Lines.Remove(line))
+        {
+            line.PropertyChanged -= OnLineChanged;
+            Renumber();
+            CheckLines();
+        }
+    }
+
+    /// <summary>Saves the corrections, marks the document reviewed and moves on to the next one.</summary>
+    [RelayCommand(CanExecute = nameof(CanConfirm))]
     private async Task ConfirmAsync()
     {
         if (Selected is not { } item)
@@ -395,14 +604,22 @@ public sealed partial class ReviewViewModel(IWorkspace workspace) : ViewModelBas
         }
 
         var changes = Fields.Select(f => f.Change).OfType<(string, string)>().ToList();
+        IReadOnlyList<LineItemInput>? lines = null;
+        var lineChanges = 0;
+        if (LinesChanged && CheckLines() is { } preview)
+        {
+            lines = [.. Lines.Select(l => l.Input)];
+            lineChanges = preview.Changes.Count;
+        }
+
         var next = NextAfter(item);
         var ok = await workspace.RunAsync(
-            changes.Count == 0 ? T.BusyConfirming : T.BusySavingCorrections,
-            s => s.Run(x => x.Service.Correct(item.Id, changes))
+            changes.Count + lineChanges == 0 ? T.BusyConfirming : T.BusySavingCorrections,
+            s => s.Run(x => x.Service.Correct(item.Id, changes, lines))
         );
         if (ok)
         {
-            var count = changes.Count;
+            var count = changes.Count + lineChanges;
             workspace.Report(() =>
                 count == 0 ? F(T.Confirmed, item.Id) : F(T.Corrected, item.Id, count)
             );
@@ -434,6 +651,33 @@ public sealed partial class ReviewViewModel(IWorkspace workspace) : ViewModelBas
         foreach (var f in Fields)
         {
             f.Revert();
+        }
+
+        if (_shown is { } shown)
+        {
+            var row = shown.Detail.Row;
+            var kept = Lines.Where(l => !l.IsNew).ToDictionary(l => l.Source!.Value);
+            var purposes = row.LinePurposes;
+            SetLines([
+                .. row.Fields.LineItems.Select(
+                    (l, i) =>
+                        kept.TryGetValue(i, out var line)
+                            ? line
+                            : new LineItemViewModel(
+                                i,
+                                l,
+                                purposes is not null && i < purposes.Count ? purposes[i] : null,
+                                VatRateOptions,
+                                PurposeOptions
+                            )
+                ),
+            ]);
+            foreach (var line in Lines)
+            {
+                line.Revert();
+            }
+
+            CheckLines();
         }
     }
 }

@@ -46,8 +46,23 @@ public sealed record DocumentRow
 
     public required string Fingerprint { get; init; }
 
+    /// <summary>
+    /// One purpose (or null: the document's) per line item, as a JSON array; null when the
+    /// user has not corrected the line items (D43).
+    /// </summary>
+    public string? LinePurposesJson { get; init; }
+
     public DocumentFields Fields =>
         System.Text.Json.JsonSerializer.Deserialize<DocumentFields>(FieldsJson, Json.Compact)!;
+
+    /// <summary>The purposes of the corrected line items, or null if they were never corrected.</summary>
+    public IReadOnlyList<string?>? LinePurposes =>
+        LinePurposesJson is null
+            ? null
+            : System.Text.Json.JsonSerializer.Deserialize<List<string?>>(
+                LinePurposesJson,
+                Json.Compact
+            );
 }
 
 /// <summary>One entry of the audit log.</summary>
@@ -235,6 +250,7 @@ public sealed partial class ArchiveStore : IDisposable
         "constraints_json",
         "fields_json",
         "fingerprint",
+        "line_purposes_json",
     ];
 
     private static void Bind(SqliteCommand cmd, DocumentRow d)
@@ -259,6 +275,7 @@ public sealed partial class ArchiveStore : IDisposable
             d.ConstraintsJson,
             d.FieldsJson,
             d.Fingerprint,
+            d.LinePurposesJson,
         ];
         for (var i = 0; i < Columns.Length; i++)
         {
@@ -320,6 +337,7 @@ public sealed partial class ArchiveStore : IDisposable
             ConstraintsJson = r.GetString(16),
             FieldsJson = r.GetString(17),
             Fingerprint = r.GetString(18),
+            LinePurposesJson = r.IsDBNull(19) ? null : r.GetString(19),
         };
 
     private List<DocumentRow> Query(string where, Action<SqliteCommand>? bind = null)

@@ -1515,6 +1515,18 @@ stores the value with that evidence (none if not found). The document becomes re
 its template is learned or updated (§7.7.2, new version). The named copy is renamed.
 Every change (before, after, evidence found) goes to the audit log.
 
+Line items (D43): `mtax archive lines <dir> <id> [--edit <n>:<column>=<value>]… [--add
+<column>=<value>[;…]]… [--delete <n>]…` and the review page edit, add and delete lines. The
+whole new table is saved like a header correction: untouched values keep their evidence,
+typed ones are parsed (German amounts, a rate with or without `%`) and searched on the
+page; the extraction stays as read; one audit entry lists every added, edited (before and
+after) and deleted line. Errors block saving (unparsable values; a VAT rate other than 0,
+7 or 19 % on a euro document; an added or edited line without a total). Warnings do not:
+quantity × unit price ≠ line total, the lines' sum matches neither net nor gross total, the
+VAT the lines carry at their rates ≠ the document's VAT. An optional purpose per line is
+stored in `documents.line_purposes_json` (migration 0002; NULL until lines are saved,
+reset when a new class reads the lines again).
+
 #### 7.10.6 Backup and restore
 
 `backup` writes a zip with a consistent copy of the database (SQLite online backup), the
@@ -1535,14 +1547,15 @@ never a part; on any failure the staging folder is deleted. Refusals are a
 
 #### 7.10.7 CLI
 
-`mtax archive init | add | list [--by-risk] | show | correct | set-class | export | backup | restore | audit`.
+`mtax archive init | add | list [--by-risk] | show | correct | lines | set-class | export | backup | restore | audit`.
 
 #### 7.10.8 Desktop application
 
 Date: 2026-12-28 (D34). Avalonia with CommunityToolkit.Mvvm; views and view models only,
 on `ArchiveService`. Open or create an archive (a folder), import files, a review queue by
 risk with the page and its marked values next to the editable fields, the class decision
-for documents flagged out of scope, payments from reconciliation, the tax draft (reviewed
+for documents flagged out of scope, the line items (edit, add, delete, a purpose per
+line, warnings when they do not add up; D43), payments from reconciliation, the tax draft (reviewed
 documents, dated by payments, marked as a draft), the audit log, export, backup and
 restore from a backup (§7.10.6; the open archive is closed before it is replaced and
 opened again if the restore fails). `mtax-desktop [--models <dir>] [--mapping <file>] [--no-ocr] [<archive>]`.
@@ -1577,6 +1590,13 @@ latter documents are listed. Net and VAT are completed from gross where two of t
 counts with VAT unknown (warning). VAT is summed by side (output, input) and inferred
 rate (19 %, 7 %, 0 %, mixed). Amounts are taken as absolute values, so credit notes and
 cancellations are not yet subtracted (open).
+A document whose line items the user corrected (D43) is split over its lines' purposes
+(a line without one takes the document's) and VAT rates: the counted net and VAT are shared
+in proportion to the lines (net by the lines' net amounts, VAT by the VAT each line carries
+when every line has a rate, whose rates then label the VAT rows), rounded so that the shares
+add up to the document's totals. A share without a position (private) is left out with a
+warning; lines that match neither total split in proportion with a warning. Extracted lines
+that nobody corrected are not used.
 
 #### 7.11.3 Evaluation (`mtax tax eval`)
 

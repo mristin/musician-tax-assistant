@@ -1,5 +1,6 @@
 using System.Globalization;
 using MusicianTax.Archive;
+using MusicianTax.Schema;
 
 namespace MusicianTax.Cli;
 
@@ -85,6 +86,106 @@ internal static class ArchiveCommands
                 .ToList();
             var d = service.Correct(id, changes);
             Console.WriteLine($"{d.Id}: reviewed, template {d.TemplateId} → {d.NamedPath}");
+            return 0;
+        });
+
+    /// <summary>
+    /// Lists a document's line items with their doubts or, with <c>--edit</c>, <c>--add</c>
+    /// and <c>--delete</c>, corrects them (D43): the document becomes reviewed like after
+    /// <c>correct</c>. Lines are numbered from 1 as listed; added lines go to the end.
+    /// </summary>
+    public static int Lines(Args a) => WithService(a, a.Positional(0), (store, service) =>
+        {
+            var id = long.Parse(a.Positional(1), CultureInfo.InvariantCulture);
+            var row = store.Document(id) ?? throw new UsageException("No such document.");
+            var count = row.Fields.LineItems.Count;
+            static (string Column, string Text) Pair(string s)
+            {
+                var p = s.Split('=', 2);
+                var columns = LineColumns.Values.Append(LineColumns.Purpose);
+                return p.Length == 2 && columns.Contains(p[0])
+                    ? (p[0], p[1])
+                    : throw new UsageException(
+                        $"Expected <column>=<value> with a column of {string.Join(", ", columns)}: {s}"
+                    );
+            }
+
+            int Number(string s) =>
+                int.TryParse(s, NumberStyles.None, CultureInfo.InvariantCulture, out var n)
+                && n >= 1
+                && n <= count
+                    ? n - 1
+                    : throw new UsageException($"No line {s} (the document has {count}).");
+
+            var edits = a.All("--edit");
+            var adds = a.All("--add");
+            var deletes = a.All("--delete").Select(Number).ToHashSet();
+            if (edits.Count + adds.Count + deletes.Count > 0)
+            {
+                var inputs = Enumerable
+                    .Range(0, count)
+                    .Select(i => new LineItemInput
+                    {
+                        Source = i,
+                        Purpose = row.LinePurposes is { } p && i < p.Count ? p[i] : null,
+                    })
+                    .ToList();
+                foreach (var edit in edits)
+                {
+                    var colon = edit.IndexOf(':', StringComparison.Ordinal);
+                    if (colon < 0)
+                    {
+                        throw new UsageException("--edit <line>:<column>=<value>");
+                    }
+
+                    var line = Number(edit[..colon]);
+                    var (column, text) = Pair(edit[(colon + 1)..]);
+                    inputs[line] = inputs[line].With(column, text);
+                }
+
+                inputs = [.. inputs.Where(i => !deletes.Contains(i.Source!.Value))];
+                foreach (var add in adds)
+                {
+                    inputs.Add(
+                        add.Split(';', StringSplitOptions.RemoveEmptyEntries)
+                            .Select(Pair)
+                            .Aggregate(new LineItemInput(), (x, p) => x.With(p.Column, p.Text))
+                    );
+                }
+
+                var preview = LineItemCorrections.Apply(row.Fields, row.LinePurposes, inputs);
+                if (preview.Errors.Count > 0)
+                {
+                    foreach (var e in preview.Errors)
+                    {
+                        Console.Error.WriteLine(e.Message);
+                    }
+
+                    return 1;
+                }
+
+                row = service.Correct(id, [], inputs);
+                Console.WriteLine($"{row.Id}: line items corrected, reviewed → {row.NamedPath}");
+            }
+
+            var purposes = row.LinePurposes;
+            foreach (var (l, i) in row.Fields.LineItems.Select((l, i) => (l, i)))
+            {
+                static string T<TV>(FieldValue<TV> v) =>
+                    v is FieldValue<TV>.Present p
+                        ? (p.VisibleText.Length > 0 ? p.VisibleText : p.Value?.ToString() ?? "")
+                        : "–";
+                var purpose = purposes is not null && i < purposes.Count ? purposes[i] : null;
+                Console.WriteLine(
+                    $"{i + 1, 3}  {T(l.Description)} | {T(l.Quantity)} × {T(l.UnitPrice)} | {T(l.VatRate)} | {T(l.LineTotal)}{(purpose is null ? "" : " | " + purpose)}"
+                );
+            }
+
+            foreach (var w in LineItemCorrections.Check(row.Fields))
+            {
+                Console.WriteLine($"warning: {w.Message}");
+            }
+
             return 0;
         });
 

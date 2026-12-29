@@ -263,7 +263,22 @@ Missing app features (noted as still open under S13):
       languages (docs/translations/s28-restore.md, not yet reviewed); tests: RestoreTests
       (round trip, foreign, damaged, newer version, safety copy, failure after unpacking),
       RestoreFlowTests (desktop), the confirmation in ClippedTextTests.
-- [ ] **S29. Edit line items** (invoice positions) in the desktop app.
+- [x] **S29. Edit line items** (invoice positions) in the desktop app.
+      Result: below the fields of the review page one card per line (description,
+      quantity, unit price, VAT rate 19/7/0 %/none, line total, purpose), *Add line*,
+      *Delete*, warnings while editing (quantity × unit price ≠ line total, the lines match
+      neither net nor gross total, their VAT ≠ the document's) and errors that block
+      *Confirm* (unreadable value, a line without a total); *Undo edits* restores the
+      stored lines. Saved with the other corrections: the extraction stays as read, one
+      audit entry lists every added, edited (before/after) and deleted line; a purpose per
+      line in `documents.line_purposes_json` (migration 0002). The tax draft splits a
+      document with corrected lines by purpose and VAT rate, shares rounded to the
+      document's totals (a mixed receipt is no longer left out once its lines have
+      purposes; private lines are left out with a warning) (D43). `mtax archive lines <dir>
+      <id> [--edit n:col=value] [--add col=value;…] [--delete n]`. 23 new texts in all 14
+      languages (docs/translations/s29-line-items.md, not yet reviewed); tests:
+      LineItemTests (unit), the archive integration test, LineItemFlowTests (desktop), the
+      line section in ClippedTextTests.
 - [ ] **S30. Profile editor** in the desktop app.
 
 Found while doing S24–S27 (asked on 2026-12-29; each committed and pushed when done):

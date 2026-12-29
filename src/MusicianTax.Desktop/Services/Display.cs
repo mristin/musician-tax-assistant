@@ -379,8 +379,20 @@ public static class Reasons
     public static string Warning(string warning)
     {
         ArgumentNullException.ThrowIfNull(warning);
+        const string noPosition = "line_no_position:";
+        if (warning.StartsWith(noPosition, StringComparison.Ordinal))
+        {
+            var rest = warning[noPosition.Length..];
+            var colon = rest.IndexOf(':', StringComparison.Ordinal);
+            return colon < 0
+                ? warning
+                : F(T.WarningLineNoPosition, rest[..colon], Display.Purpose(rest[(colon + 1)..]));
+        }
+
         return warning.StartsWith("vat_unknown:", StringComparison.Ordinal)
                 ? F(T.WarningVatUnknown, warning["vat_unknown:".Length..])
+            : warning.StartsWith("lines_mismatch:", StringComparison.Ordinal)
+                ? F(T.WarningLinesMismatch, warning["lines_mismatch:".Length..])
             : warning.StartsWith("mapping_unreviewed", StringComparison.Ordinal)
                 ? T.WarningMappingUnreviewed
             : warning;

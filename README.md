@@ -28,6 +28,8 @@ are rendered by `dev/screenshots` (see [Screenshots](#screenshots)).*
   amount on a document that says no VAT is charged).
 - **Review** the riskiest documents first, ordered by calibrated confidence. A correction
   teaches the layout template of that sender, so the next document from it is read right.
+  Line items can be edited, added and deleted, with warnings when they do not add up; a
+  purpose per line splits a mixed receipt in the tax draft.
 - **Reconcile** documents with the lines of your bank statements, including partial and
   combined payments.
 - **Draft** the EÜR positions and output / input VAT from reviewed documents, dated by the
@@ -173,6 +175,13 @@ then a new or empty folder or an archive to replace. An archive is replaced only
 confirm; it is first moved, unchanged, to `<folder>.before-restore-<time>` next to it, and
 the restored archive is opened.
 
+Below a document's fields on the review page, its line items (Rechnungspositionen) can be
+edited, added and deleted. Warnings tell when quantity × unit price is not the line total,
+when the lines do not add up to the net or gross total, or when their VAT is not the
+document's. A purpose per line (for example sheet music and a private item on one receipt)
+splits the document in the tax draft by purpose and VAT rate; the lines are saved with the
+other corrections when you confirm.
+
 Try it on the synthetic fixture: import the PDFs and the XML in
 `tests/fixtures/synthetic/pdf` and `tests/fixtures/synthetic/xml`. Scanned pages go
 through OCR, about 15–20 s per A4 page on one core.
@@ -186,6 +195,7 @@ mtax archive add ~/Steuer/Archiv-2026 tests/fixtures/synthetic/pdf/*.pdf
 mtax archive list ~/Steuer/Archiv-2026 --by-risk
 mtax archive correct ~/Steuer/Archiv-2026 3 --set gross_total="105,00 €"
 mtax archive set-class ~/Steuer/Archiv-2026 7 bank_statement
+mtax archive lines ~/Steuer/Archiv-2026 5 --edit 2:line_total="12,50" --edit 3:purpose=private --delete 4
 mtax archive export ~/Steuer/Archiv-2026 documents.xlsx
 mtax archive backup ~/Steuer/Archiv-2026 backup.zip
 mtax archive restore backup.zip ~/Steuer/Archiv-2026-restored

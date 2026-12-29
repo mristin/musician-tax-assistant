@@ -311,6 +311,71 @@ public sealed class Texts
     /// <summary>Document {0}: corrections saved ({1}); its template learned them.</summary>
     public string Corrected { get; init; } = "";
 
+    // Line items of the document under review (D43)
+
+    /// <summary>Line items (Rechnungspositionen)</summary>
+    public string LineItemsTitle { get; init; } = "";
+
+    /// <summary>Edit, add or delete lines; confirming saves them with the other corrections. A purpose per line splits the document in the tax draft.</summary>
+    public string LineItemsHint { get; init; } = "";
+
+    /// <summary>No line items were read.</summary>
+    public string LineItemsNone { get; init; } = "";
+
+    /// <summary>Add line</summary>
+    public string LineAdd { get; init; } = "";
+
+    /// <summary>Delete</summary>
+    public string LineDelete { get; init; } = "";
+
+    /// <summary>Line {0}</summary>
+    public string LineNumber { get; init; } = "";
+
+    /// <summary>Description</summary>
+    public string LineDescription { get; init; } = "";
+
+    /// <summary>Quantity</summary>
+    public string LineQuantity { get; init; } = "";
+
+    /// <summary>Unit price</summary>
+    public string LineUnitPrice { get; init; } = "";
+
+    /// <summary>VAT rate</summary>
+    public string LineVatRate { get; init; } = "";
+
+    /// <summary>Line total</summary>
+    public string LineTotal { get; init; } = "";
+
+    /// <summary>Purpose</summary>
+    public string LinePurpose { get; init; } = "";
+
+    /// <summary>Same as the document</summary>
+    public string LinePurposeDocument { get; init; } = "";
+
+    /// <summary>none</summary>
+    public string LineVatNone { get; init; } = "";
+
+    /// <summary>Line {0}: quantity × unit price = {1}, but the line total is {2}.</summary>
+    public string LineWarningProduct { get; init; } = "";
+
+    /// <summary>The lines add up to {0}; the net total is {1}, the gross total {2}.</summary>
+    public string LineWarningSum { get; init; } = "";
+
+    /// <summary>Net + VAT of the lines do not add up to the gross total: the VAT of the lines is {0}, that of the document {1}.</summary>
+    public string LineWarningVat { get; init; } = "";
+
+    /// <summary>Line {0}: no line total.</summary>
+    public string LineWarningNoTotal { get; init; } = "";
+
+    /// <summary>{0}: not a valid value: {1}</summary>
+    public string LineErrorInvalid { get; init; } = "";
+
+    /// <summary>A line needs a line total.</summary>
+    public string LineErrorNoTotal { get; init; } = "";
+
+    /// <summary>Correct the marked lines before confirming.</summary>
+    public string LineErrorsBlock { get; init; } = "";
+
     // Field states
 
     /// <summary>ambiguous: {0}</summary>
@@ -773,6 +838,12 @@ public sealed class Texts
 
     /// <summary>The tax mapping is unreviewed: the totals must not be used until a qualified person has reviewed it.</summary>
     public string WarningMappingUnreviewed { get; init; } = "";
+
+    /// <summary>The corrected line items of #{0} do not add up to its totals; the document was split in proportion to the lines.</summary>
+    public string WarningLinesMismatch { get; init; } = "";
+
+    /// <summary>#{0}: lines left out, no EÜR line for this purpose: {1}</summary>
+    public string WarningLineNoPosition { get; init; } = "";
 
     /// <summary>same transaction as #{0}</summary>
     public string ExcludedSameTransaction { get; init; } = "";

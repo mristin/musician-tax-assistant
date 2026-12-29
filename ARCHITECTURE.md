@@ -166,11 +166,16 @@ template's `resolve` policy) → `ConstraintChecker` → risk (`ReviewPriority`,
 when `models/calibration` matches the model versions) → named copy → one row and one
 audit entry in a transaction. `Correct`: parse and locate each typed value
 (`Corrections`), mark reviewed, `TemplateLearner.Learn` (new template version), rename the
-named copy, audit before/after. `ArchiveStore` owns SQLite: migrations from embedded
+named copy, audit before/after. With line items (D43), `LineItemCorrections.Apply` turns
+the new table (`LineItemInput`s: continue a stored line or add one; the rest are deleted)
+into corrected lines, errors and the warnings of `LineItemCorrections.Check`; the line
+purposes go to `documents.line_purposes_json`. `ArchiveStore` owns SQLite: migrations from embedded
 `Migrations/NNNN_*.sql` (version in `PRAGMA user_version`), online backup into a zip,
 verified restore (`ArchiveStore.Backup.cs`: `VerifyBackup` reads the zip without
 unpacking it, `Restore` stages next to the target and swaps by renaming, D42). The tax draft (`TaxDraftBuilder`) is pure; `mtax tax draft` feeds it
-from the archive.
+from the archive. Corrected line items reach it as `DraftItem.Lines`; `LineSplit` (in Tax,
+also used by the line checks) decides net or gross lines and shares a document's amounts
+over its lines' purposes and rates.
 
 `SetClass` is the user's class decision (mostly for a document flagged out of scope): the
 fields are extracted again for the class, with the classifier's subtype and direction if
@@ -195,7 +200,10 @@ desktop application by default).
 - The review queue orders unreviewed documents by risk. The selected document's pages are
   drawn by PDFium (`PageRenderer`) into `PageView`, which marks the evidence box of every
   extracted value and highlights the selected field. Fields are edited as text; *Confirm*
-  calls `ArchiveService.Correct` with the changed fields (empty = absent).
+  calls `ArchiveService.Correct` with the changed fields (empty = absent) and, if a line
+  was edited, added or deleted, the line table (`LineItemViewModel` per card, checked by
+  `LineItemCorrections.Apply` on every edit; *Confirm* is disabled while a line has an
+  error).
 - Errors show in the status line: messages of our own exceptions, otherwise only the type
   name; crash handlers print no details.
 - Interface languages (D35): one JSON catalogue per language in
