@@ -93,13 +93,12 @@ public static class TaxDraftBuilder
                 .OrderBy(g => g.Key, StringComparer.Ordinal)
         )
         {
-            // A degraded copy may be unreadable where the original is not: among equally
-            // reviewed copies, the one that can be counted (amounts, then a date) is counted.
+            // A degraded copy may be unreadable or misread where the original is not: among
+            // equally reviewed copies, the best-read one is counted (amounts that agree with
+            // each other, then any amounts, then a date; D38, D45).
             var ordered = group
                 .OrderByDescending(i => i.Reviewed)
-                .ThenByDescending(i =>
-                    Amounts(i, i.PaymentDate ?? i.DocumentDate, rates) is not null
-                )
+                .ThenByDescending(i => Readability(i, rates))
                 .ThenByDescending(i => (i.PaymentDate ?? i.DocumentDate) is not null)
                 .ThenBy(i => i.Id, StringComparer.Ordinal)
                 .ToList();
@@ -313,6 +312,15 @@ public static class TaxDraftBuilder
             return null;
         }
 
+        if (r.Known && !PlausibleVat(r.Net, r.Vat))
+        {
+            // A VAT larger than any rate allows (a misread copy: 7,846 EUR on a 9.33 EUR
+            // gross) is never counted: the gross counts with VAT unknown, which is flagged
+            // for review (D45).
+            var whole = gross is { } g4 ? Abs(g4) : Abs(net!.Value);
+            r = (whole, 0, whole, false);
+        }
+
         var currency = c;
         string? conversion = null;
         if (c != Currency.Eur)
@@ -346,6 +354,39 @@ public static class TaxDraftBuilder
 
         var sign = negative ? -1 : 1;
         return (sign * r.Net, sign * r.Vat, sign * r.Gross, currency, r.Known, conversion);
+    }
+
+    /// <summary>The highest VAT rate a document may carry, in percent of the net (the EU maximum is 27 %).</summary>
+    public const int MaxVatPercent = 30;
+
+    /// <summary>
+    /// Whether <paramref name="vat"/> (absolute minor units) is a VAT that
+    /// <paramref name="net"/> can carry: not negative and at most <see cref="MaxVatPercent"/>
+    /// of it, one cent of rounding allowed.
+    /// </summary>
+    public static bool PlausibleVat(long net, long vat) =>
+        net >= 0 && vat >= 0 && vat * 100 <= (net * MaxVatPercent) + 100;
+
+    /// <summary>
+    /// How well a document's amounts were read: 2 if they can be counted and agree with each
+    /// other (a plausible VAT; net + VAT = gross when all three were read), 1 if they can be
+    /// counted, else 0.
+    /// </summary>
+    private static int Readability(DraftItem i, ExchangeRateTable rates)
+    {
+        if (Amounts(i, i.PaymentDate ?? i.DocumentDate, rates) is not { } a)
+        {
+            return 0;
+        }
+
+        var sums =
+            i.Net is not { } n
+            || i.Vat is not { } v
+            || i.Gross is not { } g
+            || n.Currency != g.Currency
+            || v.Currency != g.Currency
+            || Math.Abs(Math.Abs(n.Minor) + Math.Abs(v.Minor) - Math.Abs(g.Minor)) <= 1;
+        return a.VatKnown && sums ? 2 : 1;
     }
 
     public static string ToMarkdown(TaxDraft d)

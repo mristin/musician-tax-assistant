@@ -237,18 +237,143 @@ public static class Reconciler
     public static string[] CompareEvidence(Evidence a, Evidence b)
     {
         var (na, nb) = (Alnum(a.Number), Alnum(b.Number));
-        return
-        [
+        var number =
             na.Length == 0 || nb.Length == 0 ? "na"
             : na == nb ? "equal"
-            : "differ",
-            AmountLevel(a.Gross, b.Gross),
+            : "differ";
+        var amount = AmountLevel(a.Gross, b.Gross);
+        var date =
             a.Date is null || b.Date is null ? "na"
             : a.Date == b.Date ? "same"
             : Math.Abs(a.Date.Value.DayNumber - b.Date.Value.DayNumber) <= 31 ? "month"
-            : "far",
-            NameLevel(a.IssuerName, b.IssuerName),
-        ];
+            : "far";
+        var issuer = NameLevel(a.IssuerName, b.IssuerName);
+
+        // A degraded copy misreads a field where the original does not (D45). The weights are
+        // counted on annotated pairs, where copies never differ, so one misread field would
+        // veto the pair. A field that differs as OCR misreads differ is no evidence (na) when
+        // the others agree: a number or an amount one character off (dropped, added or
+        // confused) while the other of the two is equal (amounts of one sign: a cancellation
+        // repeats the amount under the next number) and the date or the issuer agrees; an
+        // issuer read differently while number, amount and date are equal.
+        var sameSign = a.Gross is { } ga && b.Gross is { } gb && ga.IsNegative == gb.IsNegative;
+        var supported =
+            (date == "same" || issuer == "high")
+            && date is "same" or "na"
+            && issuer is "high" or "na";
+        if (
+            supported
+            && number == "differ"
+            && amount == "equal"
+            && sameSign
+            && OcrVariant(na, nb, true)
+        )
+        {
+            number = PairModel.MissingLevel;
+        }
+        else if (
+            supported
+            && amount == "differ"
+            && number == "equal"
+            && OcrVariant(Digits(a.Gross!.Value), Digits(b.Gross!.Value), false)
+        )
+        {
+            amount = PairModel.MissingLevel;
+        }
+        else if (
+            issuer is "some" or "none"
+            && number == "equal"
+            && amount == "equal"
+            && sameSign
+            && date == "same"
+        )
+        {
+            issuer = PairModel.MissingLevel;
+        }
+
+        return [number, amount, date, issuer];
+    }
+
+    private static string Digits(Money m) =>
+        Math.Abs(m.Minor).ToString(CultureInfo.InvariantCulture);
+
+    // Pairs of characters OCR confuses on degraded scans, after folding (lower case). Digits
+    // next to each other ("5"/"6", "8"/"9") are left out: they tell consecutive numbers apart.
+    private static readonly string[] Confusable =
+    [
+        "08",
+        "06",
+        "09",
+        "68",
+        "38",
+        "17",
+        "27",
+        "0o",
+        "0d",
+        "0q",
+        "1i",
+        "1l",
+        "1t",
+        "7t",
+        "il",
+        "2z",
+        "5s",
+        "6b",
+        "8b",
+        "9g",
+        "9q",
+        "4a",
+    ];
+
+    private static bool Confused(char x, char y) =>
+        Confusable.Any(p => (p[0] == x && p[1] == y) || (p[0] == y && p[1] == x));
+
+    /// <summary>
+    /// Whether <paramref name="a"/> and <paramref name="b"/> differ by one character dropped
+    /// or added, or (with <paramref name="lettersToo"/>, else among digits alike) by one
+    /// character OCR confuses; the shorter at least three, the longer at least four characters
+    /// long. Two numbers one apart ("786", "787") are not confused.
+    /// </summary>
+    internal static bool OcrVariant(string a, string b, bool lettersToo)
+    {
+        if (a == b || Math.Min(a.Length, b.Length) < 3 || Math.Max(a.Length, b.Length) < 4)
+        {
+            return false;
+        }
+
+        if (a.Length == b.Length)
+        {
+            var at = -1;
+            for (var i = 0; i < a.Length; i++)
+            {
+                if (a[i] != b[i])
+                {
+                    if (at >= 0)
+                    {
+                        return false;
+                    }
+
+                    at = i;
+                }
+            }
+
+            return Confused(a[at], b[at])
+                && (lettersToo || (char.IsDigit(a[at]) && char.IsDigit(b[at])));
+        }
+
+        if (Math.Abs(a.Length - b.Length) != 1)
+        {
+            return false;
+        }
+
+        var (s, l) = a.Length < b.Length ? (a, b) : (b, a);
+        var k = 0;
+        while (k < s.Length && s[k] == l[k])
+        {
+            k++;
+        }
+
+        return string.CompareOrdinal(s, k, l, k + 1, s.Length - k) == 0;
     }
 
     public static string[] CompareLines(StatementEntry a, StatementEntry b) =>

@@ -142,6 +142,131 @@ public class TaxTests
     }
 
     [Fact]
+    public void Of_two_copies_the_one_whose_amounts_agree_is_counted()
+    {
+        // corpus-v5 validation (S33): the severely degraded copy sorts first and shows a VAT
+        // of 7,846.00 EUR on a gross of 9.33 EUR; its original prints 41.45 + 7.88 = 49.33.
+        var day = new DateOnly(2026, 5, 11);
+        DraftItem[] items =
+        [
+            new(
+                "a-scan",
+                "expense",
+                "sheet_music",
+                day,
+                day,
+                null,
+                Eur(784600),
+                Eur(933),
+                true,
+                "t1",
+                PaymentStatus.Paid
+            ),
+            new(
+                "b-pdf",
+                "expense",
+                "sheet_music",
+                day,
+                day,
+                Eur(4145),
+                Eur(788),
+                Eur(4933),
+                true,
+                "t1",
+                PaymentStatus.Paid
+            ),
+            // Net and VAT that do not add up to the gross lose against amounts that do.
+            new(
+                "c-scan",
+                "expense",
+                "sheet_music",
+                day,
+                day,
+                Eur(22499),
+                Eur(1755),
+                Eur(24074),
+                true,
+                "t2",
+                PaymentStatus.Paid
+            ),
+            new(
+                "d-pdf",
+                "expense",
+                "sheet_music",
+                day,
+                day,
+                Eur(22499),
+                Eur(1575),
+                Eur(24074),
+                true,
+                "t2",
+                PaymentStatus.Paid
+            ),
+        ];
+        var d = TaxDraftBuilder.Build(Mapping, items, includeUnreviewed: false);
+        var material = d.Lines.Single(l => l.Key == "expense.material");
+        Assert.Equal(["b-pdf", "d-pdf"], material.Documents);
+        Assert.Equal(788 + 1575, material.Vat);
+        Assert.Contains(d.Excluded, e =>
+            e.Document == "a-scan" && e.Reason == "same transaction as b-pdf"
+        );
+        Assert.Contains(d.Excluded, e =>
+            e.Document == "c-scan" && e.Reason == "same transaction as d-pdf"
+        );
+        Assert.DoesNotContain(d.Warnings, w =>
+            w.StartsWith("vat_unknown", StringComparison.Ordinal)
+        );
+    }
+
+    [Theory]
+    // VAT far above the gross (net negative).
+    [InlineData(null, 784600L, 933L, 933L)]
+    // VAT above any rate (38 % of the net).
+    [InlineData(6143L, 2357L, 8500L, 8500L)]
+    // A net read above the gross (a negative VAT).
+    [InlineData(23100L, null, 20790L, 20790L)]
+    public void A_vat_no_rate_allows_is_never_counted_silently(
+        long? net,
+        long? vat,
+        long? gross,
+        long counted
+    )
+    {
+        var day = new DateOnly(2026, 5, 11);
+        DraftItem[] items =
+        [
+            new(
+                "scan",
+                "expense",
+                "sheet_music",
+                day,
+                null,
+                net is { } n ? Eur(n) : null,
+                vat is { } v ? Eur(v) : null,
+                gross is { } g ? Eur(g) : null,
+                true,
+                "t1"
+            ),
+        ];
+        var d = TaxDraftBuilder.Build(Mapping, items, includeUnreviewed: false);
+        var material = d.Lines.Single(l => l.Key == "expense.material");
+        Assert.Equal((counted, 0L, counted), (material.Net, material.Vat, material.Gross));
+        Assert.Contains("vat_unknown:scan", d.Warnings);
+        Assert.Contains(new VatLine("input", "unknown", counted, 0), d.Vat);
+    }
+
+    [Theory]
+    [InlineData(10000, 1900, true)]
+    [InlineData(10000, 2700, true)]
+    [InlineData(3, 1, true)]
+    [InlineData(0, 0, true)]
+    [InlineData(10000, 3200, false)]
+    [InlineData(-783667, 784600, false)]
+    [InlineData(10000, -10, false)]
+    public void Plausible_vat_is_at_most_thirty_percent_of_the_net(long net, long vat, bool ok) =>
+        Assert.Equal(ok, TaxDraftBuilder.PlausibleVat(net, vat));
+
+    [Fact]
     public void Shipped_mapping_loads_and_stays_unreviewed_until_signed()
     {
         var m = Json.Read<TaxMapping>(RepoPaths.Combine("mappings", "de", "euer-2026.json"));

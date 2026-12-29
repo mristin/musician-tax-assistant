@@ -105,6 +105,161 @@ public class ReconciliationTests
     }
 }
 
+/// <summary>A degraded copy misreads one field of its original (S33, D45).</summary>
+public class MisreadCopyTests
+{
+    private static Money Eur(long minor) => new(minor, Currency.Eur);
+
+    private static readonly DateOnly Day = new(2026, 5, 8);
+
+    [Fact]
+    public void An_amount_misread_on_a_copy_is_no_evidence_against_it()
+    {
+        // corpus-v5 validation: the copy's gross "49,33" was read as 9.33.
+        var levels = Reconciler.CompareEvidence(
+            new("pdf", "26/355", Day, Eur(4933), "Telekommunikation Vogel OHG", null),
+            new("scan", "26/355", Day, Eur(933), "Telekommunikation Vogel OHG", null)
+        );
+        Assert.Equal(["equal", "na", "same", "high"], levels);
+    }
+
+    [Fact]
+    public void A_number_misread_on_a_copy_is_no_evidence_against_it()
+    {
+        // corpus-v4 validation (S22): "26/693" read as "26/603" on the copy of a 6.50 EUR receipt.
+        var levels = Reconciler.CompareEvidence(
+            new("pdf", "26/693", Day, Eur(650), "Müller & Kaiser KG", null),
+            new("scan", "26/603", Day, Eur(650), "Müller & Kaiser KG", null)
+        );
+        Assert.Equal(["na", "equal", "same", "high"], levels);
+    }
+
+    [Fact]
+    public void An_issuer_misread_is_no_evidence_when_number_amount_and_date_agree()
+    {
+        var levels = Reconciler.CompareEvidence(
+            new("pdf", "202600571", Day, Eur(1295), "Taxi Sommer", null),
+            new("scan", "202600571", Day, Eur(1295), "Taxt Somnier", null)
+        );
+        Assert.Equal(["equal", "equal", "same", "na"], levels);
+    }
+
+    [Theory]
+    // Consecutive numbers are two documents, not a misread.
+    [InlineData("R010786", 28936, "R010787", 28936, "same", "differ", "equal")]
+    // A cancellation repeats the amount, negative, under the next number.
+    [InlineData("202600288", 37129, "202600289", -37129, "same", "differ", "equal")]
+    // Without an equal number, two amounts one digit apart are two purchases.
+    [InlineData(null, 1250, null, 12500, "same", "na", "differ")]
+    // Number and amount both off: nothing is left to tie the two together.
+    [InlineData("26/693", 650, "26/603", 6500, "same", "differ", "differ")]
+    // A date that disagrees is evidence against the pair; the number is not excused.
+    [InlineData("26/693", 650, "26/603", 650, "month", "differ", "equal")]
+    public void Two_documents_that_differ_otherwise_stay_apart(
+        string? numberA,
+        long grossA,
+        string? numberB,
+        long grossB,
+        string date,
+        string number,
+        string amount
+    )
+    {
+        var other = date == "same" ? Day : Day.AddDays(3);
+        var levels = Reconciler.CompareEvidence(
+            new("a", numberA, Day, Eur(grossA), "Tastenkontor Klein KG", null),
+            new("b", numberB, other, Eur(grossB), "Tastenkontor Klein KG", null)
+        );
+        Assert.Equal([number, amount, date, "high"], levels);
+    }
+
+    [Theory]
+    [InlineData("4933", "933", false, true)]
+    [InlineData("20260827", "202600827", true, true)]
+    [InlineData("inv01245", "inv81245", true, true)]
+    [InlineData("g5202600229", "gs202600229", true, true)]
+    [InlineData("g5202600229", "gs202600229", false, false)]
+    [InlineData("r010786", "r010787", true, false)]
+    [InlineData("r010785", "r010786", true, false)]
+    [InlineData("202600288", "202600289", true, false)]
+    [InlineData("vs0095940301", "vs0095940201", true, false)]
+    [InlineData("12", "125", true, false)]
+    [InlineData("26355", "26355", true, false)]
+    public void Ocr_variants_are_one_dropped_added_or_confused_character(
+        string a,
+        string b,
+        bool lettersToo,
+        bool expected
+    )
+    {
+        Assert.Equal(expected, Reconciler.OcrVariant(a, b, lettersToo));
+        Assert.Equal(expected, Reconciler.OcrVariant(b, a, lettersToo));
+    }
+
+    [Fact]
+    public void A_misread_copy_joins_its_original_and_the_group_takes_the_payment()
+    {
+        // The copy alone would take the transfer by its number, leaving the original "unpaid".
+        var model = new ReconcilerModel
+        {
+            ModelVersion = "test",
+            Dataset = "test",
+            Evidence = Weights(
+                Reconciler.EvidenceComparisons,
+                new()
+                {
+                    ["number:equal"] = 3.46,
+                    ["number:differ"] = -6.78,
+                    ["amount:equal"] = 0.83,
+                    ["amount:differ"] = -6.34,
+                    ["date:same"] = 0.59,
+                    ["issuer:high"] = 0.75,
+                }
+            ),
+            Lines = Weights(Reconciler.LineComparisons, new() { ["amount:equal"] = 1 }),
+            Payment = Weights(
+                Reconciler.PaymentComparisons,
+                new() { ["amount:equal"] = 3, ["reference:contains"] = 4 }
+            ),
+        };
+        Evidence[] evidence =
+        [
+            new("pdf", "26/355", Day, Eur(4933), "Telekommunikation Vogel OHG", "Ivana Scholz"),
+            new("scan", "26/355", Day, Eur(933), "Telekommunikation Vogel OHG", "Ivana Schola"),
+        ];
+        StatementEntry[] lines =
+        [
+            new("st#0", Day.AddDays(3), Eur(-4933), "Telekommunikation Vogel", "RE 26/355"),
+        ];
+        var r = Reconciler.Run(model, evidence, lines);
+        Assert.Equal(["pdf", "scan"], Assert.Single(r.EvidenceGroups));
+        Assert.Single(r.Matches);
+        var facts = PaymentFacts.Of(r, lines);
+        Assert.Equal(facts["pdf"], facts["scan"]);
+        Assert.Equal(Day.AddDays(3), facts["pdf"].PaymentDate);
+    }
+
+    private static PairModel Weights(
+        IReadOnlyList<string> comparisons,
+        Dictionary<string, double> weights
+    ) =>
+        new()
+        {
+            Comparisons = comparisons,
+            Weights = comparisons.ToDictionary(
+                c => c,
+                c =>
+                    (IReadOnlyDictionary<string, double>)
+                        weights
+                            .Where(w => w.Key.StartsWith(c + ":", StringComparison.Ordinal))
+                            .ToDictionary(w => w.Key[(c.Length + 1)..], w => w.Value)
+            ),
+            Threshold = 0,
+            Matches = 0,
+            NonMatches = 0,
+        };
+}
+
 public class SumMatchTests
 {
     private static Money Eur(long minor) => new(minor, Currency.Eur);

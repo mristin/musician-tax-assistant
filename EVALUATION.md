@@ -143,6 +143,20 @@ and calibration unchanged (98.99 / 100 / 98.30 %); held-out train families rejec
 unchanged. Details in
 [docs/progress/followups-2026-12-29-unknown-and-v5.md](docs/progress/followups-2026-12-29-unknown-and-v5.md).
 
+S33 (2026-12-29, D45), copies counted instead of their original. Decided on corpus-v5
+`validation`, `validation_unseen_template`, `calibration` and `train` with pipeline fields;
+no model retrained. Tax draft, before → after: input VAT error `validation` 95.34 →
+0.22 %, `validation_unseen_template` 0.30 → 0.30 %, calibration 0.26 → 0.12 %, train
+0.40 → 0.12 %; output VAT `validation` 3.79 → 0.00 %; gross error `validation` 2.09 →
+1.75 %, train 1.00 → 0.62 %. Evidence grouping recall (invoices and receipts, pipeline
+fields) `validation` 92.68 → 97.56 % (transactions counted twice 6 → 2), calibration
+94.08 → 97.04 %, precision unchanged; over all draft classes, pairs of one transaction left
+in two groups on train 88 → 63, no false pair. corpus-v5 test, re-evaluated (test already used): input VAT 8.38 →
+4.97 % (copies counted instead of their original 529 → 56 EUR, a misread VAT split
+670 → 15 EUR), output VAT 8.73 → 7.58 %, gross 6.09 → 6.09 %; grouping unchanged. The VAT
+check changes the truth draft too (generator hard cases that print an impossible VAT now
+count with VAT unknown on both sides): input VAT base of the test 32,977 → 32,894 EUR.
+
 ## corpus-v5 test (run once, 2026-12-29)
 
 corpus-v5 (generator 2.3, seed 20261230) keeps the held-out families of corpus-v3 and v4,

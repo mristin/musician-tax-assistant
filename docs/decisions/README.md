@@ -33,3 +33,4 @@ D1–D15 are in DESIGN.md §10. Later decisions are one file each.
 | D42 | A restore is verified first, staged next to the target and swapped in by renaming; a replaced archive is kept | [0042-verified-staged-restore.md](0042-verified-staged-restore.md) |
 | D43 | Line items are corrected like header fields; a purpose per line splits a document in the tax draft | [0043-line-item-corrections.md](0043-line-item-corrections.md) |
 | D44 | The profile is edited through the library; saving it decides unreviewed documents again | [0044-profile-editor.md](0044-profile-editor.md) |
+| D45 | A field misread on a copy is no evidence against it; the copy whose amounts agree counts; an impossible VAT is never counted | [0045-misread-copies.md](0045-misread-copies.md) |

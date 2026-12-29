@@ -1368,7 +1368,14 @@ extracted fields (or from the annotations, to measure reconciliation alone).
 | evidence ↔ line | booked 30 days before to 180 days after the document date, and amount within 1 % or the number in the reference or counterparty | amount, days (before/week before/same/≤ 14/≤ 45/≤ 120/later), name (issuer or recipient against counterparty, words with digits left out), reference (contains the number in counterparty + reference; `no` only if the reference holds a digit or a word that is not in the names, D39) |
 
 Weights are log(m/u) with add-one smoothing, counted on the blocked candidate pairs of
-`train` with the annotation's fields (`mtax reconcile train`, no Python). A pair is a match
+`train` with the annotation's fields (`mtax reconcile train`, no Python). On those fields a
+copy never differs from its original, so a field misread on a degraded copy would veto the
+pair. An evidence field that differs only as OCR misreads differ is therefore set to `na`
+(D45): a number or a gross one character off (dropped, added, or a confusable character such
+as 0/8, 5/S, 1/I; digits only for amounts) when the other of the two is equal (grosses of one
+sign) and the date is the same or the issuer agrees, nothing disagreeing; an issuer name
+read differently when number, gross and date are all equal. Consecutive numbers ("786",
+"787") and a cancellation under the next number are not excused. A pair is a match
 if its summed weight reaches the threshold of its model. Thresholds were chosen on
 `validation` (best F1; among ties the one nearest 0): evidence 0, lines −1, payment 0.
 
@@ -1590,9 +1597,11 @@ that its totals must not be used.
 
 #### 7.11.2 Draft (`TaxDraftBuilder`, pure)
 
-Per transaction group (§7.8), one document counts (reviewed first, then the first with
-amounts, then with a date, then by id, so a degraded copy does not hide a readable
-original, D38); the others are listed as "same transaction". Exclusions, each listed with
+Per transaction group (§7.8), one document counts (reviewed first, then the first whose
+amounts agree with each other: a plausible VAT, and net + VAT = gross when all three were
+read; then the first with amounts, then with a date, then by id, so a degraded copy does
+not hide or replace a readable original, D38, D45); the others are listed as "same
+transaction". Exclusions, each listed with
 its reason: neither income nor expense, not reviewed (unless `--include-unreviewed`), no
 date, dated outside the tax year, no amount, a foreign currency (no exchange rates
 offline), a mixed or unknown purpose (to be split by hand), a purpose without a position,
@@ -1600,7 +1609,9 @@ an invoice with no payment on statements that cover its date through 31 December
 payment matched on a line whose booking date was not read counts as found, D38). The
 date is the payment date where reconciliation found one, else the document date; the
 latter documents are listed. Net and VAT are completed from gross where two of three are known; a gross alone
-counts with VAT unknown (warning). VAT is summed by side (output, input) and inferred
+counts with VAT unknown (warning). A VAT that no rate allows (negative, or above 30 % of
+the net: the highest EU rate is 27 %) is never counted: the gross (else the net) counts
+with VAT unknown, which the same warning flags for review (D45). VAT is summed by side (output, input) and inferred
 rate (19 %, 7 %, 0 %, mixed). Amounts are taken as absolute values, so credit notes and
 cancellations are not yet subtracted (open).
 A document whose line items the user corrected (D43) is split over its lines' purposes

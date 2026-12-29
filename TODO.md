@@ -325,10 +325,28 @@ Found while doing S24–S27 (asked on 2026-12-29; each committed and pushed when
       ungeprüft…"). All 10 scenarios now go through `session.Run` (`Scenario` in
       `TestSupport.cs`), which waits for the whole scenario; `TestSourceTests` fails on any
       other `Dispatch` call in the desktop tests. No app changes.
-- [ ] **S33. Copies counted instead of the original**: a degraded copy is still counted
+- [x] **S33. Copies counted instead of the original**: a degraded copy is still counted
       instead of its clean parent (v5 validation: VAT read as 7,846 EUR on a 9.33 EUR gross,
       input VAT error 95.3 %; v5 test: 529 EUR of the input VAT error; S22: a "6,50." copy
       counted next to its original).
+      Result: the copy was never grouped with its original. The evidence pair weights are
+      counted on annotation fields, where a copy never differs, so one field misread by OCR
+      ("49,33" read as 9.33; "26/603" for "26/693" in S22; "G5" for "GS") vetoed the pair;
+      the lone copy then took the transfer by its number, the original became "no payment
+      found", and the draft counted the copy's VAT unchecked. Fixed (D45): a number or gross
+      one OCR misread off (dropped, added or confusable character; not consecutive numbers,
+      not a cancellation's sign) is no evidence when the rest of the pair agrees, nor an
+      issuer when number, gross and date are equal; the copy whose amounts agree counts
+      first; a VAT above 30 % of the net or negative is never counted (gross with VAT
+      unknown, flagged by the existing warning; no new UI text). No model retrained (refitted
+      reconciler identical). corpus-v5 input VAT error: `validation` 95.34 → 0.22 %,
+      `validation_unseen_template` 0.30 → 0.30 %, `calibration` 0.26 → 0.12 %, train
+      0.40 → 0.12 %; `validation` output VAT 3.79 → 0.00 %, gross 2.09 → 1.75 %; grouping
+      misses (all draft classes) 6 → 2 / 5 → 4 / 6 → 1 / 88 → 63, no false pair. corpus-v5
+      test re-evaluated (test already used): input VAT 8.38 → 4.97 % (copies 529 → 56 EUR),
+      output VAT 8.73 → 7.58 %, gross 6.09 % unchanged. The VAT check also applies to the
+      truth draft (generator hard cases printing an impossible VAT). Left: copies with two
+      misread characters or a misread year, partly read issuer names without a number.
 - [ ] **S34. Combined payments on unseen layouts**: on the corpus-v5 test, combined payments
       are found only 55.6 % (pipeline) / 66.7 % (annotation fields), against about 95 % on
       corpus-v4; 28 of the 31 missed pairs are on test_unseen_template.
