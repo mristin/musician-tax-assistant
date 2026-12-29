@@ -20,7 +20,7 @@
     <DockPanel IsEnabled="{Binding IsUsable}">
       <!-- Toolbar -->
       <Border DockPanel.Dock="Top" Classes="toolbar" Background="#1E2A3A" Padding="16,10">
-        <Grid ColumnDefinitions="Auto,*,Auto">
+        <Grid ColumnDefinitions="Auto,*">
           <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
             <!-- The logo and the product name are not mirrored in a right-to-left language. -->
             <Image
@@ -41,75 +41,84 @@
               <TextBlock Text="{l:Tr OfflineBadge}" Foreground="White" FontSize="12" />
             </Border>
           </StackPanel>
-          <TextBlock
-            Grid.Column="1"
-            Margin="24,0"
-            Foreground="#B8C4D3"
-            VerticalAlignment="Center"
-            TextTrimming="CharacterEllipsis"
-            Text="{Binding ArchiveName}"
-            ToolTip.Tip="{Binding Session.Root, FallbackValue=''}"
-          />
-          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
-            <Button
-              Name="OpenButton"
-              Content="{l:Tr OpenArchive}"
-              ToolTip.Tip="{l:Tr OpenArchiveTip}"
-              Command="{Binding OpenArchiveCommand}"
-              Classes="bar"
-            />
-            <Button
-              Name="ImportButton"
-              Content="{l:Tr Import}"
-              ToolTip.Tip="{l:Tr ImportTip}"
-              Command="{Binding ImportCommand}"
-              Classes="accent"
-            />
-            <Button
-              Content="{l:Tr Export}"
-              ToolTip.Tip="{l:Tr ExportTip}"
-              Command="{Binding ExportCommand}"
-              Classes="bar"
-            />
-            <Button
-              Content="{l:Tr Backup}"
-              ToolTip.Tip="{l:Tr BackupTip}"
-              Command="{Binding BackupCommand}"
-              Classes="bar"
-            />
-            <!-- Interface language: a globe and the languages by their own names. -->
-            <StackPanel
-              Orientation="Horizontal"
-              Spacing="6"
-              Margin="10,0,0,0"
+          <!-- The actions keep their full texts: they wrap to a second row when the window is
+               too narrow for them in a long language; the archive name takes what is left. -->
+          <DockPanel Grid.Column="1">
+            <WrapPanel
+              DockPanel.Dock="Right"
+              ItemSpacing="8"
+              LineSpacing="6"
+              ItemsAlignment="End"
               VerticalAlignment="Center"
-              ToolTip.Tip="{l:Tr LanguageTip}"
             >
-              <Path
-                Name="Globe"
-                Data="{StaticResource GlobeGeometry}"
-                Stroke="White"
-                StrokeThickness="1.6"
-                Width="20"
-                Height="20"
-                Stretch="Uniform"
-                VerticalAlignment="Center"
+              <Button
+                Name="OpenButton"
+                Content="{l:Tr OpenArchive}"
+                ToolTip.Tip="{l:Tr OpenArchiveTip}"
+                Command="{Binding OpenArchiveCommand}"
+                Classes="bar"
               />
-              <ComboBox
-                Name="LanguageBox"
-                ItemsSource="{Binding Languages}"
-                SelectedItem="{Binding SelectedLanguage}"
-                MinWidth="110"
+              <Button
+                Name="ImportButton"
+                Content="{l:Tr Import}"
+                ToolTip.Tip="{l:Tr ImportTip}"
+                Command="{Binding ImportCommand}"
+                Classes="accent"
+              />
+              <Button
+                Content="{l:Tr Export}"
+                ToolTip.Tip="{l:Tr ExportTip}"
+                Command="{Binding ExportCommand}"
+                Classes="bar"
+              />
+              <Button
+                Content="{l:Tr Backup}"
+                ToolTip.Tip="{l:Tr BackupTip}"
+                Command="{Binding BackupCommand}"
+                Classes="bar"
+              />
+              <!-- Interface language: a globe and the languages by their own names. -->
+              <StackPanel
+                Orientation="Horizontal"
+                Spacing="6"
+                Margin="10,0,0,0"
                 VerticalAlignment="Center"
+                ToolTip.Tip="{l:Tr LanguageTip}"
               >
-                <ComboBox.ItemTemplate>
-                  <DataTemplate x:DataType="l:UiLanguage">
-                    <TextBlock Text="{Binding Name}" />
-                  </DataTemplate>
-                </ComboBox.ItemTemplate>
-              </ComboBox>
-            </StackPanel>
-          </StackPanel>
+                <Path
+                  Name="Globe"
+                  Data="{StaticResource GlobeGeometry}"
+                  Stroke="White"
+                  StrokeThickness="1.6"
+                  Width="20"
+                  Height="20"
+                  Stretch="Uniform"
+                  VerticalAlignment="Center"
+                />
+                <ComboBox
+                  Name="LanguageBox"
+                  ItemsSource="{Binding Languages}"
+                  SelectedItem="{Binding SelectedLanguage}"
+                  MinWidth="110"
+                  VerticalAlignment="Center"
+                >
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="l:UiLanguage">
+                      <TextBlock Text="{Binding Name}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
+            </WrapPanel>
+            <TextBlock
+              Margin="24,0"
+              Foreground="#B8C4D3"
+              VerticalAlignment="Center"
+              TextTrimming="CharacterEllipsis"
+              Text="{Binding ArchiveName}"
+              ToolTip.Tip="{Binding ArchiveTip}"
+            />
+          </DockPanel>
         </Grid>
       </Border>
 
@@ -126,6 +135,7 @@
             Name="StatusText"
             Text="{Binding Status}"
             TextTrimming="CharacterEllipsis"
+            ToolTip.Tip="{Binding Status}"
             VerticalAlignment="Center"
           />
           <StackPanel
@@ -199,7 +209,7 @@
     <Border Name="LanguageChooser" IsVisible="{Binding IsChoosingLanguage}" Background="#991E2A3A">
       <Border
         Classes="card"
-        Width="440"
+        Width="500"
         Padding="28"
         HorizontalAlignment="Center"
         VerticalAlignment="Center"
@@ -215,7 +225,13 @@
               Stretch="Uniform"
               VerticalAlignment="Center"
             />
-            <TextBlock Classes="h1" Text="{l:Tr ChooserTitle}" VerticalAlignment="Center" />
+            <TextBlock
+              Classes="h1"
+              Text="{l:Tr ChooserTitle}"
+              VerticalAlignment="Center"
+              TextWrapping="Wrap"
+              MaxWidth="400"
+            />
           </StackPanel>
           <ListBox
             Name="LanguageList"
@@ -224,15 +240,22 @@
             Background="Transparent"
             MaxHeight="360"
           >
-            <!-- Three per row: room for every language without scrolling. -->
+            <!-- Two per row: room for every language without scrolling, also for the longest
+                 name (Bosanski/Hrvatski/Srpski). -->
             <ListBox.ItemsPanel>
               <ItemsPanelTemplate>
-                <WrapPanel />
+                <UniformGrid Columns="2" />
               </ItemsPanelTemplate>
             </ListBox.ItemsPanel>
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="l:UiLanguage">
-                <TextBlock Text="{Binding Name}" FontSize="16" Width="104" Margin="2,4" />
+                <TextBlock
+                  Text="{Binding Name}"
+                  FontSize="16"
+                  Margin="2,2"
+                  TextTrimming="CharacterEllipsis"
+                  ToolTip.Tip="{Binding Name}"
+                />
               </DataTemplate>
             </ListBox.ItemTemplate>
           </ListBox>

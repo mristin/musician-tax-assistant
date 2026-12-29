@@ -27,6 +27,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IWorkspace, IDi
     [NotifyPropertyChangedFor(nameof(IsArchiveOpen))]
     [NotifyPropertyChangedFor(nameof(Title))]
     [NotifyPropertyChangedFor(nameof(ArchiveName))]
+    [NotifyPropertyChangedFor(nameof(ArchiveTip))]
     [NotifyPropertyChangedFor(nameof(CountsText))]
     [NotifyCanExecuteChangedFor(nameof(ImportCommand))]
     [NotifyCanExecuteChangedFor(nameof(ExportCommand))]
@@ -167,6 +168,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IWorkspace, IDi
         OnPropertyChanged(nameof(Status));
         OnPropertyChanged(nameof(ModelsText));
         OnPropertyChanged(nameof(ArchiveName));
+        OnPropertyChanged(nameof(ArchiveTip));
         OnPropertyChanged(nameof(Title));
         OnPropertyChanged(nameof(CountsText));
         Review.Relocalize();
@@ -207,6 +209,9 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IWorkspace, IDi
 
     /// <summary>The archive's folder name (the full path is in the tooltip).</summary>
     public string ArchiveName => Session is { } s ? Path.GetFileName(s.Root) : T.NoArchiveOpen;
+
+    /// <summary>The archive's full path, or the name text when none is open (it may be shortened).</summary>
+    public string ArchiveTip => Session is { } s ? s.Root : ArchiveName;
 
     /// <summary>The product name, the same in every language.</summary>
     public const string ProductName = "Musician Tax Assistant";

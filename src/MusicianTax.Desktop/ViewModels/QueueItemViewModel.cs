@@ -50,6 +50,9 @@ public sealed class QueueItemViewModel : ViewModelBase
 
     public double Risk { get; }
 
+    /// <summary>The row's full text for its tooltip (the row may be shortened).</summary>
+    public string Tip => $"{Party}\n{ClassText} · {DateText}  {AmountText}".TrimEnd();
+
     public bool Reviewed { get; }
 
     /// <summary><c>reviewed</c>, <c>high</c> (≥ 0.5), <c>medium</c> (≥ 0.1) or <c>low</c>.</summary>

@@ -8,10 +8,14 @@
 >
   <UserControl.Resources>
     <DataTemplate x:Key="DocumentTemplate" x:DataType="vm:DocumentRef">
-      <TextBlock Text="{Binding Text}" TextTrimming="CharacterEllipsis" />
+      <TextBlock
+        Text="{Binding Text}"
+        TextTrimming="CharacterEllipsis"
+        ToolTip.Tip="{Binding Text}"
+      />
     </DataTemplate>
     <DataTemplate x:Key="LineTemplate" x:DataType="vm:LineRef">
-      <Grid ColumnDefinitions="90,120,*">
+      <Grid ColumnDefinitions="90,120,*" ToolTip.Tip="{Binding Tip}">
         <TextBlock Text="{Binding Date}" />
         <TextBlock Grid.Column="1" Text="{Binding Amount}" FontWeight="SemiBold" />
         <TextBlock Grid.Column="2" TextTrimming="CharacterEllipsis">

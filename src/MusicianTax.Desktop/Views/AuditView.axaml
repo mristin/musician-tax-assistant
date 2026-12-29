@@ -15,7 +15,8 @@
       <ListBox ItemsSource="{Binding Entries}" Background="Transparent">
         <ListBox.ItemTemplate>
           <DataTemplate x:DataType="vm:AuditRow">
-            <Grid ColumnDefinitions="210,60,150,*">
+            <!-- The action is a translated word or two: it wraps in a long language. -->
+            <Grid ColumnDefinitions="210,60,190,*">
               <TextBlock Text="{Binding At}" FontSize="12" />
               <TextBlock Grid.Column="1" Text="{Binding Document}" FontSize="12" />
               <TextBlock
@@ -23,6 +24,8 @@
                 Text="{Binding Action}"
                 FontSize="12"
                 FontWeight="SemiBold"
+                TextWrapping="Wrap"
+                Margin="0,0,8,0"
               />
               <TextBlock
                 Grid.Column="3"
@@ -30,6 +33,7 @@
                 FontSize="11"
                 Classes="hint"
                 TextTrimming="CharacterEllipsis"
+                ToolTip.Tip="{Binding Detail}"
                 FontFamily="monospace"
                 FlowDirection="LeftToRight"
               />

@@ -235,6 +235,20 @@ Linux install Noto CJK (Chinese, Japanese, Korean), Noto Sans Devanagari (Hindi)
 Sans Arabic or Noto Naskh Arabic (Arabic; DejaVu Sans also covers it), e.g. `fonts-noto-cjk
 fonts-noto-core` on Debian and Ubuntu.
 
+**Length and layout.** Translations may be much longer than English, and the window is laid
+out for it: the toolbar actions and the review buttons wrap to a second row, the class
+drop-down takes the pane's width and wraps a long class name, labels, hints and warnings
+wrap, and texts that must stay on one line in a fixed column (names, file names, the queue
+rows, the tax-draft lines, the archive name, the status line) end in an ellipsis and show in
+full in a tooltip. Keep button and tab texts to a word or two, but do not shorten a text or
+drop its German term in brackets only to make it fit: `ClippedTextTests` (in `dotnet test
+tests/MusicianTax.Desktop.Tests`) lays out every page, every fixture document, the
+first-start chooser and the opened drop-downs in every language at the default (1440×900)
+and the smallest (1000×640) window size and fails if a text is cut off without an ellipsis
+and a tooltip; then the layout needs a change. `MTAX_CLIP_REPORT=<file>` lists every
+finding, the shortened texts included, and `MTAX_CLIP_SHOTS=<folder>` (with
+`MTAX_CLIP_SHOT_LANGUAGES=it,ar`) saves the pages and the opened drop-downs as images.
+
 | Key | German term in brackets |
 |---|---|
 | `FieldIssuerVatId` | USt‑IdNr. (with U+2011 NON-BREAKING HYPHEN, so that narrow labels do not wrap after “USt”; Inter has the glyph) |

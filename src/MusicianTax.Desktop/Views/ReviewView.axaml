@@ -28,7 +28,12 @@
         >
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:QueueItemViewModel">
-              <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="0,2">
+              <Grid
+                ColumnDefinitions="*,Auto"
+                RowDefinitions="Auto,Auto"
+                Margin="0,2"
+                ToolTip.Tip="{Binding Tip}"
+              >
                 <TextBlock
                   Text="{Binding Party}"
                   FontWeight="SemiBold"
@@ -106,24 +111,32 @@
     <Border Grid.Column="4" Classes="card" Padding="0" IsVisible="{Binding HasDocument}">
       <DockPanel>
         <StackPanel DockPanel.Dock="Top" Margin="14,12,14,6" Spacing="4">
-          <TextBlock Text="{Binding Title}" Classes="h2" TextTrimming="CharacterEllipsis" />
+          <TextBlock
+            Text="{Binding Title}"
+            Classes="h2"
+            TextTrimming="CharacterEllipsis"
+            ToolTip.Tip="{Binding Title}"
+          />
           <TextBlock Text="{Binding Summary}" Classes="hint small" TextWrapping="Wrap" />
-          <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,4,0,0">
-            <TextBlock Text="{l:Tr ClassLabel}" VerticalAlignment="Center" />
+          <!-- The class names are long with their German terms: the drop-down takes the rest
+               of the pane's width and a name that is still too long wraps. -->
+          <Grid ColumnDefinitions="Auto,*" Margin="0,4,0,0">
+            <TextBlock Text="{l:Tr ClassLabel}" VerticalAlignment="Center" Margin="0,0,8,0" />
             <ComboBox
               Name="ClassBox"
+              Grid.Column="1"
               ItemsSource="{Binding ClassOptions}"
               SelectedItem="{Binding SelectedClass}"
-              MinWidth="200"
+              HorizontalAlignment="Stretch"
               FontSize="13"
             >
               <ComboBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:ClassOption">
-                  <TextBlock Text="{Binding Label}" />
+                  <TextBlock Text="{Binding Label}" TextWrapping="Wrap" />
                 </DataTemplate>
               </ComboBox.ItemTemplate>
             </ComboBox>
-          </StackPanel>
+          </Grid>
           <TextBlock Text="{Binding RiskText}" FontWeight="SemiBold" Margin="0,4,0,0" />
           <ItemsControl ItemsSource="{Binding Reasons}">
             <ItemsControl.ItemTemplate>

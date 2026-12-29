@@ -89,7 +89,11 @@
                 <DataTemplate x:DataType="vm:TaxLineRow">
                   <Border BorderBrush="#EEF1F5" BorderThickness="0,0,0,1" Padding="0,5">
                     <Grid ColumnDefinitions="*,110,110,110,70">
-                      <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock
+                        Text="{Binding Label}"
+                        TextTrimming="CharacterEllipsis"
+                        ToolTip.Tip="{Binding Label}"
+                      />
                       <TextBlock Grid.Column="1" Text="{Binding Net}" TextAlignment="Right" />
                       <TextBlock Grid.Column="2" Text="{Binding Vat}" TextAlignment="Right" />
                       <TextBlock
@@ -140,6 +144,7 @@
                     <TextBlock
                       Text="{Binding Document}"
                       TextTrimming="CharacterEllipsis"
+                      ToolTip.Tip="{Binding Document}"
                       FontSize="12"
                     />
                     <TextBlock Text="{Binding Reason}" Classes="hint" FontSize="11" />

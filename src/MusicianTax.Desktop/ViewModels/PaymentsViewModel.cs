@@ -12,7 +12,11 @@ namespace MusicianTax.Desktop.ViewModels;
 public sealed record DocumentRef(long Id, string Text);
 
 /// <summary>A statement line as one line of text.</summary>
-public sealed record LineRef(string Date, string Amount, string Counterparty, string Reference);
+public sealed record LineRef(string Date, string Amount, string Counterparty, string Reference)
+{
+    /// <summary>The line's full text for its tooltip (the line may be shortened).</summary>
+    public string Tip => $"{Date}  {Amount}  {Counterparty} · {Reference}";
+}
 
 /// <summary>A matched transaction: its documents and the transfers that pay it.</summary>
 public sealed record PaymentLinkRow(

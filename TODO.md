@@ -221,8 +221,22 @@ Translation details:
       two review reasons (`rate_from_row`, `amount_from_balance`) still shown raw; they got
       texts too. A test checks every purpose in every language and that no check or reason
       reads like a key in German. Terms per language: docs/translations/s25-purposes.md.
-- [ ] **S26. Cut-off texts**: long texts with German terms in brackets may be cut off in
+- [x] **S26. Cut-off texts**: long texts with German terms in brackets may be cut off in
       the document-type drop-down; check in the real window, in every language.
+      Result: a new headless test (`ClippedTextTests`) lays out every page, all eleven
+      fixture documents, the first-start chooser and the opened class and language
+      drop-downs in all 14 languages at 1440×900 and at the smallest size 1000×640, and
+      reports every text wider or taller than its box or a box around it. It found: the
+      class drop-down running out of the fields pane (it, "Rendiconto diritti d'autore
+      (Tantiemenabrechnung)"), the chooser's 104-px cells cutting "Bosanski/Hrvatski/
+      Srpski" (every language), the toolbar running out of the window at 1000 px (es, fr,
+      pl, ru, ja: Backup and the language picker; the picker in every language), the audit
+      action column (es, fr, pl) and shortened names and lines without a tooltip. Now the
+      class drop-down takes the pane's width and wraps, the chooser has two columns, the
+      toolbar actions wrap to a second row, the audit action column is wider and wraps,
+      and every shortened text has a tooltip with the full text. The drop-down lists size
+      to their content. No translation needed shortening. Layout rules for translators:
+      CONTRIBUTING.md.
 - [ ] **S27. German screenshots**: regenerate them
       (`--language de --shots review,tax-draft`).
 
