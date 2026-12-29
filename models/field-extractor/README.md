@@ -21,6 +21,11 @@ corpus-v3) is in Git history.
 - **Outputs**: probabilities for 31 tags: O, 17 header fields, 13 table columns.
 - **Decoder rule (D31)**: a breakdown row without a tagged rate takes the rate printed on
   its row if that rate fits the row's net and VAT.
+- **Statement rules (D39, 2026-12-29)**, decoder only, the model is unchanged: a booking
+  date printed twice in one entity reads as one date, a tagged running balance gives the
+  line amounts as differences, and a full stop OCR read after an amount is dropped. All
+  values F1 after the change: `validation` 97.48 → 97.50, `validation_unseen_template`
+  97.63 (unchanged), test re-evaluated (test already used) 96.41 → 96.40.
 
 ## Files
 

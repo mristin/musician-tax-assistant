@@ -1114,6 +1114,15 @@ simpler model.
   row; every other cell of that table joins the row whose anchor is closest vertically
   on the same page (multi-line descriptions are joined). Rows are ordered by page and
   position.
+- **Statement rules (D39)**: a booking-date cell that reads only as its space-separated
+  parts ("03.01.2026 03.01.2026": booking and value date side by side) gives one date if
+  the parts agree, else is ambiguous. When the amounts tagged on consecutive printed lines
+  differ by an amount printed on the later line (on at least 60 % of the lines, at least
+  two checks), the tagged column is a running balance: each line takes the difference of
+  its balance and the previous one (the opening balance for the first line) as its amount,
+  with the printed amount as evidence, two anchors on one line make one line, and the
+  review lists `amount_from_balance:statement_lines`. A full stop OCR read after an amount
+  ("466.48.") is dropped.
 - **Parsing**: German and English amounts ("1.234,56", "1,234.56", "-17,18", "17,18-",
   "€"), dates ("23.09.2026", "23.09.26", "27. Mai 2026", "2026-09-23", "March 5, 2026"),
   rates, quantities; IBANs and VAT IDs are kept only with a valid checksum, compacted.
@@ -1333,8 +1342,8 @@ extracted fields (or from the annotations, to measure reconciliation alone).
 | Pairs | Blocking | Comparisons (levels) |
 |---|---|---|
 | evidence ↔ evidence | equal absolute gross, equal number, or equal date | number (equal/differ/na), amount (equal/near ≤ 1 %/differ/currency/na), date (same/≤ 31 days/far/na), issuer name (token Jaccard ≥ 0.5 high/> 0 some/none/na) |
-| line ↔ line | different statements, equal amount and booking date | amount, date, counterparty, reference |
-| evidence ↔ line | booked 30 days before to 180 days after the document date, and amount within 1 % or the number in the reference | amount, days (before/week before/same/≤ 14/≤ 45/≤ 120/later), name (issuer or recipient against counterparty), reference contains number |
+| line ↔ line | different statements, equal absolute amount and booking date (the sign is left out: OCR drops degraded minus signs, D39) | amount, date, counterparty, reference |
+| evidence ↔ line | booked 30 days before to 180 days after the document date, and amount within 1 % or the number in the reference or counterparty | amount, days (before/week before/same/≤ 14/≤ 45/≤ 120/later), name (issuer or recipient against counterparty, words with digits left out), reference (contains the number in counterparty + reference; `no` only if the reference holds a digit or a word that is not in the names, D39) |
 
 Weights are log(m/u) with add-one smoothing, counted on the blocked candidate pairs of
 `train` with the annotation's fields (`mtax reconcile train`, no Python). A pair is a match
@@ -1350,11 +1359,18 @@ members. Group pairs at or above the threshold are assigned one-to-one, best sco
 payments (one line for two transactions) are then matched by unique subset sums among the
 parts left over (D28); candidates linked strongly (the name matches, or the reference
 holds the number) are tried before weakly linked ones, then by distance in time (D38).
+Last, evidence whose amount cannot be compared with any transfer (no amount read, or a
+foreign currency against a euro statement) takes the one unmatched transfer strongly
+linked to it inside the window and scored at or above the threshold; with several, or a
+transfer two such groups could take, nothing is matched (D39). Statements without a
+reference column and without exchange rates leave no other link for such evidence.
 
 #### 7.8.4 Evaluation (`mtax reconcile eval`)
 
 Pairwise precision, recall and F1 for each task, counted over all pairs in each archive
-(blocking misses count as missed): evidence of one transaction, lines of one payment,
+(blocking misses count as missed; an extracted line is aligned with the printed line of
+equal amount and date, then equal amount without its sign and equal date, then equal
+amount, D39): evidence of one transaction, lines of one payment,
 and line pays evidence (truth: the payment's allocations share a transaction with the
 document). Also double counting: transactions whose evidence falls into more than one
 group, and their gross. Two modes: the annotation's fields (reconciliation alone), and
@@ -1366,8 +1382,9 @@ are reported for each model.
 ```text
 MusicianTax.Reconciliation   PairModel (Fellegi–Sunter), Reconciler (comparisons, blocking, grouping, assignment)
 mtax reconcile train <dataset> --out <dir> [--thresholds e,l,p]
-mtax reconcile eval <dataset> [--ingested <dir>] [--split <s>…] [--model <dir>]
+mtax reconcile eval <dataset> [--ingested <dir>] [--split <s>…] [--model <dir>] [--details <jsonl>]
 models/reconciler/model.json  the three pair models and thresholds
+dev/training/payment_misses.py  missed payment pairs by cause, from two --details files (D39)
 ```
 
 ### 7.9 Phase 8 — Uncertainty (detailed)
@@ -1627,6 +1644,12 @@ mtax tax eval <dataset> --ingested <dir> [--split <s>…]
   dates, instalments hidden behind a namesake in the subset search, a gross not read, and
   a degraded copy counted instead of its original (D38). Input VAT error on
   `validation_unseen_template` 4.87 → 1.36 %; on corpus-v4 test, re-evaluated, 19.3 → 2.3 %.
+- **Resolved on 2026-12-29, S22** (docs/progress/followups-2026-12-29-payments-unseen.md):
+  statement lines of unseen layouts are read with repeated booking dates and running
+  balances, split name and purpose columns no longer count against a pair, and evidence
+  without a comparable amount takes its one linked transfer (D39). Payment pairs found on
+  held-out train statement families 83.9 → 90.4 %; on corpus-v4 `test_unseen_template`,
+  re-evaluated, reported recall 74.2 → 79.0 % (true pairs 83.1 → 89.0 %).
 - **Open after corpus-v4:**
   - The tax mapping (`mappings/de/euer-2026.json`) needs a qualified reviewer. ECB reference
     rates stand in for the monthly BMF rates that VAT in foreign currency requires (D27).
@@ -1635,8 +1658,9 @@ mtax tax eval <dataset> --ingested <dir> [--split <s>…]
     remedy. Templates recover them after one reviewed document.
   - Unknown documents are rejected less often since the threshold comes from left-out
     families (81.4 % on corpus-v4 test, D36). Payment recall on unseen layouts with
-    pipeline fields is 72.9 % (`test_unseen_template`, corpus-v4) against 91.9 % on known
-    ones.
+    pipeline fields is 79.0 % (`test_unseen_template`, corpus-v4, re-evaluated after S22)
+    against 93.2 % on known ones.
   - Partial and combined payments need a readable name or number on every part (D28).
-    Overpayments followed by a refund are not matched as a sum.
+    A second transfer for evidence already matched (a refund, the refund of an
+    overpayment) is not matched.
   - Self-contained packages per RID (§7.10); the desktop application itself is built (D34).

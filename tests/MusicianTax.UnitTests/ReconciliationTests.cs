@@ -270,3 +270,170 @@ public class SumMatchTests
         );
     }
 }
+
+public class UnpricedMatchTests
+{
+    private static Money Eur(long minor) => new(minor, Currency.Eur);
+
+    private static Money Usd(long minor) => new(minor, Currency.FromCode("USD"));
+
+    private static PairModel Model(IReadOnlyList<string> comparisons, double threshold) =>
+        new()
+        {
+            Comparisons = comparisons,
+            Weights = comparisons.ToDictionary(
+                c => c,
+                c =>
+                    (IReadOnlyDictionary<string, double>)
+                        new Dictionary<string, double>
+                        {
+                            ["equal"] = 3,
+                            ["contains"] = 4,
+                            ["high"] = 2,
+                            ["before"] = -6,
+                        }
+            ),
+            Threshold = threshold,
+            Matches = 0,
+            NonMatches = 0,
+        };
+
+    // No reference column, as on the compact statement (S22).
+    private static readonly ReconcilerModel Hand = new()
+    {
+        ModelVersion = "test",
+        Dataset = "test",
+        Evidence = Model(Reconciler.EvidenceComparisons, 100),
+        Lines = Model(Reconciler.LineComparisons, -1),
+        Payment = Model(Reconciler.PaymentComparisons, 0),
+    };
+
+    private static readonly DateOnly Day = new(2026, 10, 1);
+
+    [Fact]
+    public void A_foreign_currency_invoice_is_matched_to_its_one_linked_euro_transfer()
+    {
+        Evidence[] evidence =
+        [
+            new("usd", "RE-2026-0012", Day, Usd(48600), "NorthWave LLC", "Konstantin Fischer"),
+        ];
+        StatementEntry[] lines =
+        [
+            new("s#0", Day.AddDays(12), Eur(-45888), "NorthWave LLC", null),
+            new("s#1", Day.AddDays(12), Eur(-45888), "Tonladen Baumann e.K.", null),
+        ];
+        var r = Reconciler.Run(Hand, evidence, lines);
+        var m = Assert.Single(r.Matches);
+        Assert.Equal(["s#0"], r.LineGroups[m.LineGroup]);
+        Assert.Equal(MatchKind.OneToOne, m.Kind);
+        // The draft converts it by the booked euro amount (D27).
+        Assert.Equal(Eur(45888), PaymentFacts.Of(r, lines)["usd"].PaidEur);
+    }
+
+    [Fact]
+    public void Evidence_without_an_amount_takes_only_an_unambiguous_transfer()
+    {
+        Evidence[] evidence =
+        [
+            new("noamount", "INV-01088", Day, null, "Sabine Baumann", "Konzertbüro Fischer KG"),
+            new("monthly", "R-7", Day, null, "Notenkontor Sommer GbR", null),
+        ];
+        StatementEntry[] lines =
+        [
+            new("s#0", Day.AddDays(8), Eur(8000), "Konzertbüro Fischer KG", null),
+            // Two transfers to the same shop: either could pay it, so neither is taken.
+            new("s#1", Day.AddDays(3), Eur(-1200), "Notenkontor Sommer GbR", null),
+            new("s#2", Day.AddDays(20), Eur(-1500), "Notenkontor Sommer GbR", null),
+        ];
+        var r = Reconciler.Run(Hand, evidence, lines);
+        var m = Assert.Single(r.Matches);
+        Assert.Equal(["noamount"], r.EvidenceGroups[m.EvidenceGroup]);
+        Assert.Equal(["s#0"], r.LineGroups[m.LineGroup]);
+    }
+
+    [Fact]
+    public void A_transfer_before_the_document_or_claimed_twice_is_not_taken()
+    {
+        Evidence[] evidence =
+        [
+            new("early", "INV-01303", Day, null, "Mia Winkler", "Klosterkirche Potsdam gGmbH"),
+            new("a", null, Day, null, "Tremolowerkstatt", null),
+            new("b", null, Day.AddDays(1), null, "Tremolowerkstatt", null),
+        ];
+        StatementEntry[] lines =
+        [
+            // 28 days before the invoice: inside the window, but scored below the threshold.
+            new("s#0", Day.AddDays(-28), Eur(72100), "Klosterkirche Potsdam gGmbH", null),
+            new("s#1", Day.AddDays(10), Eur(-8097), "Tremolowerkstatt", null),
+        ];
+        Assert.Empty(Reconciler.Run(Hand, evidence, lines).Matches);
+    }
+
+    [Fact]
+    public void Lines_of_one_payment_group_even_when_a_copy_lost_the_minus_sign()
+    {
+        StatementEntry a = new("s1#10", Day, Eur(-400), "Saitenforum Weber e.K.", null);
+        StatementEntry b = new("s2#10", Day, Eur(400), "Saitenforum Weber e.K.", null);
+        Assert.True(Reconciler.LineCandidates(a, b));
+        Assert.Equal("equal", Reconciler.CompareLines(a, b)[0]);
+        var r = Reconciler.Run(Hand, [], [a, b]);
+        Assert.Equal(["s1#10", "s2#10"], Assert.Single(r.LineGroups));
+    }
+}
+
+public class SplitColumnTests
+{
+    private static readonly Evidence Invoice = new(
+        "e",
+        "R010475",
+        new DateOnly(2026, 5, 4),
+        new Money(8413, Currency.Eur),
+        "Telekommunikation Walter KG",
+        "Jonas Fischer"
+    );
+
+    private static StatementEntry Line(string? counterparty, string? reference) =>
+        new(
+            "s#0",
+            new DateOnly(2026, 5, 10),
+            new Money(-8413, Currency.Eur),
+            counterparty,
+            reference
+        );
+
+    [Fact]
+    public void A_number_read_into_the_counterparty_still_links_the_line()
+    {
+        // An unseen layout stacks name and purpose; the tagger split them elsewhere (S22).
+        var c = Reconciler.ComparePayment(
+            Invoice,
+            Line("Telekommunikation Walter R010475 Telekommunikation", "KG Walter KG")
+        );
+        Assert.Equal("high", c[2]); // the number is no name word
+        Assert.Equal("contains", c[3]);
+        Assert.True(
+            Reconciler.PaymentCandidates(
+                Invoice with
+                {
+                    Gross = null,
+                },
+                Line("Walter R010475", null)
+            )
+        );
+    }
+
+    [Theory]
+    [InlineData("KG Walter KG", "na")] // only words of the names: a split, not a purpose
+    [InlineData("e.K.", "na")]
+    [InlineData("Mobilfunk privat", "no")] // a purpose without the number
+    [InlineData("Rechnung R010999", "no")]
+    [InlineData("Rechnung R010475", "contains")]
+    public void A_reference_counts_against_a_pair_only_when_it_could_show_the_number(
+        string reference,
+        string level
+    ) =>
+        Assert.Equal(
+            level,
+            Reconciler.ComparePayment(Invoice, Line("Telekommunikation Walter KG", reference))[3]
+        );
+}

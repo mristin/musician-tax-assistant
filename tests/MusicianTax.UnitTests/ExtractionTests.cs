@@ -303,6 +303,121 @@ public class ExtractionTests
         Assert.Equal("15. November 2026", date.VisibleText);
     }
 
+    [Fact]
+    public void Booking_and_value_date_side_by_side_read_as_one_date()
+    {
+        var parse = Decoder.Repeated(ValueParsers.Dates);
+        Assert.Equal([new DateOnly(2026, 1, 3)], parse("03.01.2026 03.01.2026"));
+        Assert.Equal(2, parse("03.01.2026 05.01.2026").Count); // two dates: ambiguous
+        Assert.Empty(parse("03.01.2026 Miete"));
+        Assert.Equal([new DateOnly(2026, 5, 27)], parse("27. Mai 2026"));
+    }
+
+    [Fact]
+    public void A_speck_after_a_statement_amount_is_dropped()
+    {
+        var doc = Doc(
+            ("12.06.2026", 0.08, 0.330, 0.08),
+            ("Saitenforum", 0.19, 0.330, 0.1),
+            ("466.48.", 0.87, 0.330, 0.05)
+        );
+        var g = GraphBuilder.Build(doc, null, "bank_statement");
+        var n = g.Words.Select((w, i) => (w.Text, i)).ToDictionary(x => x.Text, x => x.i);
+        var p = Probabilities(
+            g,
+            (n["12.06.2026"], "statement_lines[].booking_date", 0.9f),
+            (n["Saitenforum"], "statement_lines[].counterparty", 0.9f),
+            (n["466.48."], "statement_lines[].amount", 0.9f)
+        );
+        var line = Assert.Single(Decoder.Decode(g, p, null, doc.Words, null).Fields.StatementLines);
+        Assert.Equal(46648, Assert.IsType<FieldValue<Money>.Present>(line.Amount).Value.Minor);
+    }
+
+    [Fact]
+    public void A_tagged_running_balance_gives_the_amounts_of_its_lines()
+    {
+        // An export with a balance column: the tagger took the balance for the amount on
+        // every line (S22, leave-family-out check). Opening balance 1.000,00.
+        var doc = Doc(
+            ("Anfangssaldo", 0.08, 0.200, 0.1),
+            ("1.000,00", 0.87, 0.200, 0.06),
+            ("02.01.2026", 0.08, 0.300, 0.08),
+            ("-160,95", 0.70, 0.300, 0.05),
+            ("839,05", 0.87, 0.300, 0.05),
+            ("04.01.2026", 0.08, 0.320, 0.08),
+            ("-122,90", 0.70, 0.320, 0.05),
+            ("716,15", 0.87, 0.320, 0.05),
+            ("07.01.2026", 0.08, 0.340, 0.08),
+            ("500,00", 0.70, 0.340, 0.05),
+            ("1.216,15", 0.87, 0.340, 0.06),
+            ("09.01.2026", 0.08, 0.360, 0.08),
+            ("-16,15", 0.70, 0.360, 0.05),
+            ("1.200,00", 0.87, 0.360, 0.06)
+        );
+        var g = GraphBuilder.Build(doc, null, "bank_statement");
+        var n = g.Words.Select((w, i) => (w.Text, i)).ToDictionary(x => x.Text, x => x.i);
+        var p = Probabilities(
+            g,
+            (n["1.000,00"], "opening_balance", 0.9f),
+            (n["02.01.2026"], "statement_lines[].booking_date", 0.9f),
+            (n["839,05"], "statement_lines[].amount", 0.9f),
+            (n["04.01.2026"], "statement_lines[].booking_date", 0.9f),
+            (n["716,15"], "statement_lines[].amount", 0.9f),
+            (n["07.01.2026"], "statement_lines[].booking_date", 0.9f),
+            (n["1.216,15"], "statement_lines[].amount", 0.9f),
+            (n["09.01.2026"], "statement_lines[].booking_date", 0.9f),
+            // Both columns tagged on the last line: still one line.
+            (n["-16,15"], "statement_lines[].amount", 0.9f),
+            (n["1.200,00"], "statement_lines[].amount", 0.9f)
+        );
+        var d = Decoder.Decode(g, p, null, doc.Words, null);
+        Assert.Equal(
+            [-16095L, -12290L, 50000L, -1615L],
+            d.Fields.StatementLines.Select(l =>
+                Assert.IsType<FieldValue<Money>.Present>(l.Amount).Value.Minor
+            )
+        );
+        Assert.Equal(
+            "-160,95",
+            ((FieldValue<Money>.Present)d.Fields.StatementLines[0].Amount).VisibleText
+        );
+        Assert.Contains("amount_from_balance:statement_lines", d.Review);
+    }
+
+    [Fact]
+    public void Amounts_that_are_no_running_balance_are_read_as_tagged()
+    {
+        var doc = Doc(
+            ("02.01.2026", 0.08, 0.300, 0.08),
+            ("-160,95", 0.87, 0.300, 0.05),
+            ("04.01.2026", 0.08, 0.320, 0.08),
+            ("-122,90", 0.87, 0.320, 0.05),
+            ("07.01.2026", 0.08, 0.340, 0.08),
+            ("500,00", 0.87, 0.340, 0.05)
+        );
+        var g = GraphBuilder.Build(doc, null, "bank_statement");
+        var n = g.Words.Select((w, i) => (w.Text, i)).ToDictionary(x => x.Text, x => x.i);
+        var p = Probabilities(
+            g,
+            [
+                .. new[] { "02.01.2026", "04.01.2026", "07.01.2026" }.Select(t =>
+                    (n[t], "statement_lines[].booking_date", 0.9f)
+                ),
+                .. new[] { "-160,95", "-122,90", "500,00" }.Select(t =>
+                    (n[t], "statement_lines[].amount", 0.9f)
+                ),
+            ]
+        );
+        var d = Decoder.Decode(g, p, null, doc.Words, null);
+        Assert.Equal(
+            [-16095L, -12290L, 50000L],
+            d.Fields.StatementLines.Select(l =>
+                Assert.IsType<FieldValue<Money>.Present>(l.Amount).Value.Minor
+            )
+        );
+        Assert.DoesNotContain("amount_from_balance:statement_lines", d.Review);
+    }
+
     [Theory]
     [InlineData("2,10", 0.07)] // 30,00 × 7 % = 2,10: the printed "7 %" is taken
     [InlineData("2,50", null)] // a wrong VAT amount fits no printed rate

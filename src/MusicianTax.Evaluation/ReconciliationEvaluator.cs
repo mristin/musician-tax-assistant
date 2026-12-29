@@ -48,10 +48,100 @@ public sealed record WorldData
     public string PaymentKind(string line) =>
         LinePayment[line] is { } p ? PaymentKinds.GetValueOrDefault(p, "single") : "single";
 
+    /// <summary>Extracted line id → the key (<c>statement#index</c>) of the printed line it shows.</summary>
+    public IReadOnlyDictionary<string, string> LineTruthKey { get; init; } =
+        new Dictionary<string, string>();
+
+    /// <summary>Truth evidence (truth class invoice or receipt) with the annotation's fields.</summary>
+    public IReadOnlyList<Evidence> TruthEvidence { get; init; } = [];
+
+    /// <summary>Printed statement lines with the annotation's fields, keyed <c>statement#index</c>.</summary>
+    public IReadOnlyList<StatementEntry> TruthLines { get; init; } = [];
+
+    /// <summary>The true payment pairs (evidence id, printed line key), from the annotations.</summary>
+    public IReadOnlyList<TruthPayment> TruthPairs { get; init; } = [];
+
+    /// <summary>Document id → layout family.</summary>
+    public IReadOnlyDictionary<string, string> Families { get; init; } =
+        new Dictionary<string, string>();
+
+    /// <summary>Document id → the class reconciliation used (truth or predicted).</summary>
+    public IReadOnlyDictionary<string, string> Classes { get; init; } =
+        new Dictionary<string, string>();
+
     public bool Pays(string evidence, string line) =>
         LinePayment[line] is { } p
         && PaymentTransactions.TryGetValue(p, out var tx)
         && tx.Overlaps(EvidenceTransactions[evidence]);
+}
+
+/// <summary>A true payment pair: the printed line <paramref name="LineKey"/> pays the evidence.</summary>
+/// <param name="EvidenceId">The invoice or receipt.</param>
+/// <param name="LineKey">The printed line, <c>document#index</c>.</param>
+/// <param name="PaymentId">The payment in the generator's truth.</param>
+/// <param name="Kind">How the line pays: <c>single</c>, <c>partial</c> or <c>combined</c>.</param>
+/// <param name="Event">The payment's kind in the generator (<c>on_time</c>, <c>refund</c>, …).</param>
+public sealed record TruthPayment(
+    string EvidenceId,
+    string LineKey,
+    string PaymentId,
+    string Kind,
+    string Event = ""
+);
+
+/// <summary>A true payment pair as <c>mtax reconcile eval --details</c> reports it.</summary>
+public sealed record PaymentPairDetail
+{
+    public required string World { get; init; }
+
+    public required string EvidenceId { get; init; }
+
+    public required string EvidenceFamily { get; init; }
+
+    /// <summary>The class reconciliation used for the evidence document.</summary>
+    public required string EvidenceClass { get; init; }
+
+    public required string LineKey { get; init; }
+
+    public required string StatementFamily { get; init; }
+
+    public required string StatementClass { get; init; }
+
+    public required string PaymentId { get; init; }
+
+    /// <summary><c>single</c>, <c>partial</c> or <c>combined</c>; <c>false</c> for a matched pair that is not true.</summary>
+    public required string Kind { get; init; }
+
+    public required bool Found { get; init; }
+
+    /// <summary>The payment's kind in the generator (<c>on_time</c>, <c>refund</c>, …).</summary>
+    public string Event { get; init; } = "";
+
+    public string? MatchKind { get; init; }
+
+    public bool? Candidate { get; init; }
+
+    public double? Score { get; init; }
+
+    public IReadOnlyList<string>? Levels { get; init; }
+
+    /// <summary>The evidence as read (null: not taken as evidence).</summary>
+    public Evidence? Evidence { get; init; }
+
+    public Evidence? TruthEvidenceFields { get; init; }
+
+    /// <summary>The extracted line aligned with the printed one (null: none).</summary>
+    public StatementEntry? Line { get; init; }
+
+    public StatementEntry? TruthLine { get; init; }
+
+    public required IReadOnlyList<string> EvidenceMatchedLines { get; init; }
+
+    public required IReadOnlyList<string> LineMatchedEvidence { get; init; }
+
+    public int StatementLinesRead { get; init; }
+
+    public int StatementLinesPrinted { get; init; }
 }
 
 /// <summary>Threshold sweep of one pair model.</summary>
@@ -188,6 +278,12 @@ public sealed record ReconciliationRequest
     public string? ExtractorDir { get; init; }
 
     public int? Threads { get; init; }
+
+    /// <summary>Only the archives that hold a document of this layout family (leave-family-out checks).</summary>
+    public string? WorldsWithFamily { get; init; }
+
+    /// <summary>Layout families whose documents are left out (leave-family-out checks).</summary>
+    public IReadOnlySet<string> ExcludeFamilies { get; init; } = new HashSet<string>();
 }
 
 /// <summary>Loads archives, fits pair models and scores reconciliation (DESIGN.md §7.8).</summary>
@@ -205,6 +301,16 @@ public static class ReconciliationEvaluator
     )
     {
         var data = DatasetLabels.Load(request.DatasetDir, request.Splits);
+        var documents = data.Documents;
+        if (request.WorldsWithFamily is { } family)
+        {
+            var keep = documents
+                .Where(d => d.Family == family)
+                .Select(d => d.WorldId)
+                .ToHashSet(StringComparer.Ordinal);
+            documents = [.. documents.Where(d => keep.Contains(d.WorldId))];
+        }
+
         var payments = Json.ReadJsonLines<PaymentEvent>(
                 Path.Combine(request.DatasetDir, "payments.jsonl")
             )
@@ -234,7 +340,7 @@ public static class ReconciliationEvaluator
             >(StringComparer.Ordinal);
             var done = 0;
             Parallel.ForEach(
-                data.Documents,
+                documents,
                 new ParallelOptions
                 {
                     MaxDegreeOfParallelism = request.Threads ?? Environment.ProcessorCount,
@@ -268,28 +374,43 @@ public static class ReconciliationEvaluator
                     var n = Interlocked.Increment(ref done);
                     if (n % 200 == 0)
                     {
-                        progress?.Invoke($"{n}/{data.Documents.Count} documents");
+                        progress?.Invoke($"{n}/{documents.Count} documents");
                     }
                 }
             );
 
             var worlds = new List<WorldData>();
             foreach (
-                var w in data
-                    .Documents.GroupBy(d => d.WorldId)
+                var w in documents
+                    .GroupBy(d => d.WorldId)
                     .OrderBy(g => g.Key, StringComparer.Ordinal)
             )
             {
-                var docs = w.OrderBy(d => d.Id, StringComparer.Ordinal).ToList();
+                var docs = w.Where(d => !request.ExcludeFamilies.Contains(d.Family))
+                    .OrderBy(d => d.Id, StringComparer.Ordinal)
+                    .ToList();
                 var evidence = new List<Evidence>();
                 var evidenceTx = new Dictionary<string, IReadOnlySet<string>>(
                     StringComparer.Ordinal
                 );
                 var lines = new List<StatementEntry>();
                 var linePayment = new Dictionary<string, string?>(StringComparer.Ordinal);
+                var lineKey = new Dictionary<string, string>(StringComparer.Ordinal);
+                var truthEvidence = new List<Evidence>();
+                var truthLines = new List<StatementEntry>();
                 foreach (var d in docs)
                 {
                     var (cls, fields, truth) = read[d.Id];
+                    var truthClass = data.Labels[d.Id].Class;
+                    if (EvidenceClasses.Contains(truthClass))
+                    {
+                        truthEvidence.Add(Evidence.Of(d.Id, truth));
+                    }
+                    else if (truthClass == "bank_statement")
+                    {
+                        truthLines.AddRange(StatementEntry.Of(d.Id, truth));
+                    }
+
                     if (EvidenceClasses.Contains(cls))
                     {
                         evidence.Add(Evidence.Of(d.Id, fields));
@@ -300,12 +421,18 @@ public static class ReconciliationEvaluator
 
                     if (cls == "bank_statement")
                     {
-                        var truthLines = truth.StatementLines.ToList();
-                        var used = new bool[truthLines.Count];
+                        var printed = truth.StatementLines.ToList();
+                        var used = new bool[printed.Count];
                         foreach (var e in StatementEntry.Of(d.Id, fields))
                         {
                             lines.Add(e);
-                            linePayment[e.Id] = Align(e, truthLines, used);
+                            var k = Align(e, printed, used);
+                            linePayment[e.Id] = k is { } i ? printed[i].PaymentId : null;
+                            if (k is { } j)
+                            {
+                                lineKey[e.Id] =
+                                    d.Id + "#" + j.ToString(CultureInfo.InvariantCulture);
+                            }
                         }
                     }
                 }
@@ -339,9 +466,48 @@ public static class ReconciliationEvaluator
                         : null;
                 }
 
+                // The true payment pairs, from the annotations (whatever the pipeline read).
+                var truthPairs = new List<TruthPayment>();
+                foreach (var e in truthEvidence)
+                {
+                    var own = OwnTransactions
+                        .Of(docs.First(d => d.Id == e.Id).TransactionIds, transactions)
+                        .ToHashSet(StringComparer.Ordinal);
+                    foreach (var w2 in docs.Where(d => data.Labels[d.Id].Class == "bank_statement"))
+                    {
+                        var printedLines = read[w2.Id].Truth.StatementLines;
+                        for (var i = 0; i < printedLines.Count; i++)
+                        {
+                            if (
+                                payments.TryGetValue(printedLines[i].PaymentId, out var rec)
+                                && rec.Allocations.Any(a => own.Contains(a.TransactionId))
+                            )
+                            {
+                                truthPairs.Add(
+                                    new TruthPayment(
+                                        e.Id,
+                                        w2.Id + "#" + i.ToString(CultureInfo.InvariantCulture),
+                                        rec.Id,
+                                        rec.Kind switch
+                                        {
+                                            Schema.PaymentKind.Partial => "partial",
+                                            Schema.PaymentKind.Combined => "combined",
+                                            _ => "single",
+                                        },
+                                        System.Text.Json.JsonNamingPolicy.SnakeCaseLower.ConvertName(
+                                            rec.Kind.ToString()
+                                        )
+                                    )
+                                );
+                            }
+                        }
+                    }
+                }
+
                 worlds.Add(
                     new WorldData
                     {
+                        TruthPairs = truthPairs,
                         World = w.Key,
                         Evidence = evidence,
                         Lines = lines,
@@ -360,6 +526,19 @@ public static class ReconciliationEvaluator
                             StringComparer.Ordinal
                         ),
                         TransactionGross = gross,
+                        LineTruthKey = lineKey,
+                        TruthEvidence = truthEvidence,
+                        TruthLines = truthLines,
+                        Families = docs.ToDictionary(
+                            d => d.Id,
+                            d => d.Family,
+                            StringComparer.Ordinal
+                        ),
+                        Classes = docs.ToDictionary(
+                            d => d.Id,
+                            d => read[d.Id].Class,
+                            StringComparer.Ordinal
+                        ),
                     }
                 );
             }
@@ -373,26 +552,38 @@ public static class ReconciliationEvaluator
         }
     }
 
-    /// <summary>The printed line an extracted line shows: equal amount and date, else equal amount.</summary>
-    private static string? Align(StatementEntry e, List<StatementLineFields> truth, bool[] used)
+    /// <summary>
+    /// The printed line an extracted line shows: equal amount and date, else equal amount
+    /// with the sign lost (OCR drops degraded minus signs) and equal date, else equal amount.
+    /// </summary>
+    private static int? Align(StatementEntry e, List<StatementLineFields> truth, bool[] used)
     {
         static Money? A(StatementLineFields s) =>
             s.Amount is FieldValue<Money>.Present p ? p.Value : null;
         static DateOnly? D(StatementLineFields s) =>
             s.BookingDate is FieldValue<DateOnly>.Present p ? p.Value : null;
-        foreach (var strict in new[] { true, false })
+        if (e.Amount is not { } amount)
+        {
+            return null;
+        }
+
+        var flipped = amount with { Minor = -amount.Minor };
+        foreach (var pass in new[] { 0, 1, 2 })
         {
             for (var i = 0; i < truth.Count; i++)
             {
                 if (
                     !used[i]
-                    && e.Amount is not null
-                    && A(truth[i]) == e.Amount
-                    && (!strict || D(truth[i]) == e.Date)
+                    && pass switch
+                    {
+                        0 => A(truth[i]) == amount && D(truth[i]) == e.Date,
+                        1 => A(truth[i]) == flipped && D(truth[i]) == e.Date,
+                        _ => A(truth[i]) == amount,
+                    }
                 )
                 {
                     used[i] = true;
-                    return truth[i].PaymentId;
+                    return i;
                 }
             }
         }
@@ -708,6 +899,160 @@ public static class ReconciliationEvaluator
             Transactions = transactions,
             DoubleCountedMinor = doubleMinor,
         };
+    }
+
+    /// <summary>
+    /// One row per true payment pair (from the annotations): whether the pipeline found it,
+    /// and what each side read, for breaking the misses down by cause.
+    /// </summary>
+    public static IEnumerable<PaymentPairDetail> Details(
+        ReconcilerModel model,
+        IReadOnlyList<WorldData> worlds
+    )
+    {
+        foreach (var w in worlds)
+        {
+            var r = Reconciler.Run(model, w.Evidence, w.Lines);
+            var groupOf = new Dictionary<string, int>(StringComparer.Ordinal);
+            for (var g = 0; g < r.EvidenceGroups.Count; g++)
+            {
+                foreach (var id in r.EvidenceGroups[g])
+                {
+                    groupOf[id] = g;
+                }
+            }
+
+            var lineGroupOf = new Dictionary<string, int>(StringComparer.Ordinal);
+            for (var g = 0; g < r.LineGroups.Count; g++)
+            {
+                foreach (var id in r.LineGroups[g])
+                {
+                    lineGroupOf[id] = g;
+                }
+            }
+
+            var evidenceById = w.Evidence.ToDictionary(e => e.Id, StringComparer.Ordinal);
+            var truthEvidence = w.TruthEvidence.ToDictionary(e => e.Id, StringComparer.Ordinal);
+            var truthLines = w.TruthLines.ToDictionary(l => l.Id, StringComparer.Ordinal);
+            var lineByKey = w
+                .Lines.Where(l => w.LineTruthKey.ContainsKey(l.Id))
+                .ToDictionary(l => w.LineTruthKey[l.Id], StringComparer.Ordinal);
+            var keyOfLine = w.LineTruthKey;
+            foreach (var t in w.TruthPairs)
+            {
+                var statement = t.LineKey[..t.LineKey.IndexOf('#', StringComparison.Ordinal)];
+                var e = evidenceById.GetValueOrDefault(t.EvidenceId);
+                var s = lineByKey.GetValueOrDefault(t.LineKey);
+                var found = false;
+                string[]? levels = null;
+                bool? candidate = null;
+                double? score = null;
+                List<string> evidenceMatchedLines = [];
+                List<string> lineMatchedEvidence = [];
+                string? kind = null;
+                if (e is not null && s is not null)
+                {
+                    var (g, l) = (groupOf[e.Id], lineGroupOf[s.Id]);
+                    var m = r.Matches.FirstOrDefault(x => x.EvidenceGroup == g && x.LineGroup == l);
+                    found = m is not null;
+                    kind = m?.Kind.ToString();
+                    levels = Reconciler.ComparePayment(e, s);
+                    candidate = Reconciler.PaymentCandidates(e, s);
+                    score = Math.Round(model.Payment.Score(levels), 4);
+                    lineMatchedEvidence =
+                    [
+                        .. r
+                            .Matches.Where(x => x.LineGroup == l)
+                            .SelectMany(x => r.EvidenceGroups[x.EvidenceGroup]),
+                    ];
+                }
+
+                if (e is not null)
+                {
+                    evidenceMatchedLines =
+                    [
+                        .. r
+                            .Matches.Where(x => x.EvidenceGroup == groupOf[e.Id])
+                            .SelectMany(x => r.LineGroups[x.LineGroup])
+                            .Select(id => keyOfLine.GetValueOrDefault(id, id)),
+                    ];
+                }
+
+                yield return new PaymentPairDetail
+                {
+                    World = w.World,
+                    EvidenceId = t.EvidenceId,
+                    EvidenceFamily = w.Families.GetValueOrDefault(t.EvidenceId, ""),
+                    EvidenceClass = w.Classes.GetValueOrDefault(t.EvidenceId, ""),
+                    LineKey = t.LineKey,
+                    StatementFamily = w.Families.GetValueOrDefault(statement, ""),
+                    StatementClass = w.Classes.GetValueOrDefault(statement, ""),
+                    PaymentId = t.PaymentId,
+                    Kind = t.Kind,
+                    Event = t.Event,
+                    Found = found,
+                    MatchKind = kind,
+                    Candidate = candidate,
+                    Score = score,
+                    Levels = levels,
+                    Evidence = e,
+                    TruthEvidenceFields = truthEvidence.GetValueOrDefault(t.EvidenceId),
+                    Line = s,
+                    TruthLine = truthLines.GetValueOrDefault(t.LineKey),
+                    EvidenceMatchedLines = evidenceMatchedLines,
+                    LineMatchedEvidence = lineMatchedEvidence,
+                    StatementLinesRead = w.Lines.Count(l =>
+                        l.Id.StartsWith(statement + "#", StringComparison.Ordinal)
+                    ),
+                    StatementLinesPrinted = w.TruthLines.Count(l =>
+                        l.Id.StartsWith(statement + "#", StringComparison.Ordinal)
+                    ),
+                };
+            }
+
+            // False matches: matched pairs whose line does not pay the evidence.
+            var lineById = w.Lines.ToDictionary(l => l.Id, StringComparer.Ordinal);
+            foreach (var m in r.Matches)
+            {
+                foreach (var eid in r.EvidenceGroups[m.EvidenceGroup])
+                {
+                    foreach (var lid in r.LineGroups[m.LineGroup])
+                    {
+                        if (w.Pays(eid, lid))
+                        {
+                            continue;
+                        }
+
+                        var (e, s) = (evidenceById[eid], lineById[lid]);
+                        var statement = lid[..lid.IndexOf('#', StringComparison.Ordinal)];
+                        var key = keyOfLine.GetValueOrDefault(lid);
+                        yield return new PaymentPairDetail
+                        {
+                            World = w.World,
+                            EvidenceId = eid,
+                            EvidenceFamily = w.Families.GetValueOrDefault(eid, ""),
+                            EvidenceClass = w.Classes.GetValueOrDefault(eid, ""),
+                            LineKey = key ?? lid,
+                            StatementFamily = w.Families.GetValueOrDefault(statement, ""),
+                            StatementClass = w.Classes.GetValueOrDefault(statement, ""),
+                            PaymentId = w.LinePayment.GetValueOrDefault(lid) ?? "",
+                            Kind = "false",
+                            Found = true,
+                            MatchKind = m.Kind.ToString(),
+                            Candidate = Reconciler.PaymentCandidates(e, s),
+                            Score = m.Score,
+                            Levels = Reconciler.ComparePayment(e, s),
+                            Evidence = e,
+                            TruthEvidenceFields = truthEvidence.GetValueOrDefault(eid),
+                            Line = s,
+                            TruthLine = key is null ? null : truthLines.GetValueOrDefault(key),
+                            EvidenceMatchedLines = [],
+                            LineMatchedEvidence = [],
+                        };
+                    }
+                }
+            }
+        }
     }
 
     private static Counts Pair(bool predicted, bool truth) =>

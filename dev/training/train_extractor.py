@@ -455,6 +455,21 @@ def main() -> int:
     parser.add_argument("--model", choices=["lightgbm", "graph"], required=True)
     parser.add_argument("--epochs", type=int, default=40)
     parser.add_argument(
+        "--exclude-family",
+        action="append",
+        default=[],
+        help=(
+            "leave the train documents of this layout family out (repeatable; M1 only,"
+            " needs --dataset); for leave-family-out checks, never for a shipped model"
+        ),
+    )
+    parser.add_argument(
+        "--dataset",
+        type=pathlib.Path,
+        default=None,
+        help="the dataset of the features (for --exclude-family)",
+    )
+    parser.add_argument(
         "--mtax",
         default=None,
         help="command that runs mtax (default: dotnet run --project src/MusicianTax.Cli -c Release --)",
@@ -463,6 +478,22 @@ def main() -> int:
     manifest = graphs.load_manifest(args.features)
     train = graphs.load_split(args.features, "train")
     validation = graphs.load_split(args.features, "validation")
+    if args.exclude_family:
+        if args.model != "lightgbm" or args.dataset is None:
+            parser.error("--exclude-family needs --model lightgbm and --dataset")
+        family = {}
+        for line in (
+            (args.dataset / "documents.jsonl").read_text(encoding="utf-8").splitlines()
+        ):
+            if line:
+                d = json.loads(line)
+                family[d["id"]] = d["family"]
+        excluded = set(args.exclude_family)
+        train = graphs.node_subset(
+            train,
+            [family[d["document_id"]] not in excluded for d in train.documents],
+        )
+        print(f"train without {sorted(excluded)}: {train.count} documents", flush=True)
     if args.out.exists():
         shutil.rmtree(args.out)
     args.out.mkdir(parents=True)
@@ -497,6 +528,11 @@ def main() -> int:
             "documents": {"train": train.count, "validation": validation.count},
             "words": {"train": len(train.tags), "validation": len(validation.tags)},
             "classifier": manifest["classifier_version"],
+            **(
+                {"excluded_families": sorted(args.exclude_family)}
+                if args.exclude_family
+                else {}
+            ),
             "commit": git_commit(),
             **report,
         },

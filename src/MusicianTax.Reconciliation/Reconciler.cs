@@ -161,6 +161,8 @@ public static class Reconciler
         return sb.ToString();
     }
 
+    // Tokens with a digit are numbers, not name words: a document number read into the
+    // counterparty column of an unseen layout must not make the names differ.
     private static HashSet<string> Tokens(string? s) =>
         s is null
             ? []
@@ -169,7 +171,7 @@ public static class Reconciler
                 .. TextNormalizer
                     .Fold(s)
                     .Split([' ', ',', '.', '-', '/', '&'], StringSplitOptions.RemoveEmptyEntries)
-                    .Where(t => t.Length > 1),
+                    .Where(t => t.Length > 1 && !t.Any(char.IsDigit)),
             ];
 
     private static string NameLevel(string? a, string? b)
@@ -251,7 +253,7 @@ public static class Reconciler
 
     public static string[] CompareLines(StatementEntry a, StatementEntry b) =>
         [
-            a.Amount is { } x && b.Amount is { } y ? (x == y ? "equal" : "differ") : "na",
+            a.Amount is { } x && b.Amount is { } y ? (SameAbs(x, y) ? "equal" : "differ") : "na",
             a.Date is null || b.Date is null ? "na"
             : a.Date == b.Date ? "same"
             : "differ",
@@ -264,7 +266,21 @@ public static class Reconciler
     public static string[] ComparePayment(Evidence e, StatementEntry s)
     {
         var number = Alnum(e.Number);
-        var reference = Alnum(s.Reference);
+        // Counterparty and reference together: an unseen layout may split the name and the
+        // purpose across the two columns. A "reference" that only repeats words of the names
+        // (a legal form, a surname) is such a split, and its lack of the number says nothing.
+        var text = Alnum(s.Counterparty) + Alnum(s.Reference);
+        var names = Tokens(e.IssuerName);
+        names.UnionWith(Tokens(e.RecipientName));
+        names.UnionWith(Tokens(s.Counterparty));
+        var informative =
+            Alnum(s.Reference).Any(char.IsDigit) || !Tokens(s.Reference).IsSubsetOf(names);
+        var reference = informative ? text : "";
+        if (number.Length >= 3 && text.Contains(number, StringComparison.Ordinal))
+        {
+            reference = text;
+        }
+
         return
         [
             AmountLevel(e.Gross, s.Amount),
@@ -288,16 +304,27 @@ public static class Reconciler
         || (Alnum(a.Number) is { Length: > 2 } n && n == Alnum(b.Number))
         || (a.Date is not null && a.Date == b.Date);
 
-    /// <summary>Candidate line pairs: same amount and date (blocking).</summary>
+    /// <summary>
+    /// Candidate line pairs: same absolute amount and date on two statements (blocking). The
+    /// sign is left out because OCR drops a degraded minus sign far more often than two
+    /// statements show the same transfer in opposite directions on one day.
+    /// </summary>
     public static bool LineCandidates(StatementEntry a, StatementEntry b) =>
         a.Id[..a.Id.IndexOf('#', StringComparison.Ordinal)]
             != b.Id[..b.Id.IndexOf('#', StringComparison.Ordinal)]
-        && a.Amount is not null
-        && a.Amount == b.Amount
+        && a.Amount is { } x
+        && b.Amount is { } y
+        && SameAbs(x, y)
         && a.Date is not null
         && a.Date == b.Date;
 
-    /// <summary>Candidate payments: an amount within 1 % or the number in the reference, booked in the window.</summary>
+    private static bool SameAbs(Money a, Money b) =>
+        a.Currency == b.Currency && Math.Abs(a.Minor) == Math.Abs(b.Minor);
+
+    /// <summary>
+    /// Candidate payments: an amount within 1 % or the number in the reference (or the
+    /// counterparty), booked in the window.
+    /// </summary>
     public static bool PaymentCandidates(Evidence e, StatementEntry s)
     {
         if (
@@ -313,7 +340,11 @@ public static class Reconciler
         var number = Alnum(e.Number);
         return amount
             || (
-                number.Length >= 3 && Alnum(s.Reference).Contains(number, StringComparison.Ordinal)
+                number.Length >= 3
+                && (Alnum(s.Counterparty) + Alnum(s.Reference)).Contains(
+                    number,
+                    StringComparison.Ordinal
+                )
             );
     }
 
@@ -444,6 +475,7 @@ public static class Reconciler
         }
 
         SumMatches(model, groups, lineGroups, evidenceById, lineById, usedG, usedL, matches);
+        UnpricedMatches(model, groups, lineGroups, evidenceById, lineById, usedG, usedL, matches);
         return new Reconciliation(
             groups,
             lineGroups,
@@ -700,6 +732,96 @@ public static class Reconciler
                         MatchKind.Combined
                     )
                 );
+            }
+        }
+    }
+
+    /// <summary>
+    /// Evidence whose amount cannot be compared with a transfer, because no amount was read
+    /// or because it is in a foreign currency and the statement books euros, is matched to
+    /// the one unmatched transfer strongly linked to it (the name matches, or the reference
+    /// holds the number) inside the date window and scored above the threshold; with none
+    /// or several, it stays unmatched.
+    /// Statements without a reference column (and without exchange rates) leave no other
+    /// link for such evidence.
+    /// </summary>
+    private static void UnpricedMatches(
+        ReconcilerModel model,
+        List<IReadOnlyList<string>> groups,
+        List<IReadOnlyList<string>> lineGroups,
+        Dictionary<string, Evidence> evidenceById,
+        Dictionary<string, StatementEntry> lineById,
+        HashSet<int> usedG,
+        HashSet<int> usedL,
+        List<PaymentMatch> matches
+    )
+    {
+        StatementEntry? Line(int l) =>
+            lineGroups[l]
+                .Select(id => lineById[id])
+                .FirstOrDefault(x => x.Amount is not null && x.Date is not null);
+
+        // Claims per line group, so that a transfer two such groups could take goes to neither.
+        var claims = new List<(int G, int L, double S)>();
+        for (var g = 0; g < groups.Count; g++)
+        {
+            if (usedG.Contains(g))
+            {
+                continue;
+            }
+
+            var members = groups[g].Select(id => evidenceById[id]).ToList();
+            var dated = members.Where(e => e.Date is not null).ToList();
+            if (dated.Count == 0)
+            {
+                continue;
+            }
+
+            var found = new List<(int L, double S)>();
+            for (var l = 0; l < lineGroups.Count; l++)
+            {
+                if (usedL.Contains(l) || Line(l) is not { } s)
+                {
+                    continue;
+                }
+
+                // Only where no member's amount can be compared with the transfer.
+                if (members.Any(m => AmountLevel(m.Gross, s.Amount) is not ("na" or "currency")))
+                {
+                    continue;
+                }
+
+                // The best-linked copy speaks for the group (one copy's name may be misread).
+                var best = dated
+                    .Where(e =>
+                        s.Date!.Value.DayNumber - e.Date!.Value.DayNumber
+                            is >= MinDays
+                                and <= MaxDays
+                        && ComparePayment(e, s) is var c
+                        && (c[2] == "high" || c[3] == "contains")
+                    )
+                    .Select(e => model.Payment.Score(ComparePayment(e, s)))
+                    .DefaultIfEmpty(double.NegativeInfinity)
+                    .Max();
+                if (best >= model.Payment.Threshold)
+                {
+                    found.Add((l, best));
+                }
+            }
+
+            if (found.Count == 1)
+            {
+                claims.Add((g, found[0].L, found[0].S));
+            }
+        }
+
+        foreach (var (g, l, score) in claims)
+        {
+            if (claims.Count(c => c.L == l) == 1)
+            {
+                usedG.Add(g);
+                usedL.Add(l);
+                matches.Add(new PaymentMatch(g, l, Math.Round(score, 6), MatchKind.OneToOne));
             }
         }
     }

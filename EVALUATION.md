@@ -80,9 +80,23 @@ instead:
   closed-set class accuracy and the share rejected as out of scope, with the threshold
   rebuilt without the family. Whole classes held out in turn stand in for out-of-scope
   documents, which exist only in `test_unknown`.
+- `dev/training/lofo_payments.py` (D39): each of the four train statement families held
+  out in turn; the extractor (`train_extractor.py --exclude-family`) and the reconciler
+  (`mtax reconcile train --exclude-family`) are trained without it, and
+  `mtax reconcile eval --split train --worlds-with-family <f> --details` scores the
+  payment pairs on its statements; `dev/training/payment_misses.py --statement-family <f>`
+  counts the true pairs found and gives each miss its first cause. The classifier is the
+  shipped one (trained with the family), so statements read as another class are rarer
+  than on a truly new layout.
 
-Both are relative checks: they are harsher than the shipped model's situation (fewer
+All are relative checks: they are harsher than the shipped model's situation (fewer
 families remain), and their vocabulary is that of the full train split.
+
+`mtax reconcile eval` counts pairs between the documents the pipeline took as evidence and
+the lines it aligned with a printed line, so a statement read as an invoice adds false
+"pairs" between its transactions and every line of the other statements. The count of
+true pairs found that `payment_misses.py` prints (all pairs of the annotations) is the
+fairer comparison between versions; both are reported.
 
 ## Re-evaluating a used test split
 
@@ -96,3 +110,14 @@ S21 (2026-12-29), input VAT error over archives, before → after (before with t
 truth of D38): `validation` 1.08 → 1.08 %, `validation_unseen_template` 4.87 → 1.36 %,
 train 0.50 → 0.19 %; corpus-v4 test, re-evaluated, 19.31 → 2.30 % (first reported 19.38 %).
 Details in [docs/progress/followups-2026-12-29-input-vat.md](docs/progress/followups-2026-12-29-input-vat.md).
+
+S22 (2026-12-29, D39), payments on unseen statement layouts. True pairs found with pipeline
+fields, before → after: leave-family-out check over the train statement families 83.9 →
+90.4 % (`statement_export` 33.7 → 81.1 %, `statement_blocks` 64.9 → 91.1 %);
+`validation` 96.75 → 96.75 %, `validation_unseen_template` 94.34 → 94.34 % (unchanged),
+calibration 91.07 → 91.53 %, train 90.86 → 91.57 %. corpus-v4 `test_unseen_template`,
+re-evaluated (test already used): 83.13 → 88.96 % of the true pairs, 88.96 → 95.98 % with
+annotation fields; the reported pipeline recall 74.19 → 78.97 % (first reported 72.94 %).
+All test splits, re-evaluated: payment F1 with pipeline fields 92.01 → 93.27 (first
+91.29), gross error of the tax draft 4.78 → 4.45 %. Details in
+[docs/progress/followups-2026-12-29-payments-unseen.md](docs/progress/followups-2026-12-29-payments-unseen.md).

@@ -53,9 +53,9 @@ public static class Program
                                                print the layout fingerprint of a document
           mtax template eval <dataset> --ingested <dir> [--split <s>[,<s>…]] [--threshold <t>] [--model <dir>] [--label <l>]
                                                score template discovery and transfer
-          mtax reconcile train <dataset> --out <dir> [--thresholds <evidence>,<lines>,<payment>]
+          mtax reconcile train <dataset> --out <dir> [--thresholds <evidence>,<lines>,<payment>] [--exclude-family <f>[,<f>…]]
                                                fit the pair models on the train annotations
-          mtax reconcile eval <dataset> [--ingested <dir>] [--split <s>[,<s>…]] [--model <dir>] [--label <l>]
+          mtax reconcile eval <dataset> [--ingested <dir>] [--split <s>[,<s>…]] [--model <dir>] [--label <l>] [--details <jsonl>] [--worlds-with-family <f>]
                                                score grouping, duplicates and payment matching
           mtax calibrate fit <dataset> --ingested <dir> [--out <dir>]
                                                fit conformal sets and field calibration on the calibration split

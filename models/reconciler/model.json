@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "model_version": "r1-566e64585cbe",
+  "model_version": "r1-124f6ac16538",
   "dataset": "corpus-v4",
   "evidence": {
     "comparisons": [
@@ -98,7 +98,7 @@
       "reference": {
         "contains": 4.515474,
         "na": 0,
-        "no": -8.25008
+        "no": -8.172497
       }
     },
     "threshold": 0,

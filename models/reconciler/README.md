@@ -3,19 +3,26 @@
 Three Fellegi–Sunter pair models used by `Reconciler` (DESIGN.md §7.8). `mtax reconcile
 train` counts them in C# on the annotation fields of `train`; no Python is involved. After
 the one-to-one assignment, partial and combined payments are matched by unique subset sums
-(D28), strong links first (D38). Missing values weigh 0 (D31). The previous versions
-(`r1-ca989f855256`, corpus-v4 before S21; `r1-89bba99d818b`, corpus-v3) are in Git history.
+(D28), strong links first (D38); evidence without an amount comparable with a transfer then
+takes its one strongly linked transfer (D39). Missing values weigh 0 (D31). The previous
+versions (`r1-566e64585cbe`, S21; `r1-ca989f855256`, corpus-v4 before S21;
+`r1-89bba99d818b`, corpus-v3) are in Git history.
 
-- **Model version**: `r1-566e64585cbe`. **Data**: synthetic `corpus-v4` (generator 2.2.0),
+- **Model version**: `r1-124f6ac16538`. **Data**: synthetic `corpus-v4` (generator 2.2.0),
   `train` split (annotation fields). No real document was used. **Date**: 2026-12-29.
 - **File**: `model.json` (SHA-256
-  `cb8e7e210428a8c0e25068a2f1a533b839a2bb5a09624603bc65e0655ba46427`). It holds the
+  `f8f5a44accce60fc129700c9355cf79a833a5dd2569c190566af0b3f86d3221e`). It holds the
   comparisons, the weight of every level and the thresholds.
 - **Training pairs** (blocked candidates, match/non-match): evidence 1,146/247, lines
   13,874/0, payment 4,962/831.
+- **Retrained on 2026-12-29 (S22, D39)** with unchanged data, because the payment
+  comparisons changed: the number counts as in the reference when it is in counterparty +
+  reference, a reference made only of words of the names counts as missing, and words with
+  digits are left out of name comparisons. Only the weight of reference `no` moved
+  (−8.25 → −8.17). In the same change line pairs compare absolute amounts, the unpriced
+  pass was added, and the decoder reads repeated booking dates and running balances.
 - **Retrained on 2026-12-29 (S21, D38)** with unchanged data: evidence whose gross was not
-  read now takes net + VAT as its gross, which adds a few candidate pairs; the weights moved
-  by at most 0.5. In the same change the subset search tries strongly linked parts first,
+  read takes net + VAT as its gross; the subset search tries strongly linked parts first,
   and a wrapped booking date is read (`Decoder`).
 - **Thresholds** (unchanged, chosen on corpus-v1 validation): evidence 0, lines −1,
   payment 0.
@@ -34,8 +41,15 @@ the one-to-one assignment, partial and combined payments are matched by unique s
 | `validation_unseen_template` | annotations | 100.00 / 95.15 / 97.52 |
 | `validation_unseen_template` | pipeline | 100.00 / 94.73 / 97.29 (before S21: 93.92 / 96.86) |
 
-On the train split (annotation fields / pipeline fields) line-pays-evidence recall is
-95.94 / 89.55 % (before S21: 95.74 / 88.77 %) at unchanged precision (99.90 / 99.67 %).
+S22 left both validation splits unchanged (their statement layouts are known). On the train
+split (annotation fields / pipeline fields) line-pays-evidence recall is 95.94 / 89.75 %
+(S21: 95.94 / 89.55 %) at a precision of 99.88 / 99.72 % (S21: 99.90 / 99.67 %).
+
+**Leave-family-out check (S22, D39).** Each train statement family held out from the
+extractor and the reconciler in turn; share of the true pairs on its statements found with
+pipeline fields (annotation fields unchanged): `statement_export` 33.7 → 81.1 %,
+`statement_blocks` 64.9 → 91.1 %, `statement_list` 89.9 → 90.5 %, `statement_boxed`
+90.9 → 91.6 %; all 83.9 → 90.4 % of 5,066 pairs.
 
 ## Benchmark (test splits, run once, 2026-12-28)
 
@@ -60,6 +74,16 @@ payment (pipeline) 97.78 % recall. Recall per split, pipeline / annotations: tes
 93.20 / 95.38, test_unseen_supplier 85.48 / 93.36, test_unseen_template 74.19 / 90.04,
 test_unseen_joint 89.52 / 91.52.
 
+**Re-evaluated on 2026-12-29 after S22 (test already used):** line pays evidence P / R / F1
+99.83 / 95.18 / 97.45 with annotation fields and 99.76 / 87.58 / 93.27 with pipeline
+fields. Recall per split, pipeline / annotations: test_iid 93.23 / 95.38,
+test_unseen_supplier 85.48 / 93.36, test_unseen_template 78.97 / 97.15 (precision 99.33 /
+99.58), test_unseen_joint 92.42 / 93.97. The reported pipeline recall on
+`test_unseen_template` counts 83 pairs of two compact statements read as invoices (their
+"transactions" pair with every line of the other statements); of the 498 true pairs,
+88.96 % are found with pipeline fields (S21: 83.13 %) and 95.98 % with annotation fields
+(S21: 88.96 %).
+
 As run once on 2026-12-28, line pays evidence recall per split (pipeline / annotations):
 test_iid 91.87 / 95.22, test_unseen_supplier 85.48 / 93.36, test_unseen_template 72.94 / 89.23,
 test_unseen_joint 87.62 / 87.28. corpus-v3 (`r1-89bba99d818b`, same held-out families,
@@ -68,15 +92,21 @@ other worlds), pipeline: 75.44 overall, 64.86 and 61.27 on the two unseen-templa
 
 ## Limits
 
-- On `test_unseen_template` a quarter of the payments stay unmatched with pipeline fields
-  (recall 72.9 % against 89.2 % with annotation fields; 74.2 / 90.0 % re-evaluated after
-  S21). The held-out compact bank statement
-  prints no reference column, so even with annotation fields some lines cannot be linked.
+- On `test_unseen_template` 79.0 % of the payment pairs are found with pipeline fields
+  (re-evaluated after S22; 72.9 % as first run, 74.2 % after S21) against 97.2 % with
+  annotation fields. What is left: two compact statements read as invoices, document
+  dates of the held-out hotel folio swallowed by its number, lines OCR read wrongly,
+  illegible lines, and refunds (below).
+- A second transfer for evidence already matched (a refund, or the refund of an
+  overpayment) is never matched: the assignment is one-to-one. It is the largest cause
+  left with annotation fields (99 of the 5,066 train pairs).
+- Evidence without a comparable amount (foreign currency against a euro statement, no
+  amount read) is matched only when exactly one strongly linked transfer is in the window
+  (D39); a supplier with several transfers in that time stays unmatched.
 - Combined payments: 62 % recall with annotation fields on corpus-v3 test, 94.6 % on
   corpus-v4 test; the small counts (70–77 pairs) leave this uncertain.
 - A part of a partial or combined payment must be linked by a readable name or by the
   document number in the reference.
-- Overpayments followed by a refund are not modelled as a sum.
 - The synthetic line pairs contain no hard non-matches. Real statements with two equal
   payments on the same day would be merged.
 - Cash payments have no statement line, so the receipt stays unmatched by design.

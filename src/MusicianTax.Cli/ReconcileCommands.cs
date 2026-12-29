@@ -33,6 +33,9 @@ internal static class ReconcileCommands
             {
                 DatasetDir = dir,
                 Splits = [a.Optional("--split") ?? "train"],
+                ExcludeFamilies = (a.Optional("--exclude-family") ?? "")
+                    .Split(',', StringSplitOptions.RemoveEmptyEntries)
+                    .ToHashSet(StringComparer.Ordinal),
             },
             Progress
         );
@@ -74,6 +77,7 @@ internal static class ReconcileCommands
             Threads = a.Optional("--threads") is { } t
                 ? int.Parse(t, CultureInfo.InvariantCulture)
                 : null,
+            WorldsWithFamily = a.Optional("--worlds-with-family"),
         };
         var worlds = ReconciliationEvaluator.Load(request, Progress);
         Console.Error.WriteLine();
@@ -87,6 +91,13 @@ internal static class ReconcileCommands
             [.. worlds.Count == 0 ? [] : splits]
         );
         r.Write(dir);
+        if (a.Optional("--details") is { } details)
+        {
+            AtomicFile.Write(
+                details,
+                Json.ToJsonLines(ReconciliationEvaluator.Details(model, worlds))
+            );
+        }
         static string P(double? v) =>
             v is { } x ? (100 * x).ToString("F2", CultureInfo.InvariantCulture) : "–";
         Console.WriteLine(

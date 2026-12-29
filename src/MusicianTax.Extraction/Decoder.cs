@@ -27,7 +27,7 @@ public sealed record DecodedFields(
 /// Turns per-word tag probabilities into fields (DESIGN.md §7.5.5): entities, header
 /// fields with their states, and table rows.
 /// </summary>
-public static class Decoder
+public static partial class Decoder
 {
     /// <summary>A second candidate with at least this share of the best score makes a field ambiguous.</summary>
     public const double AmbiguityRatio = 0.8;
@@ -100,8 +100,13 @@ public static class Decoder
         }
 
         IReadOnlyList<string> Text(string s) => ValueParsers.TextOf(s) is { } t ? [t] : [];
+        // OCR of a degraded page often reads a speck after the amount as a full stop
+        // ("466.48."); the amount is read without it.
         IReadOnlyList<Money> Amount(string s) =>
-            ValueParsers.Amount(s, currency) is { } m ? [m] : [];
+            ValueParsers.Amount(s, currency) is { } m ? [m]
+            : s.TrimEnd().EndsWith('.') && ValueParsers.Amount(s.TrimEnd()[..^1], currency) is { } t
+                ? [t]
+            : [];
         IReadOnlyList<string> Iban(string s) => ValueParsers.IbanOf(s) is { } t ? [t] : [];
 
         var vat = VatRules.Detect(words);
@@ -203,18 +208,7 @@ public static class Decoder
                 ]
                 : [],
             StatementLines = Applies("statement_lines")
-                ?
-                [
-                    .. Rows(entities, "statement_lines")
-                        .Select(r => new StatementLineFields
-                        {
-                            PaymentId = "",
-                            BookingDate = Cell(r, "booking_date", ValueParsers.Dates),
-                            Counterparty = Cell(r, "counterparty", Text, join: true),
-                            Reference = Cell(r, "reference", Text, join: true),
-                            Amount = Cell(r, "amount", Amount),
-                        }),
-                ]
+                ? StatementLines(graph, entities, Amount, review)
                 : [],
         };
         return new DecodedFields(fields, scores, review, alternatives);
@@ -476,6 +470,256 @@ public static class Decoder
 
         return rows;
     }
+
+    /// <summary>
+    /// The statement lines: one per amount anchor, unless the anchors form a running balance
+    /// (<see cref="RunningBalance"/>).
+    /// </summary>
+    private static List<StatementLineFields> StatementLines(
+        WordGraph graph,
+        List<Entity> entities,
+        Func<string, IReadOnlyList<Money>> amount,
+        List<string> review
+    )
+    {
+        var rows = Rows(entities, "statement_lines");
+        var opening = Choose(
+            entities.Where(e => e.Tag == "opening_balance").ToList(),
+            amount,
+            out _,
+            out _
+        );
+        var balance = RunningBalance(
+            graph,
+            rows,
+            amount,
+            opening is FieldValue<Money>.Present o ? o.Value : null
+        );
+        if (balance is not null)
+        {
+            review.Add("amount_from_balance:statement_lines");
+        }
+
+        return
+        [
+            .. (
+                balance?.Lines ?? [.. rows.Select(r => (Row: r, Amount: (FieldValue<Money>?)null))]
+            ).Select(x => new StatementLineFields
+            {
+                PaymentId = "",
+                BookingDate = Cell(x.Row, "booking_date", Repeated(ValueParsers.Dates)),
+                Counterparty = Cell(x.Row, "counterparty", Text, join: true),
+                Reference = Cell(x.Row, "reference", Text, join: true),
+                Amount = x.Amount ?? Cell(x.Row, "amount", amount),
+            }),
+        ];
+
+        static IReadOnlyList<string> Text(string s) => ValueParsers.TextOf(s) is { } t ? [t] : [];
+    }
+
+    private sealed record BalanceLines(List<(Row Row, FieldValue<Money>? Amount)> Lines);
+
+    /// <summary>
+    /// A statement with a running balance column: when the amounts tagged on consecutive
+    /// printed lines differ by an amount printed on the later line (for at least
+    /// <see cref="BalanceShare"/> of them), the tagged column is the balance. Each line then
+    /// takes the difference of its balance and the one before (the opening balance for the
+    /// first line) as its amount, with the printed amount as evidence; two anchors on one
+    /// line become one line. Null if the anchors do not form a running balance, and the
+    /// lines are read as tagged.
+    /// </summary>
+    private static BalanceLines? RunningBalance(
+        WordGraph graph,
+        List<Row> rows,
+        Func<string, IReadOnlyList<Money>> amount,
+        Money? opening
+    )
+    {
+        // Printed lines: anchors on one page and one (deskewed) line.
+        var lines = new List<List<Row>>();
+        foreach (var r in rows)
+        {
+            var last = lines.Count > 0 ? lines[^1][0].Anchor : null;
+            if (
+                last is not null
+                && last.Page == r.Anchor.Page
+                && Math.Abs(last.RowY - r.Anchor.RowY)
+                    < 0.5 * Math.Max(last.Box.Height, r.Anchor.Box.Height)
+            )
+            {
+                lines[^1].Add(r);
+            }
+            else
+            {
+                lines.Add([r]);
+            }
+        }
+
+        if (lines.Count < 3)
+        {
+            return null;
+        }
+
+        // Money words printed on each line (with two decimals), by graph node.
+        var printed = lines
+            .Select(l =>
+            {
+                var a = l[0].Anchor;
+                var found = new List<(int Node, Money Value)>();
+                for (var i = 0; i < graph.Count; i++)
+                {
+                    var w = graph.Words[i];
+                    var h = Math.Max(w.Box.Y1 - w.Box.Y0, a.Box.Height);
+                    if (
+                        w.Page == a.Page
+                        && Math.Abs(graph.RowY[i] - a.RowY) < 0.5 * h
+                        && TwoDecimals().IsMatch(w.Text.Trim())
+                        && amount(w.Text) is [var m]
+                    )
+                    {
+                        found.Add((i, m));
+                    }
+                }
+
+                return found;
+            })
+            .ToList();
+
+        // The balance of each line: the rightmost anchor that parses.
+        var balances = lines
+            .Select(l =>
+                l.Select(r => r.Anchor)
+                    .OrderByDescending(e => e.Box.X0)
+                    .Select(e =>
+                        amount(e.Text) is [var m] ? (Entity: e, Value: (Money?)m) : (e, null)
+                    )
+                    .FirstOrDefault(x => x.Item2 is not null)
+            )
+            .ToList();
+
+        (int Node, Money Value)? Printed(int k, long diff, Entity balance) =>
+            printed[k]
+                .Where(p =>
+                    !balance.Nodes.Contains(p.Node) && Math.Abs(p.Value.Minor) == Math.Abs(diff)
+                )
+                .Select(p => ((int, Money)?)p)
+                .FirstOrDefault();
+
+        var checks = 0;
+        var confirmed = 0;
+        for (var k = 1; k < lines.Count; k++)
+        {
+            if (
+                balances[k].Value is not { } b
+                || balances[k - 1].Value is not { } p
+                || b.Currency != p.Currency
+            )
+            {
+                continue;
+            }
+
+            checks++;
+            if (b.Minor != p.Minor && Printed(k, b.Minor - p.Minor, balances[k].Entity) is not null)
+            {
+                confirmed++;
+            }
+        }
+
+        if (checks < 2 || confirmed < BalanceShare * checks)
+        {
+            return null;
+        }
+
+        var result = new List<(Row, FieldValue<Money>?)>();
+        for (var k = 0; k < lines.Count; k++)
+        {
+            // The row of the line's first anchor keeps the other cells of all its rows.
+            var row = lines[k][0];
+            foreach (var other in lines[k].Skip(1))
+            {
+                foreach (var (column, list) in other.Cells)
+                {
+                    if (column == Tags.ColumnOf(Tags.Anchors["statement_lines"]))
+                    {
+                        continue;
+                    }
+
+                    if (!row.Cells.TryGetValue(column, out var mine))
+                    {
+                        row.Cells[column] = mine = [];
+                    }
+
+                    mine.AddRange(list);
+                }
+            }
+
+            Money? before = k == 0 ? opening : balances[k - 1].Value;
+            FieldValue<Money>? value = new FieldValue<Money>.Illegible([], Visibility.Degraded);
+            if (balances[k].Value is { } b && before is { } p && b.Currency == p.Currency)
+            {
+                var diff = b.Minor - p.Minor;
+                if (Printed(k, diff, balances[k].Entity) is var (node, _))
+                {
+                    var w = graph.Words[node];
+                    value = new FieldValue<Money>.Present(
+                        new Money(diff, b.Currency),
+                        w.Text,
+                        [new EvidenceRef(w.Page, w.Box.Rounded(), [w.Id])]
+                    );
+                }
+            }
+
+            result.Add((row, value));
+        }
+
+        return new BalanceLines(result);
+    }
+
+    /// <summary>Share of consecutive lines whose balances must differ by a printed amount.</summary>
+    public const double BalanceShare = 0.6;
+
+    [System.Text.RegularExpressions.GeneratedRegex(
+        @"[.,]\d{2}-?$",
+        System.Text.RegularExpressions.RegexOptions.CultureInvariant
+    )]
+    private static partial System.Text.RegularExpressions.Regex TwoDecimals();
+
+    /// <summary>
+    /// <paramref name="parse"/>, and for a text it cannot read, its space-separated parts
+    /// when every part reads: one value if they agree, else all of them (ambiguous). A
+    /// statement that prints the booking and the value date side by side ("03.01.2026
+    /// 03.01.2026") gives one entity of two dates.
+    /// </summary>
+    internal static Func<string, IReadOnlyList<T>> Repeated<T>(
+        Func<string, IReadOnlyList<T>> parse
+    ) =>
+        text =>
+        {
+            var whole = parse(text);
+            if (whole.Count > 0)
+            {
+                return whole;
+            }
+
+            var parts = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (parts.Length < 2)
+            {
+                return whole;
+            }
+
+            var values = new List<T>();
+            foreach (var part in parts)
+            {
+                if (parse(part) is not [var v])
+                {
+                    return whole;
+                }
+
+                values.Add(v);
+            }
+
+            return [.. values.Distinct()];
+        };
 
     private static FieldValue<T> Cell<T>(
         Row row,

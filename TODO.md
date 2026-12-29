@@ -159,9 +159,24 @@ Known model weaknesses (from S16, corpus-v4 test):
       19.31 → 2.30 %, output VAT 2.01 → 0.73 %. Left: two purpose errors (mixed-use goods,
       634 EUR on test) and receipts whose amount or date is not read
       (docs/progress/followups-2026-12-29-input-vat.md).
-- [ ] **S22. Payment matching on unseen layouts**: only 72.9 % of the payments are found
+- [x] **S22. Payment matching on unseen layouts**: only 72.9 % of the payments are found
       on test_unseen_template (89.2 % with annotation fields; the compact statement has no
       reference column).
+      Result: decided on a new leave-family-out check over the four train statement
+      families (extractor and reconciler trained without each). Most misses were reading
+      the lines of an unseen statement: booking and value date in one entity, a running
+      balance taken for the amount, the number read into the counterparty, lost minus
+      signs; with annotation fields, foreign-currency and amountless evidence that nothing
+      links without a reference column. Fixed (D39): decoder rules for repeated dates,
+      running balances and OCR specks, sign-free line grouping, name/purpose split
+      tolerated in comparisons, one last pass for evidence without a comparable amount.
+      Reconciler retrained, no other model. True pairs found, pipeline fields: check
+      83.9 → 90.4 % (`statement_export` 33.7 → 81.1 %), `validation` and
+      `validation_unseen_template` unchanged (96.75 / 94.34 %), train 90.86 → 91.57 %;
+      corpus-v4 test_unseen_template re-evaluated (test already used) 83.1 → 89.0 %
+      (annotation fields 89.0 → 96.0 %), reported recall 74.2 → 79.0 %; all test splits
+      F1 92.01 → 93.27. Left: refunds as second transfers, statements read as invoices,
+      folio dates (docs/progress/followups-2026-12-29-payments-unseen.md).
 - [ ] **S23. Contract issuer**: the issuer of contracts (family `contract_form`) is never
       found (0 of 36).
 - [ ] **S24. Rejecting unknown documents**: only 81.4 % of the out-of-scope documents are

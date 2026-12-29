@@ -381,6 +381,19 @@ leave-families-out check on the train split (D33); `--drop` leaves features out:
   --dataset artifacts/datasets/corpus-v3 --field issuer_name --field recipient_name
 ```
 
+To judge payment matching on a statement layout the models never saw, run the
+leave-family-out check of payments (D39). For each train statement family it trains the
+extractor (`train_extractor.py --exclude-family`) and the reconciler
+(`mtax reconcile train --exclude-family`) without it, scores the pairs on its statements
+(`mtax reconcile eval --worlds-with-family … --details`) and counts them with
+`dev/training/payment_misses.py`:
+
+```sh
+.venv/bin/python dev/training/lofo_payments.py --dataset artifacts/datasets/corpus-v4 \
+  --ingested artifacts/ingested/corpus-v4 --features artifacts/features/extraction-v4 \
+  --out artifacts/lofo-payments --mtax src/MusicianTax.Cli/bin/Release/net10.0/mtax
+```
+
 The later models need no Python:
 
 ```sh
