@@ -207,6 +207,57 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
+            <!-- The business share of an expense used privately too (D48). -->
+            <Border
+              Name="BusinessShareSection"
+              Classes="field"
+              Classes.attention="{Binding HasBusinessShareError}"
+              IsVisible="{Binding ShowBusinessShare}"
+              Margin="6,8,6,1"
+            >
+              <Grid ColumnDefinitions="150,*" RowDefinitions="Auto,Auto,Auto">
+                <TextBlock
+                  Text="{l:Tr BusinessShareLabel}"
+                  VerticalAlignment="Center"
+                  FontSize="13"
+                  TextWrapping="Wrap"
+                  Margin="0,0,6,0"
+                />
+                <!-- A number: left to right in every language. -->
+                <TextBox
+                  Name="BusinessShareBox"
+                  Grid.Column="1"
+                  FlowDirection="LeftToRight"
+                  Text="{Binding BusinessShare}"
+                  FontSize="13"
+                  MinHeight="28"
+                  Padding="6,3"
+                >
+                  <TextBox.InnerRightContent>
+                    <TextBlock Text="%" VerticalAlignment="Center" Margin="4,0,8,0" />
+                  </TextBox.InnerRightContent>
+                </TextBox>
+                <TextBlock
+                  Grid.Row="1"
+                  Grid.ColumnSpan="2"
+                  Text="{Binding BusinessShareError}"
+                  IsVisible="{Binding HasBusinessShareError}"
+                  Foreground="#B3261E"
+                  FontSize="12"
+                  TextWrapping="Wrap"
+                  Margin="0,4,0,0"
+                />
+                <TextBlock
+                  Grid.Row="2"
+                  Grid.ColumnSpan="2"
+                  Classes="hint"
+                  FontSize="11"
+                  Text="{l:Tr BusinessShareHint}"
+                  TextWrapping="Wrap"
+                  Margin="0,4,0,0"
+                />
+              </Grid>
+            </Border>
             <!-- Line items (D43): one card per line, below the header fields. -->
             <StackPanel
               Name="LineSection"

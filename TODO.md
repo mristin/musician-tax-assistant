@@ -394,5 +394,30 @@ Found while doing S24–S27 (asked on 2026-12-29; each committed and pushed when
       97.56 → 98.37 %, unknowns rejected 100 % (similarity alone 82.05 %) unchanged, open
       set 97.29 → 98.02 %, tax draft gross 5.79 → 5.68 %. Left: compact statements whose
       similarity is below even the statement threshold (5 of 91 on the proxy).
-- [ ] **S36. Mixed-use purchases**: goods used partly for business and partly privately are
+- [x] **S36. Mixed-use purchases**: goods used partly for business and partly privately are
       read as a single purpose (corpus-v5 test: 1,664 EUR of the input VAT error; v4: 634 EUR).
+      Result: the purpose head, not the draft. The generator gives every electronics
+      purchase the purpose `mixed` (a private share of 20–50 % in the transaction only, never
+      on the document); both drafts leave `mixed` out "to split by hand", but the head learns
+      purposes from issuers and layouts and read a laptop in a hotel receipt layout as
+      accommodation, so the pipeline counted it in full. Shown on the S34 proxy (29 of 76
+      `mixed` invoices and receipts misread, 3,680 EUR of input VAT); the corpus-v5 non-test
+      splits know their issuers and show no error. Nor could a user count only a business
+      share. Fixed (D48): `MixedUseGoods` sets the purpose `mixed` on purchases that name
+      goods used privately too (laptop, PC, phone, monitor, hard disk, printer, camera, audio
+      interface …) with the review reason `mixed_use`; a per-document business share in whole
+      percent, entered in review or with `mtax archive correct --business-share` (migration
+      0003, audited), makes the draft count only that share of net and VAT (below 10 % no
+      Vorsteuer, § 15 Abs. 1 Satz 2 UStG, the share of the gross as cost; 0 % private); a
+      `mixed` document still needs line purposes, without a share it stays out, flagged. No
+      model retrained. Proxy: mixed read 47 → 75 of 76, wrongly mixed 3 → 3, input VAT error
+      46.67 → 34.45 % (mixed-use part 3,680 → 0 EUR); corpus-v5 `validation`,
+      `validation_unseen_template`, `calibration`, train unchanged (no document wrongly
+      mixed). corpus-v5 test re-evaluated (test already used): mixed-use part 1,664 → 2 EUR,
+      input VAT 4.94 → 0.27 %, gross 5.68 → 3.29 %, purpose accuracy 96.57 → 97.67 %. 7 new
+      texts in all 14 languages (docs/translations/s36-mixed-use.md, reviewed in s36-review.md);
+      tests: MixedUseTests (unit), archive and classification integration tests,
+      BusinessShareFlowTests (desktop), the business share in ClippedTextTests; screenshots
+      unchanged (no screenshotted view shows the field). Left: a share per line, a document
+      purpose next to the share; the proxy's remaining input VAT error (copies left in two
+      groups 5,559 EUR, two payments not found 3,622 EUR).

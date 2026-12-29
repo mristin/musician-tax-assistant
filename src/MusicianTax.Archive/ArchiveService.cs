@@ -227,15 +227,45 @@ public sealed class ArchiveService(
     /// updates its template and renames its named copy. Every change goes to the audit log;
     /// the extraction stays as read. A line that cannot be saved (see
     /// <see cref="LineItemError"/>) throws an <see cref="ArgumentException"/> and changes
-    /// nothing.
+    /// nothing. <paramref name="businessShare"/>, when given, sets the share of business use
+    /// of an expense used privately too (D48): empty clears it, else a whole percentage from
+    /// 0 to 100; anything else, or a share on a document that is not an expense, throws.
     /// </summary>
     public DocumentRow Correct(
         long id,
         IReadOnlyList<(string Field, string Text)> changes,
-        IReadOnlyList<LineItemInput>? lines = null
+        IReadOnlyList<LineItemInput>? lines = null,
+        string? businessShare = null
     )
     {
         var row = store.Document(id) ?? throw new ArgumentException($"No document {id}.");
+        var share = row.BusinessShare;
+        var shareDetail = "";
+        if (businessShare is not null)
+        {
+            var input = BusinessShares.Parse(businessShare);
+            if (!input.Valid)
+            {
+                throw new ArgumentException(
+                    $"business share: \"{businessShare}\" is not a whole percentage from 0 to 100."
+                );
+            }
+
+            if (input.Percent is not null && row.Direction != "expense")
+            {
+                throw new ArgumentException("A business share applies to expenses only.");
+            }
+
+            if (input.Percent != row.BusinessShare)
+            {
+                share = input.Percent;
+                static string J(int? p) =>
+                    p is { } x ? x.ToString(CultureInfo.InvariantCulture) : "null";
+                shareDetail =
+                    $",\"business_share\":{{\"before\":{J(row.BusinessShare)},\"after\":{J(share)}}}";
+            }
+        }
+
         var doc = JsonSerializer.Deserialize<IngestedDocument>(row.IngestedJson, Json.Compact)!;
         var cls = row.Class == "unknown" ? "invoice" : row.Class;
         var stored = JsonSerializer.Deserialize<DocumentClassification>(
@@ -294,6 +324,7 @@ public sealed class ArchiveService(
         {
             FieldsJson = Text(fields),
             LinePurposesJson = linePurposes,
+            BusinessShare = share,
             Reviewed = true,
             TemplateId = template.Id,
             Risk = 0,
@@ -302,7 +333,7 @@ public sealed class ArchiveService(
         store.Update(
             updated,
             "corrected",
-            $"{{\"changes\":[{string.Join(",", details)}]{lineDetail},\"template\":{Quote(template.Id + "@" + template.Version.ToString(CultureInfo.InvariantCulture))}}}"
+            $"{{\"changes\":[{string.Join(",", details)}]{lineDetail}{shareDetail},\"template\":{Quote(template.Id + "@" + template.Version.ToString(CultureInfo.InvariantCulture))}}}"
         );
         return store.Document(id)!;
     }

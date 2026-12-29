@@ -52,6 +52,12 @@ public sealed record DocumentRow
     /// </summary>
     public string? LinePurposesJson { get; init; }
 
+    /// <summary>
+    /// The share of business use in percent (0–100) that the user entered for an expense
+    /// used privately too; null when never entered (D48).
+    /// </summary>
+    public int? BusinessShare { get; init; }
+
     public DocumentFields Fields =>
         System.Text.Json.JsonSerializer.Deserialize<DocumentFields>(FieldsJson, Json.Compact)!;
 
@@ -251,6 +257,7 @@ public sealed partial class ArchiveStore : IDisposable
         "fields_json",
         "fingerprint",
         "line_purposes_json",
+        "business_share",
     ];
 
     private static void Bind(SqliteCommand cmd, DocumentRow d)
@@ -276,6 +283,7 @@ public sealed partial class ArchiveStore : IDisposable
             d.FieldsJson,
             d.Fingerprint,
             d.LinePurposesJson,
+            d.BusinessShare,
         ];
         for (var i = 0; i < Columns.Length; i++)
         {
@@ -338,6 +346,7 @@ public sealed partial class ArchiveStore : IDisposable
             FieldsJson = r.GetString(17),
             Fingerprint = r.GetString(18),
             LinePurposesJson = r.IsDBNull(19) ? null : r.GetString(19),
+            BusinessShare = r.IsDBNull(20) ? null : r.GetInt32(20),
         };
 
     private List<DocumentRow> Query(string where, Action<SqliteCommand>? bind = null)

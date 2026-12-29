@@ -252,4 +252,54 @@ public sealed class ArchiveTests : IDisposable
         Assert.Equal(now.Count(l => l.LineTotal is FieldValue<Money>.Present), item.Lines!.Count);
         Assert.Null(service.SetClass(row.Id, "invoice").LinePurposes);
     }
+
+    [Fact]
+    public void A_business_share_is_saved_audited_and_counted_in_the_draft()
+    {
+        var fixture = Path.Combine(Root, "tests", "fixtures", "synthetic");
+        // A till receipt: an expense.
+        var file = Path.Combine(fixture, "pdf", "doc_fh73pwa00j8qsa82t01b.pdf");
+        using var classifier = ClassifierModel.Load(
+            Path.Combine(Root, "models", "doc-classifier"),
+            useFusion: true
+        );
+        using var extractor = ExtractorModel.Load(Path.Combine(Root, "models", "field-extractor"));
+        using var store = ArchiveStore.Open(Path.Combine(_dir, "share"));
+        var service = new ArchiveService(
+            store,
+            classifier,
+            extractor,
+            null,
+            new IngestionOptions(),
+            null
+        );
+        var row = service.Add(File.ReadAllBytes(file), Path.GetFileName(file)).Document;
+        Assert.Equal("expense", row.Direction);
+        Assert.Null(row.BusinessShare);
+
+        // A share that is no whole percentage changes nothing.
+        Assert.Throws<ArgumentException>(() => service.Correct(row.Id, [], businessShare: "120"));
+        Assert.False(store.Document(row.Id)!.Reviewed);
+
+        var corrected = service.Correct(row.Id, [], businessShare: "60 %");
+        Assert.True(corrected.Reviewed);
+        Assert.Equal(60, corrected.BusinessShare);
+        var audit = System.Text.Json.Nodes.JsonNode.Parse(
+            store.AuditLog(row.Id).Last(e => e.Action == "corrected").DetailJson
+        )!;
+        Assert.Null(audit["business_share"]!["before"]);
+        Assert.Equal(60, (int)audit["business_share"]!["after"]!);
+        Assert.Equal(
+            60,
+            Assert.Single(ArchivePayments.DraftItems([corrected], null, 2026)).BusinessShare
+        );
+
+        // Kept when not given, cleared by an empty text.
+        Assert.Equal(60, service.Correct(row.Id, []).BusinessShare);
+        Assert.Null(service.Correct(row.Id, [], businessShare: "").BusinessShare);
+
+        // Income has no business share.
+        service.SetClass(row.Id, "royalty_statement");
+        Assert.Throws<ArgumentException>(() => service.Correct(row.Id, [], businessShare: "50"));
+    }
 }

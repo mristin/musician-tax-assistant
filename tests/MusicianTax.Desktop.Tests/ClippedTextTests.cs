@@ -15,7 +15,8 @@ namespace MusicianTax.Desktop.Tests;
 /// <summary>
 /// No text is cut off, in any interface language, at the default and at the smallest window
 /// size: every page, the first-start language chooser, the opened drop-downs, the line
-/// items of a document with doubts and an error, the profile page with errors and warnings,
+/// items of a document with doubts and an error, the business share of an expense with its
+/// error, the profile page with errors and warnings,
 /// and the question before a restore. A text that
 /// must stay in a fixed width is shortened with an ellipsis and shows in full in a tooltip.
 /// Set <c>MTAX_CLIP_REPORT</c> to a file to list every finding (also the allowed ones), and
@@ -233,6 +234,19 @@ public sealed class ClippedTextTests(ITestOutputHelper output)
                 );
                 main.Review.Selected = receipt;
                 await main.Review.Loaded;
+                // The business share of the receipt with its error and hint (S36), scrolled
+                // into view.
+                main.Review.BusinessShare = "120";
+                Ui.Settle();
+                window
+                    .GetVisualDescendants()
+                    .OfType<Border>()
+                    .Single(b => b.Name == "BusinessShareSection")
+                    .BringIntoView();
+                Ui.Settle();
+                Collect(window, $"{where} review business share", report, failures);
+                Shoot(window, shots, $"share-{language.Code}-{width}");
+                main.Review.RevertCommand.Execute(null);
                 main.Review.Lines[0].Quantity = "3";
                 main.Review.Lines[1].LineTotal = "1,00";
                 main.Review.AddLineCommand.Execute(null);

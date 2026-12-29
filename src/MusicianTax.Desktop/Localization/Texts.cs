@@ -376,6 +376,17 @@ public sealed class Texts
     /// <summary>Correct the marked lines before confirming.</summary>
     public string LineErrorsBlock { get; init; } = "";
 
+    // Business share of an expense used privately too (D48)
+
+    /// <summary>Business share (betrieblicher Anteil)</summary>
+    public string BusinessShareLabel { get; init; } = "";
+
+    /// <summary>For a purchase also used privately (a laptop, a phone): the share of business use in percent. Only this share of the net amount and the input VAT (Vorsteuer) counts in the tax draft; below 10% no input VAT counts. Empty: all of it counts. A document with the purpose “mixed” also needs a purpose for its lines.</summary>
+    public string BusinessShareHint { get; init; } = "";
+
+    /// <summary>Enter a whole number from 0 to 100.</summary>
+    public string BusinessShareError { get; init; } = "";
+
     // User profile (S30)
 
     /// <summary>Profile</summary>
@@ -752,6 +763,9 @@ public sealed class Texts
     /// <summary>Statement lines: amounts worked out from the running balance</summary>
     public string ReasonAmountFromBalance { get; init; } = "";
 
+    /// <summary>Possibly used privately too (gemischte Nutzung): enter the business share and a purpose for the lines</summary>
+    public string ReasonMixedUse { get; init; } = "";
+
     /// <summary>net + VAT ≠ gross</summary>
     public string CheckNetVatGross { get; init; } = "";
 
@@ -928,6 +942,12 @@ public sealed class Texts
     /// <summary>#{0}: lines left out, no EÜR line for this purpose: {1}</summary>
     public string WarningLineNoPosition { get; init; } = "";
 
+    /// <summary>#{0} counts only with its business share (betrieblicher Anteil) of {1}.</summary>
+    public string WarningBusinessShare { get; init; } = "";
+
+    /// <summary>#{0}: business share (betrieblicher Anteil) {1}, below 10%: no input VAT (Vorsteuer, § 15 Abs. 1 Satz 2 UStG); this share of the gross amount counts as the expense.</summary>
+    public string WarningBusinessShareNoInputVat { get; init; } = "";
+
     /// <summary>same transaction as #{0}</summary>
     public string ExcludedSameTransaction { get; init; } = "";
 
@@ -954,6 +974,9 @@ public sealed class Texts
 
     /// <summary>mixed or unknown purpose (split by hand)</summary>
     public string ExcludedMixedPurpose { get; init; } = "";
+
+    /// <summary>no business share (betrieblicher Anteil): private</summary>
+    public string ExcludedPrivateShare { get; init; } = "";
 
     /// <summary>no EÜR line for this purpose: {0}</summary>
     public string ExcludedNoPosition { get; init; } = "";

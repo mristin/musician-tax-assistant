@@ -117,4 +117,75 @@ public sealed class ClassificationTests
         // Both are below the single threshold: it rejected the statements (S35).
         Assert.True(o.Similarity < model.Spec.OutOfScope.Threshold, $"{o.Similarity}");
     }
+
+    /// <summary>
+    /// A receipt for a laptop that an electronics shop printed in a hotel's layout (from a
+    /// proxy corpus of S34, not the test split): the purpose head read it as accommodation
+    /// from the issuer's name and the layout. Goods used privately too make it mixed, flagged
+    /// for the business share (D48).
+    /// </summary>
+    [Fact]
+    public void A_purchase_of_goods_used_privately_too_is_mixed_and_flagged()
+    {
+        const string text =
+            "Kassenbon Gast Viertelkontor OHG Mozartstraße 89a · 14467 Potsdam Datum 07.03.2026 "
+            + "Beschreibung USB-Mikrofon Laptop Audio-Interface Bezahlt mit Kreditkarte. "
+            + "Vielen Dank für Ihren Aufenthalt! Menge 1 5 1 Einzelpreis 266,50 1.907,50 486,00 "
+            + "Betrag 266,50 9.537,50 486,00 USt. Nettobetrag 19 % 8.647,06 SUMME enthaltene MwSt. "
+            + "zzgl. USt. Gesamtbetrag 1.642,94 10.290,00 10.290,00 € 1.642,94 € Seite 1 von 1";
+        var words = text.Split(' ');
+        var doc = new IngestedDocument
+        {
+            PipelineVersion = "test",
+            SourceSha256 = new string('0', 64),
+            SourceKind = SourceKind.Pdf,
+            FileSize = 1,
+            Pages =
+            [
+                new IngestedPage
+                {
+                    Index = 1,
+                    WidthPt = 595,
+                    HeightPt = 842,
+                    Rotation = 0,
+                    Source = TextSource.PdfText,
+                    HasImages = false,
+                },
+            ],
+            Words =
+            [
+                .. words.Select(
+                    (w, i) =>
+                        new IngestedWord
+                        {
+                            Id = $"p1:w{i}",
+                            Page = 1,
+                            Text = w,
+                            Box = new BBox(
+                                0.1 + (0.1 * (i % 6)),
+                                0.1 + (0.02 * (i / 6)),
+                                0.18 + (0.1 * (i % 6)),
+                                0.11 + (0.02 * (i / 6))
+                            ),
+                            Source = TextSource.PdfText,
+                            Confidence = 1,
+                            Line = $"p1:l{i / 6}",
+                        }
+                ),
+            ],
+            Lines = [],
+            Blocks = [],
+            Discrepancies = [],
+            Problems = [],
+        };
+        using var model = ClassifierModel.Load(Path.Combine(Root, "models", "doc-classifier"));
+        var c = new DocumentClassifier(model).Classify(doc, null);
+        Assert.Equal("expense", c.Direction.Value);
+        Assert.Equal("mixed", c.Purpose!.Value);
+        Assert.Contains(MixedUseGoods.ReviewReason, c.Review);
+        Assert.Equal(
+            "rule:usb-mikrofon",
+            Assert.Single(c.Explanations, e => e.Head == "purpose").Top[0].Feature
+        );
+    }
 }

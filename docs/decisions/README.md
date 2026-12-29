@@ -36,3 +36,4 @@ D1–D15 are in DESIGN.md §10. Later decisions are one file each.
 | D45 | A field misread on a copy is no evidence against it; the copy whose amounts agree counts; an impossible VAT is never counted | [0045-misread-copies.md](0045-misread-copies.md) |
 | D46 | A combined transfer may pay an invoice up to a year old and is searched before instalments; an undated invoice can be a part of a sum | [0046-combined-payments-of-old-invoices.md](0046-combined-payments-of-old-invoices.md) |
 | D47 | The out-of-scope threshold per predicted class, never above the pooled one | [0047-class-thresholds-for-out-of-scope.md](0047-class-thresholds-for-out-of-scope.md) |
+| D48 | Goods used privately too are found by their names; only the business share the user enters counts | [0048-mixed-use-business-share.md](0048-mixed-use-business-share.md) |

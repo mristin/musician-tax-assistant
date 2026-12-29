@@ -135,7 +135,10 @@ public sealed class ArchiveTests : IDisposable
                 "{}"
             );
             Assert.Equal("2026-12-27T12:00:00.000Z", store.Document(id)!.AddedAt);
-            Assert.Equal(["migrated", "migrated", "added"], store.AuditLog().Select(e => e.Action));
+            Assert.Equal(
+                ["migrated", "migrated", "migrated", "added"],
+                store.AuditLog().Select(e => e.Action)
+            );
             store.Backup(_dir + "-backup.zip");
         }
 

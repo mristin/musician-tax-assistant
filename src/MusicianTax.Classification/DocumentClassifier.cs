@@ -159,6 +159,22 @@ public sealed class DocumentClassifier(ClassifierModel model)
             purpose = Head(model.Heads["purpose"].Labels, scores["purpose"], null);
         }
 
+        // A purchase of goods that are commonly used privately too counts only with its
+        // business share, which no document prints: it is classified as mixed and flagged,
+        // whatever the head guessed from the issuer and the layout (D48).
+        var expenseSide = direction.Value == "expense" || subtype == "invoice_incoming";
+        var mixedUseGoods =
+            purpose is not null && expenseSide ? MixedUseGoods.Find(features.Text.Words) : null;
+        if (mixedUseGoods is not null && purpose!.Value != "mixed")
+        {
+            purpose = purpose with { Value = "mixed" };
+        }
+
+        if (expenseSide && purpose?.Value == "mixed")
+        {
+            review.Add(MixedUseGoods.ReviewReason);
+        }
+
         var vat = VatRules.Detect(features.Text.Words);
         if (outOfScope)
         {
@@ -175,7 +191,7 @@ public sealed class DocumentClassifier(ClassifierModel model)
             review.Add("low_margin:subtype");
         }
 
-        if (purpose is not null && purpose.Margin < ReviewMargin)
+        if (purpose is not null && purpose.Margin < ReviewMargin && mixedUseGoods is null)
         {
             review.Add("low_margin:purpose");
         }
@@ -201,6 +217,14 @@ public sealed class DocumentClassifier(ClassifierModel model)
         {
             if (value is null)
             {
+                continue;
+            }
+
+            if (head == "purpose" && mixedUseGoods is not null)
+            {
+                explanations.Add(
+                    new Explanation(head, value, [new Contribution("rule:" + mixedUseGoods, 1)])
+                );
                 continue;
             }
 

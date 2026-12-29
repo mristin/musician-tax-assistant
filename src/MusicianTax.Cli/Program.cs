@@ -65,8 +65,10 @@ public static class Program
           mtax archive add <dir> <file>…       read, classify, extract, check and store files
           mtax archive list <dir> [--by-risk]  list documents (riskiest unreviewed first)
           mtax archive show <dir> <id>         print a document's fields (JSON)
-          mtax archive correct <dir> <id> [--set <field>=<value>]…
-                                               correct header fields, mark reviewed, learn the template
+          mtax archive correct <dir> <id> [--set <field>=<value>]… [--business-share <percent>]
+                                               correct header fields, mark reviewed, learn the template;
+                                               the business share (0–100, empty clears) of an expense used
+                                               privately too: only that share counts in the tax draft
           mtax archive lines <dir> <id> [--edit <n>:<column>=<value>]… [--add <column>=<value>[;…]]… [--delete <n>]…
                                                list line items and their doubts, or correct them (columns: description,
                                                quantity, unit_price, vat_rate, line_total, purpose; empty value clears)

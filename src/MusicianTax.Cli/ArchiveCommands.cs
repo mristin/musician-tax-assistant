@@ -84,8 +84,15 @@ internal static class ArchiveCommands
                     p.Length == 2 ? (p[0], p[1]) : throw new UsageException("--set field=value")
                 )
                 .ToList();
-            var d = service.Correct(id, changes);
+            var d = service.Correct(id, changes, businessShare: a.Optional("--business-share"));
             Console.WriteLine($"{d.Id}: reviewed, template {d.TemplateId} → {d.NamedPath}");
+            if (d.BusinessShare is { } share)
+            {
+                Console.WriteLine(
+                    $"business share {share.ToString(CultureInfo.InvariantCulture)} %: only this share counts in the tax draft"
+                );
+            }
+
             return 0;
         });
 

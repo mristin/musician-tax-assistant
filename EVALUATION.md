@@ -207,6 +207,22 @@ alone 82.05 % unchanged), open-set class accuracy 97.29 → 98.02 %, closed-set 
 unchanged; tax draft gross 5.79 → 5.68 %, input VAT 4.97 → 4.94 %, output VAT 1.16 %
 unchanged; payments unchanged (they use the closed-set class).
 
+S36 (2026-12-29, D48), purchases used privately too. Decided on the S34 proxy
+(`artifacts/s34/proxy`, read by the shipped models) and corpus-v5 `validation`,
+`validation_unseen_template`, `calibration` and `train`; no model retrained. A rule on the
+names of goods used privately too sets the purpose `mixed`; the business share comes from
+the user and does not enter the evaluation (both drafts leave `mixed` documents out until a
+share and line purposes are entered). Before → after: proxy `mixed` invoices and receipts
+read as mixed 47 → 75 of 76, documents wrongly read as mixed 3 → 3 (all from the head),
+input VAT error 46.67 → 34.45 % (mixed-use part 3,680 → 0 EUR; the rest is copies and
+payments), gross 44.02 → 36.25 %; on the four corpus-v5 splits (5,697 documents) every
+`mixed` document was already read as mixed and none is wrongly so, before and after; tax
+drafts and purpose accuracy unchanged (input VAT 0.22 / 0.30 / 0.12 / 0.12 %, purpose
+99.34 %). corpus-v5 test, re-evaluated (test already used): mixed-use part of the input VAT
+error 1,664 → 2 EUR, input VAT error 4.94 → 0.27 %, gross 5.68 → 3.29 %, output VAT 1.16 %
+unchanged; purpose accuracy 96.57 → 97.67 % (`mixed` recall 82 → 97 %, precision 98.8 →
+99.0 %; `test_unseen_supplier` 91.62 → 94.97 %, `test_unseen_joint` 90.35 → 93.25 %).
+
 ## corpus-v5 test (run once, 2026-12-29)
 
 corpus-v5 (generator 2.3, seed 20261230) keeps the held-out families of corpus-v3 and v4,

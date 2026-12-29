@@ -1,6 +1,7 @@
 using System.Globalization;
 using MusicianTax.Desktop.Localization;
 using MusicianTax.Schema;
+using MusicianTax.Tax;
 
 namespace MusicianTax.Desktop.Services;
 
@@ -339,6 +340,7 @@ public static class Reasons
             "check" => F(T.ReasonCheckFailed, Check(arg)),
             "rate_from_row" => T.ReasonRateFromRow,
             "amount_from_balance" => T.ReasonAmountFromBalance,
+            "mixed_use" => T.ReasonMixedUse,
             _ => reason.Replace('_', ' '),
         };
     }
@@ -390,6 +392,8 @@ public static class Reasons
             ),
             _ when reason.StartsWith("mixed or unknown purpose", StringComparison.Ordinal) =>
                 T.ExcludedMixedPurpose,
+            _ when reason.StartsWith("business share 0", StringComparison.Ordinal) =>
+                T.ExcludedPrivateShare,
             _ when reason.StartsWith(position, StringComparison.Ordinal) => F(
                 T.ExcludedNoPosition,
                 Display.Purpose(reason[position.Length..])
@@ -410,6 +414,31 @@ public static class Reasons
             return colon < 0
                 ? warning
                 : F(T.WarningLineNoPosition, rest[..colon], Display.Purpose(rest[(colon + 1)..]));
+        }
+
+        const string share = "business_share:";
+        if (warning.StartsWith(share, StringComparison.Ordinal))
+        {
+            var rest = warning[share.Length..];
+            var colon = rest.LastIndexOf(':');
+            if (
+                colon > 0
+                && int.TryParse(
+                    rest[(colon + 1)..],
+                    NumberStyles.None,
+                    CultureInfo.InvariantCulture,
+                    out var percent
+                )
+            )
+            {
+                return F(
+                    percent < TaxDraftBuilder.MinBusinessSharePercent
+                        ? T.WarningBusinessShareNoInputVat
+                        : T.WarningBusinessShare,
+                    rest[..colon],
+                    Display.Percent(percent / 100.0)
+                );
+            }
         }
 
         return warning.StartsWith("vat_unknown:", StringComparison.Ordinal)

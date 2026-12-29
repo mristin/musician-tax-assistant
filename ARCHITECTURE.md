@@ -170,13 +170,16 @@ audit entry in a transaction. `Correct`: parse and locate each typed value
 named copy, audit before/after. With line items (D43), `LineItemCorrections.Apply` turns
 the new table (`LineItemInput`s: continue a stored line or add one; the rest are deleted)
 into corrected lines, errors and the warnings of `LineItemCorrections.Check`; the line
-purposes go to `documents.line_purposes_json`. `ArchiveStore` owns SQLite: migrations from embedded
+purposes go to `documents.line_purposes_json`, a business share (D48, `BusinessShares.Parse`)
+to `documents.business_share`. `ArchiveStore` owns SQLite: migrations from embedded
 `Migrations/NNNN_*.sql` (version in `PRAGMA user_version`), online backup into a zip,
 verified restore (`ArchiveStore.Backup.cs`: `VerifyBackup` reads the zip without
 unpacking it, `Restore` stages next to the target and swaps by renaming, D42). The tax draft (`TaxDraftBuilder`) is pure; `mtax tax draft` feeds it
 from the archive. Corrected line items reach it as `DraftItem.Lines`; `LineSplit` (in Tax,
 also used by the line checks) decides net or gross lines and shares a document's amounts
-over its lines' purposes and rates.
+over its lines' purposes and rates; `DraftItem.BusinessShare` scales an expense to its
+business part (`TaxDraftBuilder.BusinessPart`) before that split. In Classification,
+`MixedUseGoods` sets the purpose `mixed` for purchases that name goods used privately too.
 
 `SetClass` is the user's class decision (mostly for a document flagged out of scope): the
 fields are extracted again for the class, with the classifier's subtype and direction if

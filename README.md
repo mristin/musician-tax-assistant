@@ -31,7 +31,8 @@ are rendered by `dev/screenshots` (see [Screenshots](#screenshots)).*
 - **Review** the riskiest documents first, ordered by calibrated confidence. A correction
   teaches the layout template of that sender, so the next document from it is read right.
   Line items can be edited, added and deleted, with warnings when they do not add up; a
-  purpose per line splits a mixed receipt in the tax draft.
+  purpose per line splits a mixed receipt in the tax draft. Purchases of goods also used
+  privately (a laptop, a phone) are flagged; only the business share you enter counts.
 - **Reconcile** documents with the lines of your bank statements, including partial and
   combined payments.
 - **Draft** the EÜR positions and output / input VAT from reviewed documents, dated by the
@@ -192,6 +193,13 @@ document's. A purpose per line (for example sheet music and a private item on on
 splits the document in the tax draft by purpose and VAT rate; the lines are saved with the
 other corrections when you confirm.
 
+A purchase of goods that are often used privately too (a laptop, a phone, a monitor) is
+flagged with the purpose *mixed* and stays out of the tax draft until you enter its
+*business share* (betrieblicher Anteil) in percent below the fields and give its lines a
+purpose. Only that share of the net amount and the input VAT counts; below 10 % no input
+VAT counts (§ 15 Abs. 1 Satz 2 UStG). The share can be entered for any expense, for
+example a phone bill.
+
 Try it on the synthetic fixture: import the PDFs and the XML in
 `tests/fixtures/synthetic/pdf` and `tests/fixtures/synthetic/xml`. Scanned pages go
 through OCR, about 15–20 s per A4 page on one core.
@@ -204,6 +212,7 @@ mtax archive init ~/Steuer/Archiv-2026
 mtax archive add ~/Steuer/Archiv-2026 tests/fixtures/synthetic/pdf/*.pdf
 mtax archive list ~/Steuer/Archiv-2026 --by-risk
 mtax archive correct ~/Steuer/Archiv-2026 3 --set gross_total="105,00 €"
+mtax archive correct ~/Steuer/Archiv-2026 6 --business-share 60   # a laptop used 60 % for work
 mtax archive set-class ~/Steuer/Archiv-2026 7 bank_statement
 mtax archive lines ~/Steuer/Archiv-2026 5 --edit 2:line_total="12,50" --edit 3:purpose=private --delete 4
 mtax archive profile ~/Steuer/Archiv-2026 --name "Felix Haas" --name "Felix Haas Trio" --iban "DE89 3704 0044 0532 0130 00"

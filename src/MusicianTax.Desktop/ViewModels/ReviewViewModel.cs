@@ -27,7 +27,8 @@ public sealed class ClassOption(string key) : ViewModelBase
 /// first; the selected document drawn next to its extracted fields, which can be corrected.
 /// Confirming saves the corrections, marks the document reviewed and teaches its template.
 /// The line items (D43) can be edited, added and deleted below the fields; they are saved
-/// with the other corrections.
+/// with the other corrections, as is the business share of an expense used privately too
+/// (D48).
 /// </summary>
 public sealed partial class ReviewViewModel(IWorkspace workspace) : ViewModelBase
 {
@@ -81,6 +82,31 @@ public sealed partial class ReviewViewModel(IWorkspace workspace) : ViewModelBas
     [NotifyPropertyChangedFor(nameof(LineErrorText))]
     [NotifyCanExecuteChangedFor(nameof(ConfirmCommand))]
     private bool _hasLineErrors;
+
+    /// <summary>Whether the document is an expense, which can have a business share (D48).</summary>
+    [ObservableProperty]
+    private bool _showBusinessShare;
+
+    /// <summary>The business share in percent as typed; empty when none (all counts).</summary>
+    [ObservableProperty]
+    private string _businessShare = "";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(BusinessShareError))]
+    [NotifyCanExecuteChangedFor(nameof(ConfirmCommand))]
+    private bool _hasBusinessShareError;
+
+    public string BusinessShareError => HasBusinessShareError ? T.BusinessShareError : "";
+
+    partial void OnBusinessShareChanged(string value) =>
+        HasBusinessShareError = !BusinessShares.Parse(value).Valid;
+
+    /// <summary>Whether the business share was changed from the stored one.</summary>
+    public bool BusinessShareChanged =>
+        _shown is { } shown
+        && ShowBusinessShare
+        && BusinessShares.Parse(BusinessShare) is { Valid: true } input
+        && input.Percent != shown.Detail.Row.BusinessShare;
 
     /// <summary>The line items of the selected document, as edited.</summary>
     public ObservableCollection<LineItemViewModel> Lines { get; } = [];
@@ -169,6 +195,7 @@ public sealed partial class ReviewViewModel(IWorkspace workspace) : ViewModelBas
         }
 
         OnPropertyChanged(nameof(LineErrorText));
+        OnPropertyChanged(nameof(BusinessShareError));
     }
 
     /// <summary>Takes the documents as read; keeps (or sets) the selection.</summary>
@@ -276,6 +303,8 @@ public sealed partial class ReviewViewModel(IWorkspace workspace) : ViewModelBas
         Fields.Clear();
         SetLines([]);
         ShowLines = false;
+        ShowBusinessShare = false;
+        BusinessShare = "";
         Title = Summary = RiskText = TablesText = NoPreview = "";
         Reasons = [];
     }
@@ -382,6 +411,9 @@ public sealed partial class ReviewViewModel(IWorkspace workspace) : ViewModelBas
         ]);
         ShowLines =
             TaxDraftBuilder.EvidenceClasses.Contains(row.Class) || row.Fields.LineItems.Count > 0;
+        ShowBusinessShare =
+            row.Direction == "expense" && TaxDraftBuilder.EvidenceClasses.Contains(row.Class);
+        BusinessShare = BusinessShares.Text(row.BusinessShare);
         OnPropertyChanged(nameof(HasNoLines));
 
         Pages.Clear();
@@ -470,7 +502,8 @@ public sealed partial class ReviewViewModel(IWorkspace workspace) : ViewModelBas
 
     private bool CanAct() => Selected is not null;
 
-    private bool CanConfirm() => Selected is not null && !HasLineErrors;
+    private bool CanConfirm() =>
+        Selected is not null && !HasLineErrors && !(ShowBusinessShare && HasBusinessShareError);
 
     /// <summary>Replaces the lines on screen, following their edits.</summary>
     private void SetLines(IReadOnlyList<LineItemViewModel> lines)
@@ -612,14 +645,18 @@ public sealed partial class ReviewViewModel(IWorkspace workspace) : ViewModelBas
             lineChanges = preview.Changes.Count;
         }
 
+        var share = BusinessShareChanged ? BusinessShare : null;
+        var shareChanges = share is null ? 0 : 1;
         var next = NextAfter(item);
         var ok = await workspace.RunAsync(
-            changes.Count + lineChanges == 0 ? T.BusyConfirming : T.BusySavingCorrections,
-            s => s.Run(x => x.Service.Correct(item.Id, changes, lines))
+            changes.Count + lineChanges + shareChanges == 0
+                ? T.BusyConfirming
+                : T.BusySavingCorrections,
+            s => s.Run(x => x.Service.Correct(item.Id, changes, lines, share))
         );
         if (ok)
         {
-            var count = changes.Count + lineChanges;
+            var count = changes.Count + lineChanges + shareChanges;
             workspace.Report(() =>
                 count == 0 ? F(T.Confirmed, item.Id) : F(T.Corrected, item.Id, count)
             );
@@ -656,6 +693,7 @@ public sealed partial class ReviewViewModel(IWorkspace workspace) : ViewModelBas
         if (_shown is { } shown)
         {
             var row = shown.Detail.Row;
+            BusinessShare = BusinessShares.Text(row.BusinessShare);
             var kept = Lines.Where(l => !l.IsNew).ToDictionary(l => l.Source!.Value);
             var purposes = row.LinePurposes;
             SetLines([

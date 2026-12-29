@@ -28,7 +28,9 @@ public enum PaymentStatus
 /// cancellation (Storno), which is subtracted however its amounts are printed.
 /// <c>PaidEur</c> is the EUR amount booked for a foreign-currency document, when known.
 /// <c>Lines</c> are the document's line items when the user corrected them (D43); the
-/// document is then split over their purposes and VAT rates.
+/// document is then split over their purposes and VAT rates. <c>BusinessShare</c> is the
+/// share of business use in percent (0–100) that the user entered for an expense used
+/// privately too (D48); null counts the whole document.
 /// </summary>
 public sealed record DraftItem(
     string Id,
@@ -44,7 +46,8 @@ public sealed record DraftItem(
     PaymentStatus Payment = PaymentStatus.Unknown,
     bool Reverses = false,
     Money? PaidEur = null,
-    IReadOnlyList<DraftLine>? Lines = null
+    IReadOnlyList<DraftLine>? Lines = null,
+    int? BusinessShare = null
 );
 
 /// <summary>Builds tax drafts (DESIGN.md §7.11.2). Pure: no I/O, no clock.</summary>
@@ -150,11 +153,30 @@ public static class TaxDraftBuilder
                     && p.Purposes.Contains(purpose)
                 );
 
+            // Only the business share of an expense used privately too counts (D48): of the
+            // net and the input VAT (Vorsteuer); below 10 % business use no input VAT at all
+            // (§ 15 Abs. 1 Satz 2 UStG), the share of the gross then counts as the expense.
+            var share = item.Direction == "expense" ? item.BusinessShare : null;
+            var (countedNet, countedVat) = (amounts?.Net ?? 0, amounts?.Vat ?? 0);
+            var noInputVat = false;
+            if (reason is null && share is 0)
+            {
+                reason = "business share 0 % (private)";
+            }
+            else if (reason is null && share is { } percent and < 100)
+            {
+                (countedNet, countedVat, noInputVat) = BusinessPart(
+                    countedNet,
+                    countedVat,
+                    percent
+                );
+            }
+
             // The document as one share, or split over the purposes and rates of the line
             // items the user corrected (D43).
             IReadOnlyList<DraftPart> parts =
             [
-                new DraftPart(item.Purpose, null, amounts?.Net ?? 0, amounts?.Vat ?? 0),
+                new DraftPart(item.Purpose, null, countedNet, countedVat),
             ];
             if (reason is null && item.Lines is { Count: > 0 } lines)
             {
@@ -163,13 +185,19 @@ public static class TaxDraftBuilder
                     item.Purpose,
                     item.Net,
                     item.Gross,
-                    amounts!.Value.Net,
-                    amounts.Value.Vat,
+                    countedNet,
+                    countedVat,
                     out var mismatch
                 );
                 if (mismatch)
                 {
                     warnings.Add($"lines_mismatch:{item.Id}");
+                }
+
+                if (noInputVat)
+                {
+                    // No VAT is deducted: the printed rates of the lines do not label the share.
+                    parts = [.. parts.Select(p => p with { Rate = null })];
                 }
             }
 
@@ -186,6 +214,13 @@ public static class TaxDraftBuilder
             {
                 excluded.Add(new TaxExclusion(item.Id, reason));
                 continue;
+            }
+
+            if (share is { } counted and < 100)
+            {
+                warnings.Add(
+                    $"business_share:{item.Id}:{counted.ToString(CultureInfo.InvariantCulture)}"
+                );
             }
 
             var (_, _, _, _, vatKnown, conversion) = amounts!.Value;
@@ -274,6 +309,34 @@ public static class TaxDraftBuilder
             Warnings = warnings,
         };
     }
+
+    /// <summary>
+    /// The business part of an expense's counted net and VAT at a business share of
+    /// <paramref name="percent"/> (1–99), rounded half away from zero to the cent. Below 10 %
+    /// the purchase cannot be assigned to the business for VAT (§ 15 Abs. 1 Satz 2 UStG): no
+    /// input VAT counts, and the share of the gross (the VAT that cannot be deducted is part of
+    /// the cost, § 9b Abs. 1 EStG) counts as net (D48).
+    /// </summary>
+    public static (long Net, long Vat, bool NoInputVat) BusinessPart(
+        long net,
+        long vat,
+        int percent
+    )
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(percent);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(percent, 100);
+        static long Share(long amount, int percent) =>
+            (long)Math.Round(amount * (decimal)percent / 100m, MidpointRounding.AwayFromZero);
+        return percent < MinBusinessSharePercent
+            ? (Share(net + vat, percent), 0, true)
+            : (Share(net, percent), Share(vat, percent), false);
+    }
+
+    /// <summary>
+    /// The least business use (percent) for which a purchase may be assigned to the business
+    /// and its input VAT deducted (§ 15 Abs. 1 Satz 2 UStG).
+    /// </summary>
+    public const int MinBusinessSharePercent = 10;
 
     /// <summary>
     /// Net, VAT and gross in EUR minor units, signed: negative for a cancellation or a

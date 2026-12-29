@@ -173,7 +173,7 @@ public sealed class RestoreTests : IDisposable
         var source = Path.Combine(_dir, "source");
         var zip = Backup(source, 3, "src");
         var info = ArchiveStore.VerifyBackup(zip);
-        Assert.Equal(new BackupInfo(2, 3, 6, HasProfile: true), info);
+        Assert.Equal(new BackupInfo(3, 3, 6, HasProfile: true), info);
 
         var target = Path.Combine(_dir, "target");
         using (var result = ArchiveStore.Restore(zip, target, clock: new FixedClock()))
@@ -193,7 +193,7 @@ public sealed class RestoreTests : IDisposable
             );
             Assert.Equal("restored", log[^1].Action);
             Assert.Equal(
-                "{\"backup\":\"src.zip\",\"documents\":3,\"schema\":2,\"safety_copy\":null}",
+                "{\"backup\":\"src.zip\",\"documents\":3,\"schema\":3,\"safety_copy\":null}",
                 log[^1].DetailJson
             );
         }
@@ -264,7 +264,7 @@ public sealed class RestoreTests : IDisposable
             var safety = Path.Combine(_dir, "Archiv.before-restore-20261229-093000");
             Assert.Equal(Path.GetFullPath(safety), result.SafetyCopy);
             Assert.Equal(
-                "{\"backup\":\"src.zip\",\"documents\":2,\"schema\":2,\"safety_copy\":\"Archiv.before-restore-20261229-093000\"}",
+                "{\"backup\":\"src.zip\",\"documents\":2,\"schema\":3,\"safety_copy\":\"Archiv.before-restore-20261229-093000\"}",
                 result.Store.AuditLog()[^1].DetailJson
             );
         }

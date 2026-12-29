@@ -985,6 +985,17 @@ otherwise `none`. The matched words are the evidence. Scored against the annotat
 `present` → its value, `absent` → `none`; `illegible` and `not_applicable` are not
 scored.
 
+**Mixed-use goods (D48).** A purchase (direction expense, or an incoming invoice) whose
+words name goods that are commonly used privately too (`MixedUseGoods`: computers,
+laptops, tablets, phones, screens and studio monitors, hard disks, printers, cameras, audio
+interfaces, USB microphones, headsets …; parts of German compounds, endings such as
+"…monitor" and "…drucker" but not "Monitorwege" or "Druckerpapier", whole words such as
+"PC" and "Handy") gets the purpose `mixed`, whatever the head guessed, and every expense
+with the purpose `mixed` gets the review reason `mixed_use`. The head learns purposes
+largely from issuers and layouts, which do not carry over to unseen suppliers and layouts;
+the names of the goods do. The explanation of the purpose is then `rule:<word>`. Only the
+business share of such a purchase counts, and no document prints it (§7.11.2).
+
 #### 7.4.7 Output record (`classification.schema.json`)
 
 ```text
@@ -1545,6 +1556,14 @@ VAT the lines carry at their rates ≠ the document's VAT. An optional purpose p
 stored in `documents.line_purposes_json` (migration 0002; NULL until lines are saved,
 reset when a new class reads the lines again).
 
+The business share (D48): `mtax archive correct <dir> <id> --business-share <percent>`
+and a field below the header fields of the review page (expense documents of the draft
+classes) set the share of business use of an expense used privately too, a whole
+percentage from 0 to 100 (empty clears it), stored in `documents.business_share` (migration
+0003; NULL: never entered, all counts). It is saved with the other corrections and audited
+in the same `corrected` entry (`business_share` before and after); a share on a document
+that is not an expense is refused.
+
 The user profile (D44): `mtax archive profile <dir> [--name <n>]… [--iban <i>]… [--vat-id
 <v>]… [--tax-number <t>]…` and the desktop *Profile* tab call `ArchiveService.SaveProfile`.
 Errors block saving (a name without a letter, an IBAN with wrong check digits, a VAT ID
@@ -1615,7 +1634,8 @@ not hide or replace a readable original, D38, D45); the others are listed as "sa
 transaction". Exclusions, each listed with
 its reason: neither income nor expense, not reviewed (unless `--include-unreviewed`), no
 date, dated outside the tax year, no amount, a foreign currency (no exchange rates
-offline), a mixed or unknown purpose (to be split by hand), a purpose without a position,
+offline), a mixed or unknown purpose (to be split by hand), a business share of 0 % (private,
+D48), a purpose without a position,
 an invoice with no payment on statements that cover its date through 31 December (D29; a
 payment matched on a line whose booking date was not read counts as found, D38). The
 date is the payment date where reconciliation found one, else the document date; the
@@ -1632,6 +1652,15 @@ when every line has a rate, whose rates then label the VAT rows), rounded so tha
 add up to the document's totals. A share without a position (private) is left out with a
 warning; lines that match neither total split in proportion with a warning. Extracted lines
 that nobody corrected are not used.
+An expense with a business share entered by the user (D48) counts only that share of its
+net and its VAT (each rounded half away from zero to the cent), before any split by lines,
+with the note `business_share:<id>:<percent>`. Below 10 % the purchase cannot be assigned to
+the business for VAT (§ 15 Abs. 1 Satz 2 UStG): no input VAT counts and the share of the
+gross counts as net (the VAT that cannot be deducted is part of the cost, § 9b Abs. 1 EStG),
+rate 0 %. A share of 0 % leaves the document out as private. A share does not give a
+`mixed` document a position: its lines still need purposes; without a share a `mixed`
+document stays out as before, so a purchase of mixed-use goods is never counted in full or
+silently left out, it waits in review for the share.
 
 #### 7.11.3 Evaluation (`mtax tax eval`)
 
