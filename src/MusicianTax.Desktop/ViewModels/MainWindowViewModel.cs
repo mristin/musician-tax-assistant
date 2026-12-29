@@ -10,7 +10,7 @@ namespace MusicianTax.Desktop.ViewModels;
 
 /// <summary>
 /// The main window: open or create an archive, import documents, review, payments, tax
-/// draft, audit log, export and backup. Everything runs on this computer; nothing is sent
+/// draft, audit log, export, backup and restore. Everything runs on this computer; nothing is sent
 /// anywhere. Every text follows the interface language (<see cref="Localizer"/>), which the
 /// user chooses at the first start and can change in the toolbar at any time.
 /// </summary>
@@ -36,6 +36,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IWorkspace, IDi
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsIdle))]
+    [NotifyCanExecuteChangedFor(nameof(RestoreCommand))]
     private bool _isBusy;
 
     [ObservableProperty]
@@ -401,6 +402,174 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IWorkspace, IDi
             Report(() => F(T.BackedUp, path));
         }
     }
+
+    /// <summary>
+    /// Restores a backup (S28, D42): choose the backup, which is checked at once; choose the
+    /// folder, a new or empty one or an archive, which is replaced only after the user
+    /// confirmed and is kept as a safety copy; restore (the library stages, checks and swaps,
+    /// so nothing is half done); open the restored archive. If the open archive is the one
+    /// replaced, it is closed first and opened again if the restore fails.
+    /// </summary>
+    [RelayCommand(CanExecute = nameof(IsIdle))]
+    private async Task RestoreAsync()
+    {
+        var zip = await Dialogs.PickOpenFileAsync(T.DialogRestore, T.DialogRestoreFilter, ["zip"]);
+        if (zip is null)
+        {
+            return;
+        }
+
+        BackupInfo backup;
+        try
+        {
+            backup = await BusyAsync(T.BusyCheckingBackup, () => ArchiveStore.VerifyBackup(zip));
+        }
+        catch (Exception e)
+        {
+            Report(() => F(T.RestoreFailed, DescribeRestore(e, zip)));
+            return;
+        }
+
+        if (await Dialogs.PickFolderAsync(T.DialogRestoreTarget) is not { } folder)
+        {
+            return;
+        }
+
+        RestoreTarget target;
+        try
+        {
+            target = await BusyAsync(T.BusyCheckingBackup, () =>
+                ArchiveStore.InspectTarget(folder)
+            );
+        }
+        catch (Exception e)
+        {
+            Report(() => F(T.RestoreFailed, DescribeRestore(e, zip)));
+            return;
+        }
+
+        if (target.Kind == RestoreTargetKind.Other)
+        {
+            Report(() => F(T.RestoreFailed, F(T.RestoreTargetNotEmpty, target.Root)));
+            return;
+        }
+
+        var replace = target.Kind == RestoreTargetKind.Archive;
+        if (
+            replace
+            && !await Dialogs.ConfirmAsync(
+                new Confirmation(
+                    T.RestoreConfirmTitle,
+                    F(
+                        T.RestoreConfirmText,
+                        target.Root,
+                        target.Documents is { } n ? P(T.DocumentCount, n) : T.DocumentCountUnknown,
+                        Path.GetFileName(zip),
+                        P(T.DocumentCount, backup.Documents)
+                    ),
+                    T.RestoreReplace,
+                    T.Cancel
+                )
+            )
+        )
+        {
+            Report(() => T.RestoreCancelled);
+            return;
+        }
+
+        // The open archive cannot be moved aside while its database is open.
+        var wasOpen = Session is { } open && SamePath(open.Root, target.Root);
+        if (wasOpen)
+        {
+            Session!.Dispose();
+            Session = null;
+            Documents = [];
+        }
+
+        string? safety;
+        try
+        {
+            safety = await BusyAsync(T.BusyRestoring, () =>
+            {
+                using var result = ArchiveStore.Restore(zip, target.Root, replace);
+                return result.SafetyCopy;
+            });
+        }
+        catch (Exception e)
+        {
+            if (wasOpen)
+            {
+                await OpenAsync(target.Root);
+            }
+
+            Report(() => F(T.RestoreFailed, DescribeRestore(e, zip)));
+            return;
+        }
+
+        await OpenAsync(target.Root);
+        if (Session is not null)
+        {
+            var count = backup.Documents;
+            Report(() =>
+            {
+                var restored = F(
+                    T.Restored,
+                    Path.GetFileName(zip),
+                    P(T.DocumentCount, count),
+                    target.Root
+                );
+                return safety is null ? restored : F(T.RestoredSafetyCopy, restored, safety);
+            });
+        }
+    }
+
+    /// <summary>Runs <paramref name="work"/> on a worker thread with the busy indicator.</summary>
+    private async Task<TResult> BusyAsync<TResult>(string busyText, Func<TResult> work)
+    {
+        IsBusy = true;
+        BusyText = busyText;
+        try
+        {
+            return await Task.Run(work);
+        }
+        finally
+        {
+            IsBusy = false;
+            BusyText = "";
+        }
+    }
+
+    private static bool SamePath(string a, string b) =>
+        string.Equals(
+            Path.TrimEndingDirectorySeparator(Path.GetFullPath(a)),
+            Path.TrimEndingDirectorySeparator(Path.GetFullPath(b)),
+            OperatingSystem.IsWindows() || OperatingSystem.IsMacOS()
+                ? StringComparison.OrdinalIgnoreCase
+                : StringComparison.Ordinal
+        );
+
+    /// <summary>Why a restore was refused, in the interface language; other errors as <see cref="Describe"/>.</summary>
+    public static string DescribeRestore(Exception e, string zipPath) =>
+        e switch
+        {
+            BackupException { Problem: BackupProblem.NotABackup } => Localizer.Format(
+                T.BackupNotABackup,
+                Path.GetFileName(zipPath)
+            ),
+            BackupException { Problem: BackupProblem.NewerVersion } b => Localizer.Format(
+                T.BackupNewerVersion,
+                b.BackupVersion,
+                b.KnownVersion
+            ),
+            BackupException { Problem: BackupProblem.DamagedDatabase } => T.BackupDamagedDatabase,
+            BackupException { Problem: BackupProblem.DamagedOriginal } b => Localizer.Format(
+                T.BackupDamagedOriginal,
+                b.DocumentId
+            ),
+            BackupException { Problem: BackupProblem.TargetNotEmpty, Folder: { } folder } =>
+                Localizer.Format(T.RestoreTargetNotEmpty, folder),
+            _ => Describe(e),
+        };
 
     public void Dispose()
     {

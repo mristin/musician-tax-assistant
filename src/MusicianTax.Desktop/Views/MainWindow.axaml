@@ -77,6 +77,13 @@
                 Command="{Binding BackupCommand}"
                 Classes="bar"
               />
+              <Button
+                Name="RestoreButton"
+                Content="{l:Tr Restore}"
+                ToolTip.Tip="{l:Tr RestoreTip}"
+                Command="{Binding RestoreCommand}"
+                Classes="bar"
+              />
               <!-- Interface language: a globe and the languages by their own names. -->
               <StackPanel
                 Orientation="Horizontal"

@@ -45,12 +45,12 @@ MusicianTax.Reconciliation  Fellegi–Sunter pair models, blocking, grouping of 
 MusicianTax.Uncertainty   isotonic calibration, split conformal sets, review risk (§7.9)
 MusicianTax.Archive       application core: SQLite store with migrations and audit log, add
                           pipeline, corrections, class decisions, file names, CSV/XLSX
-                          export, backup (§7.10); model loading (ArchiveModels), archive
+                          export, backup and verified restore (§7.10); model loading (ArchiveModels), archive
                           reconciliation and draft input (ArchivePayments)
 MusicianTax.Tax           tax mapping and pure draft builder (§7.11)
 MusicianTax.Desktop       Avalonia desktop application (MVVM, CommunityToolkit.Mvvm): archive,
                           import, review queue with page view, payments, tax draft, audit
-                          log, export and backup; executable `mtax-desktop`
+                          log, export, backup and restore; executable `mtax-desktop`
 MusicianTax.Evaluation    matching of words to tokens, CER/WER, box recall, field accuracy,
                           strata, reports; classification metrics, bootstrap, AUROC;
                           extraction metrics (field values, states, cells, exact rows);
@@ -168,7 +168,8 @@ audit entry in a transaction. `Correct`: parse and locate each typed value
 (`Corrections`), mark reviewed, `TemplateLearner.Learn` (new template version), rename the
 named copy, audit before/after. `ArchiveStore` owns SQLite: migrations from embedded
 `Migrations/NNNN_*.sql` (version in `PRAGMA user_version`), online backup into a zip,
-verified restore. The tax draft (`TaxDraftBuilder`) is pure; `mtax tax draft` feeds it
+verified restore (`ArchiveStore.Backup.cs`: `VerifyBackup` reads the zip without
+unpacking it, `Restore` stages next to the target and swaps by renaming, D42). The tax draft (`TaxDraftBuilder`) is pure; `mtax tax draft` feeds it
 from the archive.
 
 `SetClass` is the user's class decision (mostly for a document flagged out of scope): the

@@ -70,7 +70,10 @@ public static class Program
           mtax archive set-class <dir> <id> <class>
                                                set the class (e.g. of a document flagged out of scope), extract again
           mtax archive export <dir> <file.csv|file.xlsx>
-          mtax archive backup <dir> <file.zip> / mtax archive restore <file.zip> <empty dir>
+          mtax archive backup <dir> <file.zip>
+          mtax archive restore <file.zip> <new or empty dir> [--replace]
+                                               verify a backup, then restore it; --replace takes the place
+                                               of an archive, which is kept as <dir>.before-restore-<time>
           mtax archive audit <dir>             print the audit log
           mtax tax draft <archive> [--mapping <file>] [--include-unreviewed] [--reconcile] [--rates <rates.json>] [--out <draft.json>]
                                                a tax draft (never for filing as it stands)
@@ -462,6 +465,7 @@ internal sealed class Args
                             or "--by-risk"
                             or "--include-unreviewed"
                             or "--reconcile"
+                            or "--replace"
                         )
                 )
                 {

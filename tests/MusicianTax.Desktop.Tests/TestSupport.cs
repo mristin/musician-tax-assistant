@@ -38,6 +38,32 @@ internal sealed class FakeDialogs : IDialogService
         string suggestedName,
         IReadOnlyList<string> extensions
     ) => Task.FromResult(SavePath);
+
+    /// <summary>The file to open (a backup to restore).</summary>
+    public string? OpenPath { get; set; }
+
+    /// <summary>The folder chosen as a target (a restore).</summary>
+    public string? TargetFolder { get; set; }
+
+    /// <summary>The answer to every confirmation.</summary>
+    public bool ConfirmAnswer { get; set; }
+
+    /// <summary>Every confirmation asked, in order.</summary>
+    public List<Confirmation> Confirmations { get; } = [];
+
+    public Task<string?> PickOpenFileAsync(
+        string title,
+        string filterName,
+        IReadOnlyList<string> extensions
+    ) => Task.FromResult(OpenPath);
+
+    public Task<string?> PickFolderAsync(string title) => Task.FromResult(TargetFolder);
+
+    public Task<bool> ConfirmAsync(Confirmation confirmation)
+    {
+        Confirmations.Add(confirmation);
+        return Task.FromResult(ConfirmAnswer);
+    }
 }
 
 /// <summary>Paths of the repository, the fixture and one shared set of models (no OCR: native PDFs only).</summary>

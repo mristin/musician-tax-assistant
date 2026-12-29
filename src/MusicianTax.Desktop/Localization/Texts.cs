@@ -39,8 +39,14 @@ public sealed class Texts
     /// <summary>Back up…</summary>
     public string Backup { get; init; } = "";
 
-    /// <summary>A ZIP file with the database, the originals and the named copies.</summary>
+    /// <summary>A ZIP file with the database, the originals, the named copies and the user profile.</summary>
     public string BackupTip { get; init; } = "";
+
+    /// <summary>Restore…</summary>
+    public string Restore { get; init; } = "";
+
+    /// <summary>Restores an archive from a backup ZIP file. The backup is checked first; an archive that is replaced is kept as a safety copy.</summary>
+    public string RestoreTip { get; init; } = "";
 
     /// <summary>Language of the interface (the tax draft stays German)</summary>
     public string LanguageTip { get; init; } = "";
@@ -153,8 +159,65 @@ public sealed class Texts
     /// <summary>Backing up…</summary>
     public string BusyBackingUp { get; init; } = "";
 
-    /// <summary>Backup written to {0} (database, originals and named copies).</summary>
+    /// <summary>Backup written to {0} (database, originals, named copies and user profile).</summary>
     public string BackedUp { get; init; } = "";
+
+    /// <summary>Choose the backup to restore</summary>
+    public string DialogRestore { get; init; } = "";
+
+    /// <summary>Backups (ZIP)</summary>
+    public string DialogRestoreFilter { get; init; } = "";
+
+    /// <summary>Folder for the restored archive (a new or empty folder, or an archive to replace)</summary>
+    public string DialogRestoreTarget { get; init; } = "";
+
+    /// <summary>Checking the backup…</summary>
+    public string BusyCheckingBackup { get; init; } = "";
+
+    /// <summary>Restoring the backup…</summary>
+    public string BusyRestoring { get; init; } = "";
+
+    /// <summary>Replace the archive?</summary>
+    public string RestoreConfirmTitle { get; init; } = "";
+
+    /// <summary>The archive in {0} ({1}) will be replaced by the backup {2} ({3}). The current archive is not deleted: it is first moved aside, unchanged, as a safety copy in the same parent folder.</summary>
+    public string RestoreConfirmText { get; init; } = "";
+
+    /// <summary>number of documents unknown</summary>
+    public string DocumentCountUnknown { get; init; } = "";
+
+    /// <summary>Replace</summary>
+    public string RestoreReplace { get; init; } = "";
+
+    /// <summary>Cancel</summary>
+    public string Cancel { get; init; } = "";
+
+    /// <summary>Restore cancelled; nothing was changed.</summary>
+    public string RestoreCancelled { get; init; } = "";
+
+    /// <summary>Backup {0} restored and checked: {1} in {2}.</summary>
+    public string Restored { get; init; } = "";
+
+    /// <summary>{0} The previous archive is kept unchanged in {1}.</summary>
+    public string RestoredSafetyCopy { get; init; } = "";
+
+    /// <summary>Not restored, nothing was changed: {0}</summary>
+    public string RestoreFailed { get; init; } = "";
+
+    /// <summary>{0} is not a backup of an archive.</summary>
+    public string BackupNotABackup { get; init; } = "";
+
+    /// <summary>The backup was made by a newer version of this program (archive version {0}; this version supports up to {1}). Please update the program.</summary>
+    public string BackupNewerVersion { get; init; } = "";
+
+    /// <summary>The backup is damaged: its database fails the integrity check.</summary>
+    public string BackupDamagedDatabase { get; init; } = "";
+
+    /// <summary>The backup is damaged: the original of document #{0} is missing or changed.</summary>
+    public string BackupDamagedOriginal { get; init; } = "";
+
+    /// <summary>{0} is neither empty nor an archive. Choose a new or empty folder, or an archive to replace.</summary>
+    public string RestoreTargetNotEmpty { get; init; } = "";
 
     /// <summary>Access denied.</summary>
     public string ErrorAccessDenied { get; init; } = "";

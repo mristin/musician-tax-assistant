@@ -1517,9 +1517,21 @@ Every change (before, after, evidence found) goes to the audit log.
 
 #### 7.10.6 Backup and restore
 
-`backup` writes a zip with a consistent copy of the database (SQLite online backup) and
-all files. `restore` needs an empty directory, rejects entries outside it, runs
-`PRAGMA integrity_check` and compares every original's SHA-256 with the database.
+`backup` writes a zip with a consistent copy of the database (SQLite online backup), the
+profile (`profile.json`) and all files. `restore` (D42) first verifies the backup without
+changing anything: only `archive.db`, `profile.json`, `originals/*` and `named/*` (else it
+is not a backup), a database that passes `PRAGMA integrity_check` and has the archive's
+tables, a schema version this program knows (a newer one is refused; an older one is
+migrated after unpacking), and every original's SHA-256 against the database. The target
+is a new or empty folder, or with `--replace` (desktop: after a confirmation) an archive;
+a folder with other files is never used. The backup is unpacked into a hidden staging
+folder next to the target, opened, checked again on disk and the restore is written to
+its audit log (`restored`, with the backup's file name, the document count, the schema and
+the safety copy); then it takes the target's place by renaming. A replaced archive is first
+renamed, unchanged, to `<name>.before-restore-<yyyyMMdd-HHmmss>` and renamed back if the
+last step fails. The target thus holds the old archive or the complete restored one,
+never a part; on any failure the staging folder is deleted. Refusals are a
+`BackupException` with a `BackupProblem` the desktop shows in the interface language.
 
 #### 7.10.7 CLI
 
@@ -1531,8 +1543,9 @@ Date: 2026-12-28 (D34). Avalonia with CommunityToolkit.Mvvm; views and view mode
 on `ArchiveService`. Open or create an archive (a folder), import files, a review queue by
 risk with the page and its marked values next to the editable fields, the class decision
 for documents flagged out of scope, payments from reconciliation, the tax draft (reviewed
-documents, dated by payments, marked as a draft), the audit log, export and backup.
-`mtax-desktop [--models <dir>] [--mapping <file>] [--no-ocr] [<archive>]`.
+documents, dated by payments, marked as a draft), the audit log, export, backup and
+restore from a backup (§7.10.6; the open archive is closed before it is replaced and
+opened again if the restore fails). `mtax-desktop [--models <dir>] [--mapping <file>] [--no-ocr] [<archive>]`.
 
 ### 7.11 Phase 10 — Tax drafts (detailed)
 

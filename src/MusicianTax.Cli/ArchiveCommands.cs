@@ -115,12 +115,36 @@ internal static class ArchiveCommands
         return 0;
     }
 
+    /// <summary>
+    /// Verifies the backup, then restores it into a new or empty folder or, with
+    /// <c>--replace</c>, in place of an archive, which is kept as a safety copy.
+    /// </summary>
     public static int Restore(Args a)
     {
-        using var store = ArchiveStore.Restore(a.Positional(0), a.Positional(1));
+        RestoreResult restored;
+        try
+        {
+            restored = ArchiveStore.Restore(
+                a.Positional(0),
+                a.Positional(1),
+                replaceExisting: a.Flag("--replace")
+            );
+        }
+        catch (BackupException e)
+        {
+            Console.Error.WriteLine($"Not restored, nothing was changed: {e.Message}");
+            return 1;
+        }
+
+        using var result = restored;
         Console.WriteLine(
-            $"{store.Documents().Count} documents restored and verified → {store.Root}"
+            $"{result.Store.Documents().Count} documents restored and verified → {result.Store.Root}"
         );
+        if (result.SafetyCopy is { } safety)
+        {
+            Console.WriteLine($"The previous archive is kept unchanged in {safety}");
+        }
+
         return 0;
     }
 

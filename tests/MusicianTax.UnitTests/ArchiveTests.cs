@@ -143,11 +143,11 @@ public sealed class ArchiveTests : IDisposable
             var restored = ArchiveStore.Restore(
                 _dir + "-backup.zip",
                 Path.Combine(_dir, "b"),
-                new FixedClock()
+                clock: new FixedClock()
             )
         )
         {
-            Assert.Equal("scan.pdf", restored.Document(id)!.OriginalName);
+            Assert.Equal("scan.pdf", restored.Store.Document(id)!.OriginalName);
         }
 
         // A changed original fails verification.
@@ -168,8 +168,11 @@ public sealed class ArchiveTests : IDisposable
             w.Write("tampered");
         }
 
-        Assert.Throws<InvalidOperationException>(() =>
+        var damaged = Assert.Throws<BackupException>(() =>
             ArchiveStore.Restore(_dir + "-backup.zip", c).Dispose()
         );
+        Assert.Equal(BackupProblem.DamagedOriginal, damaged.Problem);
+        Assert.Equal(id, damaged.DocumentId);
+        Assert.False(Directory.Exists(c));
     }
 }

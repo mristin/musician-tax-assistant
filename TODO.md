@@ -249,6 +249,43 @@ Translation details:
 
 Missing app features (noted as still open under S13):
 
-- [ ] **S28. Restore from a backup** in the desktop app.
+- [x] **S28. Restore from a backup** in the desktop app.
+      Result: *Restore…* in the toolbar (also without an open archive): choose the backup,
+      which is verified at once (only the archive's files, SQLite integrity, a known schema
+      version, every original's SHA-256, read from the zip without unpacking); choose a new
+      or empty folder or an archive; an archive is replaced only after a confirmation that
+      names the folder and both document counts. The library stages the backup next to the
+      target, checks it again, audits `restored` and swaps by renaming; the replaced
+      archive is kept unchanged as `<name>.before-restore-<time>`; a folder with other
+      files is never used; on failure nothing changes (D42). The open archive is closed
+      before it is replaced and the restored one opened. `mtax archive restore <zip>
+      <dir> [--replace]`. Backups now include `profile.json`. 21 new texts in all 14
+      languages (docs/translations/s28-restore.md, not yet reviewed); tests: RestoreTests
+      (round trip, foreign, damaged, newer version, safety copy, failure after unpacking),
+      RestoreFlowTests (desktop), the confirmation in ClippedTextTests.
 - [ ] **S29. Edit line items** (invoice positions) in the desktop app.
 - [ ] **S30. Profile editor** in the desktop app.
+
+Found while doing S24–S27 (asked on 2026-12-29; each committed and pushed when done):
+
+- [ ] **S31. VAT rate values untranslated**: the "Satz" column of the tax draft's VAT table
+      shows the raw words "mixed" and "unknown" in every language (`VatLineRow` in
+      `TaxDraftViewModel.cs`); translate them in all 14 catalogues, with a review agent.
+- [ ] **S32. Desktop tests that may test nothing**: in `WorkflowTests` and
+      `MainWindowTests.A_missing_archive_folder_choice_changes_nothing`,
+      `session.Dispatch(async () => {...})` returns no value, binds to `Dispatch<Task>` and
+      stops at the first await, so the assertions after it probably never run; check the
+      `session.Dispatch` uses in `LocalizationTests` too. Make the lambdas return a value and
+      fix whatever failures then show.
+- [ ] **S33. Copies counted instead of the original**: a degraded copy is still counted
+      instead of its clean parent (v5 validation: VAT read as 7,846 EUR on a 9.33 EUR gross,
+      input VAT error 95.3 %; v5 test: 529 EUR of the input VAT error; S22: a "6,50." copy
+      counted next to its original).
+- [ ] **S34. Combined payments on unseen layouts**: on the corpus-v5 test, combined payments
+      are found only 55.6 % (pipeline) / 66.7 % (annotation fields), against about 95 % on
+      corpus-v4; 28 of the 31 missed pairs are on test_unseen_template.
+- [ ] **S35. Compact statements rejected**: on the corpus-v5 test, 18.3 % of the compact
+      bank statements (`statement_compact`) are rejected as out of scope by the similarity
+      (corpus-v4: 6.4 %).
+- [ ] **S36. Mixed-use purchases**: goods used partly for business and partly privately are
+      read as a single purpose (corpus-v5 test: 1,664 EUR of the input VAT error; v4: 634 EUR).

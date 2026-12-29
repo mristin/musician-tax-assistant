@@ -27,6 +27,16 @@ internal sealed class ScriptedDialogs : IDialogService
         string suggestedName,
         IReadOnlyList<string> extensions
     ) => Task.FromResult<string?>(null);
+
+    public Task<string?> PickOpenFileAsync(
+        string title,
+        string filterName,
+        IReadOnlyList<string> extensions
+    ) => Task.FromResult<string?>(null);
+
+    public Task<string?> PickFolderAsync(string title) => Task.FromResult<string?>(null);
+
+    public Task<bool> ConfirmAsync(Confirmation confirmation) => Task.FromResult(false);
 }
 
 /// <summary>

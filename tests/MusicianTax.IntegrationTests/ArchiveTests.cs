@@ -89,7 +89,7 @@ public sealed class ArchiveTests : IDisposable
             Path.Combine(_dir, "backup.zip"),
             Path.Combine(_dir, "restored")
         );
-        Assert.Equal(3, restored.Documents().Count);
-        Assert.True(restored.Document(first)!.Reviewed);
+        Assert.Equal(3, restored.Store.Documents().Count);
+        Assert.True(restored.Store.Document(first)!.Reviewed);
     }
 }

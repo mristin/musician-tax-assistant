@@ -33,7 +33,9 @@ are rendered by `dev/screenshots` (see [Screenshots](#screenshots)).*
 - **Draft** the EÜR positions and output / input VAT from reviewed documents, dated by the
   payments found. Drafts are marked *ENTWURF – nicht zur Abgabe* and are never for filing.
 - **Keep** originals unchanged (content-addressed), add copies with readable names, log
-  every change, export CSV / XLSX and back up to a verified ZIP.
+  every change, export CSV / XLSX and back up to a ZIP that is verified on restore. A
+  restore checks the backup first, goes into a new or empty folder or, after you confirm,
+  takes the place of an archive, which is kept unchanged as a safety copy.
 - **Speak your language**: the interface is in German, English, French, Italian, Spanish,
   Russian, Polish, Chinese, Japanese, Korean, Hindi, Turkish, Bosnian/Croatian/Serbian or
   Arabic (right to left), chosen at the first start and switchable at any time with the
@@ -165,6 +167,12 @@ mtax-desktop [--models <dir>] [--mapping <file>] [--no-ocr] [<archive folder>]
 mtax-desktop --self-test    check models, catalogues and native libraries, no window
 ```
 
+*Restore…* in the toolbar brings an archive back from a backup ZIP: choose the backup (it
+is checked at once: its database, the SHA-256 of every original, the archive version),
+then a new or empty folder or an archive to replace. An archive is replaced only after you
+confirm; it is first moved, unchanged, to `<folder>.before-restore-<time>` next to it, and
+the restored archive is opened.
+
 Try it on the synthetic fixture: import the PDFs and the XML in
 `tests/fixtures/synthetic/pdf` and `tests/fixtures/synthetic/xml`. Scanned pages go
 through OCR, about 15–20 s per A4 page on one core.
@@ -180,6 +188,8 @@ mtax archive correct ~/Steuer/Archiv-2026 3 --set gross_total="105,00 €"
 mtax archive set-class ~/Steuer/Archiv-2026 7 bank_statement
 mtax archive export ~/Steuer/Archiv-2026 documents.xlsx
 mtax archive backup ~/Steuer/Archiv-2026 backup.zip
+mtax archive restore backup.zip ~/Steuer/Archiv-2026-restored
+mtax archive restore backup.zip ~/Steuer/Archiv-2026 --replace   # keeps the old one as a safety copy
 mtax tax draft ~/Steuer/Archiv-2026 --reconcile
 ```
 

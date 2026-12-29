@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.IO.Compression;
 using Microsoft.Data.Sqlite;
 using MusicianTax.Schema;
 
@@ -65,9 +64,12 @@ public sealed record AuditEntry(
 /// migrations), <c>originals/</c> (files as added, named by SHA-256) and <c>named/</c>
 /// (derived copies with readable names). Originals are never changed.
 /// </summary>
-public sealed class ArchiveStore : IDisposable
+public sealed partial class ArchiveStore : IDisposable
 {
     public const string DatabaseFile = "archive.db";
+
+    /// <summary>The user profile next to the database (optional).</summary>
+    public const string ProfileFile = "profile.json";
 
     private readonly SqliteConnection _db;
     private readonly TimeProvider _clock;
@@ -378,111 +380,6 @@ public sealed class ArchiveStore : IDisposable
 
     public string FullPath(string relative) =>
         Path.Combine(Root, relative.Replace('/', Path.DirectorySeparatorChar));
-
-    /// <summary>
-    /// A consistent copy of the database (SQLite online backup) plus every stored file, in
-    /// one zip.
-    /// </summary>
-    public void Backup(string zipPath)
-    {
-        var tmp = zipPath + ".db.tmp";
-        File.Delete(tmp);
-        using (
-            var target = new SqliteConnection(
-                new SqliteConnectionStringBuilder { DataSource = tmp, Pooling = false }.ToString()
-            )
-        )
-        {
-            target.Open();
-            _db.BackupDatabase(target);
-        }
-
-        File.Delete(zipPath);
-        using (var zip = ZipFile.Open(zipPath, ZipArchiveMode.Create))
-        {
-            zip.CreateEntryFromFile(tmp, DatabaseFile);
-            foreach (var dir in new[] { "originals", "named" })
-            {
-                foreach (
-                    var f in Directory
-                        .GetFiles(Path.Combine(Root, dir))
-                        .Order(StringComparer.Ordinal)
-                )
-                {
-                    zip.CreateEntryFromFile(f, dir + "/" + Path.GetFileName(f));
-                }
-            }
-        }
-
-        File.Delete(tmp);
-        Audit(
-            null,
-            "backup",
-            $"{{\"documents\":{Documents().Count.ToString(CultureInfo.InvariantCulture)}}}"
-        );
-    }
-
-    /// <summary>
-    /// Restores a backup into an empty directory and verifies it: SQLite integrity check, and
-    /// every original's SHA-256 against the database.
-    /// </summary>
-    public static ArchiveStore Restore(
-        string zipPath,
-        string targetRoot,
-        TimeProvider? clock = null
-    )
-    {
-        if (Directory.Exists(targetRoot) && Directory.EnumerateFileSystemEntries(targetRoot).Any())
-        {
-            throw new InvalidOperationException("Restore needs an empty directory.");
-        }
-
-        Directory.CreateDirectory(targetRoot);
-        var full = Path.GetFullPath(targetRoot) + Path.DirectorySeparatorChar;
-        using (var zip = ZipFile.OpenRead(zipPath))
-        {
-            foreach (var e in zip.Entries)
-            {
-                var dest = Path.GetFullPath(Path.Combine(targetRoot, e.FullName));
-                if (!dest.StartsWith(full, StringComparison.Ordinal))
-                {
-                    throw new InvalidOperationException(
-                        "The backup contains a path outside the archive."
-                    );
-                }
-
-                Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
-                e.ExtractToFile(dest);
-            }
-        }
-
-        var store = Open(targetRoot, clock);
-        if ((string?)store.Scalar("PRAGMA integrity_check;") != "ok")
-        {
-            store.Dispose();
-            throw new InvalidOperationException("The restored database fails the integrity check.");
-        }
-
-        foreach (var d in store.Documents())
-        {
-            var path = store.FullPath(d.StoredPath);
-            if (
-                !File.Exists(path)
-                || Convert.ToHexStringLower(
-                    System.Security.Cryptography.SHA256.HashData(File.ReadAllBytes(path))
-                ) != d.Sha256
-            )
-            {
-                store.Dispose();
-                throw new InvalidOperationException(
-                    $"The original of document {d.Id} is missing or changed."
-                );
-            }
-        }
-
-        store.Audit(null, "restored", "{}");
-        return store;
-    }
 
     public void Dispose() => _db.Dispose();
 }
