@@ -121,3 +121,12 @@ annotation fields; the reported pipeline recall 74.19 → 78.97 % (first reporte
 All test splits, re-evaluated: payment F1 with pipeline fields 92.01 → 93.27 (first
 91.29), gross error of the tax draft 4.78 → 4.45 %. Details in
 [docs/progress/followups-2026-12-29-payments-unseen.md](docs/progress/followups-2026-12-29-payments-unseen.md).
+
+S23 (2026-12-29, D40), issuer of the held-out contract form. No train layout labels its
+parties, so no non-test split can show a gain; the rule was checked to change no field on
+`validation`, `validation_unseen_template`, calibration, train and a leave-families-out run
+without the train contract families. corpus-v4 test, re-evaluated (test already used):
+`contract_form` issuers 0 → 35 of 36, issuer name recall 90.63 → 92.73 % (first reported
+90.63 %), all values F1 96.40 → 96.44 (first 96.33); reconciliation and tax draft unchanged.
+Details in
+[docs/progress/followups-2026-12-29-contract-issuer.md](docs/progress/followups-2026-12-29-contract-issuer.md).

@@ -28,3 +28,4 @@ D1–D15 are in DESIGN.md §10. Later decisions are one file each.
 | D37 | One self-contained folder per platform with both executables and the models | [0037-packages-per-platform.md](0037-packages-per-platform.md) |
 | D38 | A found payment is never "missing"; strong links first in sums; the readable copy counts | [0038-found-payments-and-readable-copies.md](0038-found-payments-and-readable-copies.md) |
 | D39 | Statement lines read for unseen layouts; evidence without a comparable amount takes its one linked transfer | [0039-statement-rules-and-unpriced-payments.md](0039-statement-rules-and-unpriced-payments.md) |
+| D40 | Names next to a party label are read by a decoder rule when the tagger finds none | [0040-party-label-rows.md](0040-party-label-rows.md) |

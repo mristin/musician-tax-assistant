@@ -1123,6 +1123,16 @@ simpler model.
   with the printed amount as evidence, two anchors on one line make one line, and the
   review lists `amount_from_balance:statement_lines`. A full stop OCR read after an amount
   ("466.48.") is dropped.
+- **Party label rows (D40)**: when the tagger gives no entity for `issuer_name` (in
+  contracts also for `recipient_name`), a visual row that starts, or starts a column,
+  with a party label gives the name after it, up to the next column gap, a comma or eight
+  words ("Veranstalter | Konzertbüro Nord GmbH", "Auftraggeber: Musikschule Am Markt,
+  …"). Labels: the lexicon's `issuer` group in every class; in contracts also the
+  organiser's or school's roles (Auftraggeber, Konzertveranstalter, Träger) for the
+  issuer and the musician's (Auftragnehmer, Künstler/in, Musiker/in, Lehrkraft,
+  Dozent/in, Honorarkraft, Mitwirkende/r) for the recipient. The name scores 0.5, so it is
+  listed for review; a row whose value is itself a label (a signature line) or a quoted
+  role gives nothing.
 - **Parsing**: German and English amounts ("1.234,56", "1,234.56", "-17,18", "17,18-",
   "€"), dates ("23.09.2026", "23.09.26", "27. Mai 2026", "2026-09-23", "March 5, 2026"),
   rates, quantities; IBANs and VAT IDs are kept only with a valid checksum, compacted.
@@ -1650,12 +1660,18 @@ mtax tax eval <dataset> --ingested <dir> [--split <s>…]
   without a comparable amount takes its one linked transfer (D39). Payment pairs found on
   held-out train statement families 83.9 → 90.4 %; on corpus-v4 `test_unseen_template`,
   re-evaluated, reported recall 74.2 → 79.0 % (true pairs 83.1 → 89.0 %).
+- **Resolved on 2026-12-29, S23** (docs/progress/followups-2026-12-29-contract-issuer.md):
+  the issuer of the held-out contract form was never found because no train layout labels
+  its parties; a decoder rule reads the name next to a party label (D40). corpus-v4 test,
+  re-evaluated: 0 → 35 of 36 contract forms, issuer name recall 90.63 → 92.73 %.
 - **Open after corpus-v4:**
   - The tax mapping (`mappings/de/euer-2026.json`) needs a qualified reviewer. ECB reference
     rates stand in for the monthly BMF rates that VAT in foreign currency requires (D27).
-  - Issuer names in layouts unlike any training layout (a dark sidebar, a signed receipt,
-    a contract form) are still missed (D33); more layout variety in the generator is the
-    remedy. Templates recover them after one reviewed document.
+  - Issuer names in layouts unlike any training layout (a dark sidebar, a signed receipt)
+    are still missed (D33); more layout variety in the generator is the remedy. Templates
+    recover them after one reviewed document. Names next to a party label are read by a
+    decoder rule since S23 (D40); a labelled contract layout for training needs role
+    keyword features too (pilot in D40).
   - Unknown documents are rejected less often since the threshold comes from left-out
     families (81.4 % on corpus-v4 test, D36). Payment recall on unseen layouts with
     pipeline fields is 79.0 % (`test_unseen_template`, corpus-v4, re-evaluated after S22)

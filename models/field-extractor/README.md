@@ -26,6 +26,12 @@ corpus-v3) is in Git history.
   line amounts as differences, and a full stop OCR read after an amount is dropped. All
   values F1 after the change: `validation` 97.48 → 97.50, `validation_unseen_template`
   97.63 (unchanged), test re-evaluated (test already used) 96.41 → 96.40.
+- **Party label rows (D40, 2026-12-29)**, decoder only, the model is unchanged: when the
+  tagger finds no issuer name (in contracts also no recipient name), the name next to a
+  party label ("Veranstalter", "Auftraggeber: …") is read and listed for review (score
+  0.5). No field changes on `validation`, `validation_unseen_template`, calibration or
+  train; test re-evaluated (test already used): `contract_form` issuers 0 → 35 of 36,
+  issuer name recall 90.63 → 92.73 %, all values F1 96.40 → 96.44.
 
 ## Files
 
@@ -87,14 +93,19 @@ Held-out hotel folios (`receipt_folio`): gross total right in 95.3 % of document
 
 `issuer_name`: recall 90.63 %, F1 93.49 (corpus-v3: 91.40 %, 93.67). Correct issuer names
 by split: test_iid 93.4 %, test_unseen_supplier 95.4 %, test_unseen_template 88.5 %,
-test_unseen_joint 85.6 %. `royalty_landscape` 34 of 34, `contract_form` 0 of 36. Templates
-(`adaptive`) raise header F1 from 96.95 to 97.38.
+test_unseen_joint 85.6 %. `royalty_landscape` 34 of 34, `contract_form` 0 of 36 (35 of 36
+with the party label rule of D40, re-evaluated). Templates (`adaptive`) raise header F1
+from 96.95 to 97.38.
 
 ## Limits
 
 - Synthetic numbers are an upper bound (EVALUATION.md).
-- The issuer of a contract form in a layout the tagger has not seen is not found (0 of 36
-  on corpus-v4, as on corpus-v2 and v3); the cause is not analysed yet.
+- The tagger does not find the issuer of a contract form in a layout it has not seen (0 of
+  36 on corpus-v4, as on corpus-v2 and v3): no train layout labels its parties, both train
+  contract families name them in a "zwischen … und …" paragraph (S23, D40). The decoder's
+  party label rule reads 35 of the 36 (one label is misread by OCR). Trained without both
+  contract families, the tagger takes the contract title for the issuer of a prose
+  contract (0 of 79) and finds the heading issuer of the numbered contract (67 of 75).
 - In the leave-families-out check, three train families stay near 0 for issuer names when
   held out: a dark sidebar (`invoice_sidebar`), an English layout with the issuer above a
   "Billed to" block (`invoice_english`), and a receipt signed at the bottom

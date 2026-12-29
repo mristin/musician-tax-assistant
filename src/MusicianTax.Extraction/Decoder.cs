@@ -43,15 +43,29 @@ public static partial class Decoder
     /// <param name="edgeProbabilities">Optional [edges × 2]: same entity, same row.</param>
     /// <param name="words">All ingested words (for the VAT statement rule).</param>
     /// <param name="applicable">Fields that apply to the class; null: all.</param>
+    /// <param name="cls">
+    /// The assumed class; if given, names the tagger did not find are read from party
+    /// label rows (<see cref="LabelledParties"/>).
+    /// </param>
     public static DecodedFields Decode(
         WordGraph graph,
         float[] probabilities,
         float[]? edgeProbabilities,
         IReadOnlyList<IngestedWord> words,
-        IReadOnlySet<string>? applicable
+        IReadOnlySet<string>? applicable,
+        string? cls = null
     )
     {
         var entities = Entities(graph, probabilities, edgeProbabilities);
+        if (cls is not null)
+        {
+            entities.AddRange(
+                LabelledParties(graph, entities, cls, f =>
+                    applicable is null || applicable.Contains(f)
+                )
+            );
+        }
+
         var currency = DocumentCurrency(graph);
         var scores = new SortedDictionary<string, double>(StringComparer.Ordinal);
         var review = new List<string>();

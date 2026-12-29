@@ -513,6 +513,103 @@ public class ExtractionTests
         Assert.Equal(new Counts(1, 0, 0), o.Rows["line_items"]); // extra cells do not break a row
         Assert.Equal(new Counts(4, 2, 1), o.Total()); // + description and line total; + quantity
     }
+
+    /// <summary>The fields of a document the tagger tags nothing in, decoded as <paramref name="cls"/>.</summary>
+    private static DecodedFields Untagged(IngestedDocument doc, string cls)
+    {
+        var g = GraphBuilder.Build(doc, null, cls);
+        return Decoder.Decode(g, Probabilities(g), null, doc.Words, null, cls);
+    }
+
+    [Fact]
+    public void A_contract_form_gives_the_names_next_to_its_party_labels()
+    {
+        // contract_form (S23): a label column and a value column; no training layout labels
+        // the parties, so the tagger found no issuer in 36 of 36 forms.
+        var d = Untagged(
+            Doc(
+                ("Veranstalter", 0.10, 0.10, 0.10),
+                ("Konzertbüro", 0.33, 0.10, 0.09),
+                ("Nord", 0.43, 0.10, 0.04),
+                ("GmbH", 0.48, 0.10, 0.05),
+                ("Künstler/in", 0.10, 0.13, 0.09),
+                ("Mia", 0.33, 0.13, 0.03),
+                ("Winkler", 0.37, 0.13, 0.06),
+                ("4.", 0.08, 0.30, 0.02),
+                ("Der", 0.11, 0.30, 0.03),
+                ("Veranstalter", 0.15, 0.30, 0.09),
+                ("stellt", 0.25, 0.30, 0.05),
+                ("Veranstalter", 0.10, 0.50, 0.09),
+                ("Künstler", 0.70, 0.50, 0.07)
+            ),
+            "contract"
+        );
+        var issuer = Assert.IsType<FieldValue<string>.Present>(d.Fields.IssuerName);
+        Assert.Equal("Konzertbüro Nord GmbH", issuer.Value);
+        Assert.Equal(Decoder.LabelRowScore, d.Scores["issuer_name"]);
+        Assert.Contains("low_score:issuer_name", d.Review);
+        Assert.Equal(
+            "Mia Winkler",
+            Assert.IsType<FieldValue<string>.Present>(d.Fields.RecipientName).Value
+        );
+    }
+
+    [Fact]
+    public void A_party_label_with_a_colon_stops_at_the_address()
+    {
+        var d = Untagged(
+            Doc(
+                ("Auftraggeber:", 0.10, 0.10, 0.10),
+                ("Musikschule", 0.21, 0.10, 0.09),
+                ("Am", 0.31, 0.10, 0.02),
+                ("Markt,", 0.34, 0.10, 0.05),
+                ("Hauptstraße", 0.40, 0.10, 0.09),
+                ("12", 0.50, 0.10, 0.02)
+            ),
+            "contract"
+        );
+        Assert.Equal(
+            "Musikschule Am Markt",
+            Assert.IsType<FieldValue<string>.Present>(d.Fields.IssuerName).Value
+        );
+    }
+
+    [Fact]
+    public void Party_labels_give_nothing_the_tagger_did_not_miss()
+    {
+        var doc = Doc(
+            ("Kulturhaus", 0.10, 0.05, 0.09),
+            ("Süd", 0.20, 0.05, 0.04),
+            ("Veranstalter", 0.10, 0.10, 0.10),
+            ("Konzertbüro", 0.33, 0.10, 0.09),
+            ("Nord", 0.43, 0.10, 0.04)
+        );
+        var g = GraphBuilder.Build(doc, null, "contract");
+        var p = Probabilities(g, (0, "issuer_name", 0.9f), (1, "issuer_name", 0.9f));
+        var d = Decoder.Decode(g, p, null, doc.Words, null, "contract");
+        Assert.Equal(
+            "Kulturhaus Süd",
+            Assert.IsType<FieldValue<string>.Present>(d.Fields.IssuerName).Value
+        );
+
+        // Signature lines, quoted roles and a label outside contracts give nothing.
+        var none = Untagged(
+            Doc(
+                ("Auftraggeber", 0.10, 0.50, 0.10),
+                ("Auftragnehmer", 0.70, 0.50, 0.10),
+                ("„Veranstalter“", 0.10, 0.60, 0.10),
+                ("Konzertbüro", 0.33, 0.60, 0.09)
+            ),
+            "contract"
+        );
+        Assert.IsType<FieldValue<string>.Absent>(none.Fields.IssuerName);
+        Assert.IsType<FieldValue<string>.Absent>(none.Fields.RecipientName);
+        var invoice = Untagged(
+            Doc(("Auftraggeber:", 0.10, 0.10, 0.10), ("Konzertbüro", 0.33, 0.10, 0.09)),
+            "invoice"
+        );
+        Assert.IsType<FieldValue<string>.Absent>(invoice.Fields.IssuerName);
+    }
 }
 
 public class BlockCueTests

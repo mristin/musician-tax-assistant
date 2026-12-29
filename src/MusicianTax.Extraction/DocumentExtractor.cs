@@ -77,7 +77,7 @@ public sealed class DocumentExtractor(ExtractorModel? model)
             nodes = adjustTags(graph, nodes);
         }
 
-        var decoded = Decoder.Decode(graph, nodes, edges, doc.Words, model?.ApplicableTo(cls));
+        var decoded = Decoder.Decode(graph, nodes, edges, doc.Words, model?.ApplicableTo(cls), cls);
         return new DocumentExtraction
         {
             ModelVersion = ModelVersion,

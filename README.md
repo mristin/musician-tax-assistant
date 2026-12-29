@@ -55,12 +55,13 @@ below are on that data and are an upper bound for real documents
 [EVALUATION.md](EVALUATION.md)). The test splits include layouts the models never saw.
 Test numbers marked "re-evaluated" were measured after a later fix on a test split that had
 already been used ([docs/progress/followups-2026-12-29-input-vat.md](docs/progress/followups-2026-12-29-input-vat.md),
-[docs/progress/followups-2026-12-29-payments-unseen.md](docs/progress/followups-2026-12-29-payments-unseen.md)).
+[docs/progress/followups-2026-12-29-payments-unseen.md](docs/progress/followups-2026-12-29-payments-unseen.md),
+[docs/progress/followups-2026-12-29-contract-issuer.md](docs/progress/followups-2026-12-29-contract-issuer.md)).
 
 | Measure (corpus-v4) | Validation | Test |
 |---|---:|---:|
-| Extraction, all values, F1 | 97.48 (unseen template: 97.63) | 96.33 [95.47, 97.10] (re-evaluated: 96.41) |
-| Issuer name recall | 99.08 % (unseen template) | 90.63 % |
+| Extraction, all values, F1 | 97.48 (unseen template: 97.63) | 96.33 [95.47, 97.10] (re-evaluated: 96.44) |
+| Issuer name recall | 99.08 % (unseen template) | 90.63 % (re-evaluated: 92.73 %) |
 | Classification, class accuracy (closed set) | 100 % (unseen template: 100 %) | 99.10 % |
 | Out of scope: unknown documents rejected | — | 81.4 % |
 | Payments matched, F1 (fields from the pipeline) | 96.40 (unseen template: 97.29) | 91.29 (re-evaluated: 93.27) |
@@ -68,9 +69,10 @@ already been used ([docs/progress/followups-2026-12-29-input-vat.md](docs/progre
 | Tax draft: input VAT, relative error | 1.1 % (unseen template: 1.4 %) | 19.4 % (re-evaluated: 2.3 %) |
 
 Known weak points, all on test: payment recall falls to 79 % on layouts the extractor has
-not seen (93 % on known ones; re-evaluated); the issuer of an unseen contract form is not
-found; about one in five unknown documents (flyers, letters) is not rejected as out of scope and goes to
-review as a business document. The tax mapping is unreviewed: no draft total may be used
+not seen (93 % on known ones; re-evaluated); on an unseen contract form the service date
+is not found (the issuer now is, by a rule for labelled names); about one in five unknown
+documents (flyers, letters) is not rejected as out of scope and goes to review as a
+business document. The tax mapping is unreviewed: no draft total may be used
 until a qualified person has reviewed it.
 
 ## Screenshots

@@ -177,8 +177,22 @@ Known model weaknesses (from S16, corpus-v4 test):
       (annotation fields 89.0 → 96.0 %), reported recall 74.2 → 79.0 %; all test splits
       F1 92.01 → 93.27. Left: refunds as second transfers, statements read as invoices,
       folio dates (docs/progress/followups-2026-12-29-payments-unseen.md).
-- [ ] **S23. Contract issuer**: the issuer of contracts (family `contract_form`) is never
+- [x] **S23. Contract issuer**: the issuer of contracts (family `contract_form`) is never
       found (0 of 36).
+      Result: the tagger gave every word of the issuer O: no train layout labels its
+      parties (both train contract families name them in a "zwischen … und …" paragraph),
+      so it never learned that the name next to "Veranstalter"/"Auftraggeber" is the
+      issuer; the OCR had the name and the issuer definition is consistent. Fixed (D40): a
+      decoder rule reads the name next to a party label when the tagger finds none (value
+      listed for review); no model retrained, generator unchanged (a train-only labelled
+      contract layout was piloted and withdrawn: without role keyword features it confused
+      the parties). No field
+      changes on `validation`, `validation_unseen_template`, calibration, train or a
+      leave-families-out run without the contract families; corpus-v4 test re-evaluated
+      (test already used): `contract_form` issuers 0 → 35 of 36, issuer recall 90.63 →
+      92.73 %, all values F1 96.40 → 96.44; reconciliation and tax draft unchanged. Left:
+      service start on the form 0 of 36, document date 19 of 36
+      (docs/progress/followups-2026-12-29-contract-issuer.md).
 - [ ] **S24. Rejecting unknown documents**: only 81.4 % of the out-of-scope documents are
       rejected (corpus-v3: 84.0 %), the price of the cross-family threshold (D36).
 
