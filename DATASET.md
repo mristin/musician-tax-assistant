@@ -23,8 +23,9 @@ Only `reports/run.json` (timing, git commit) differs between runs.
 
 ## Corpora in Git
 
-corpus-v2, corpus-v3 and corpus-v4 are checked in under `datasets/` (about 3.9 GB), every
-file in Git LFS. They are kept because the generator changed between them (2.0, 2.1, 2.2),
+corpus-v2, corpus-v3, corpus-v4 and corpus-v5 are checked in under `datasets/` (about
+5.4 GB), every file in Git LFS. They are kept because the generator changed between them
+(2.0, 2.1, 2.2, 2.3),
 so an older corpus can otherwise only be regenerated from an older commit, and because the
 test results in EVALUATION.md and the model cards are measured on them. corpus-v4 holds
 none of the older documents: it has its own seed. corpus-v1 and the intermediate corpus of
@@ -34,7 +35,7 @@ the S16 rounds are not kept.
 files there. Fetch a corpus when you need it:
 
 ```sh
-git lfs pull --include="datasets/corpus-v4/**" --exclude=""
+git lfs pull --include="datasets/corpus-v5/**" --exclude=""
 ```
 
 The commands in this repository write to `artifacts/datasets/<name>`; pass

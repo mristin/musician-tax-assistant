@@ -1,4 +1,4 @@
 [lfs]
 	# The generated corpora in datasets/ (several GB) are not downloaded by default.
-	# Fetch one with: git lfs pull --include="datasets/corpus-v4/**" --exclude=""
+	# Fetch one with: git lfs pull --include="datasets/corpus-v5/**" --exclude=""
 	fetchexclude = datasets/**

@@ -302,7 +302,7 @@ and VAT-exempt rehearsal-room rent, both oversampled on purpose (D32), extra tra
 five kinds that `test_unknown` never uses in the calibration split, for choosing the
 out-of-scope rule (D41). The test splits of corpus-v2 to corpus-v5 have been used; a model
 change measured on test needs a new corpus, or its results must be reported as
-re-evaluated. corpus-v2 to corpus-v4 are checked in under `datasets/` (Git LFS, not
+re-evaluated. corpus-v2 to corpus-v5 are checked in under `datasets/` (Git LFS, not
 fetched by default; see DATASET.md, "Corpora in Git"). A new corpus goes there too, once its
 results are reported.
 
