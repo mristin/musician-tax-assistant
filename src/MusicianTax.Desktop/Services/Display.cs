@@ -169,11 +169,34 @@ public static class Display
             _ => key.Replace('_', ' '),
         };
 
-    /// <summary>
-    /// A purpose such as <c>performance_fee</c>. Purposes have no translated names yet, so
-    /// the internal key is shown with spaces (<c>performance fee</c>).
-    /// </summary>
-    public static string Purpose(string purpose) => purpose.Replace('_', ' ');
+    /// <summary>A purpose such as <c>performance_fee</c> (<c>Purpose</c> in snake case).</summary>
+    public static string Purpose(string purpose) =>
+        purpose switch
+        {
+            "instrument" => T.PurposeInstrument,
+            "accessories" => T.PurposeAccessories,
+            "repair" => T.PurposeRepair,
+            "sheet_music" => T.PurposeSheetMusic,
+            "studio_rental" => T.PurposeStudioRental,
+            "rehearsal_rental" => T.PurposeRehearsalRental,
+            "travel" => T.PurposeTravel,
+            "accommodation" => T.PurposeAccommodation,
+            "teaching_income" => T.PurposeTeachingIncome,
+            "performance_fee" => T.PurposePerformanceFee,
+            "royalties" => T.PurposeRoyalties,
+            "booking_commission" => T.PurposeBookingCommission,
+            "software" => T.PurposeSoftware,
+            "advertising" => T.PurposeAdvertising,
+            "office" => T.PurposeOffice,
+            "subcontractor" => T.PurposeSubcontractor,
+            "insurance" => T.PurposeInsurance,
+            "social_insurance" => T.PurposeSocialInsurance,
+            "tax_office" => T.PurposeTaxOffice,
+            "private" => T.PurposePrivate,
+            "mixed" => T.PurposeMixed,
+            "unknown" => T.PurposeUnknown,
+            _ => purpose.Replace('_', ' '),
+        };
 
     public static string Class(string cls) =>
         cls switch
@@ -291,6 +314,8 @@ public static class Reasons
             "ambiguous" => F(T.ReasonAmbiguous, Display.Field(arg)),
             "illegible" => F(T.ReasonIllegible, Display.Field(arg)),
             "check" => F(T.ReasonCheckFailed, Check(arg)),
+            "rate_from_row" => T.ReasonRateFromRow,
+            "amount_from_balance" => T.ReasonAmountFromBalance,
             _ => reason.Replace('_', ' '),
         };
     }
@@ -306,6 +331,9 @@ public static class Reasons
             "group_rate" => T.CheckGroupRate,
             "group_sum" => T.CheckGroupSum,
             "period_order" => T.CheckPeriodOrder,
+            "currency" => T.CheckCurrency,
+            "vat_rate" => T.CheckVatRate,
+            "statement_balance" => T.CheckStatementBalance,
             _ => name.Replace('_', ' '),
         };
 

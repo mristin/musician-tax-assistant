@@ -212,8 +212,15 @@ Known model weaknesses (from S16, corpus-v4 test):
 
 Translation details:
 
-- [ ] **S25. EÜR purposes untranslated**: the 16 EÜR purposes in the hint text
+- [x] **S25. EÜR purposes untranslated**: the 16 EÜR purposes in the hint text
       `ExcludedNoPosition` are not translated.
+      Result: `Display.Purpose` only replaced `_` by a space; it now maps all 22 purposes
+      of the schema to new `Purpose…` texts in all 14 languages (German names as in the
+      EÜR mapping, key terms such as Gagen, Fahrtkosten, Fremdleistungen in brackets).
+      The same sweep found three checks (`currency`, `vat_rate`, `statement_balance`) and
+      two review reasons (`rate_from_row`, `amount_from_balance`) still shown raw; they got
+      texts too. A test checks every purpose in every language and that no check or reason
+      reads like a key in German. Terms per language: docs/translations/s25-purposes.md.
 - [ ] **S26. Cut-off texts**: long texts with German terms in brackets may be cut off in
       the document-type drop-down; check in the real window, in every language.
 - [ ] **S27. German screenshots**: regenerate them

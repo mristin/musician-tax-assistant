@@ -404,6 +404,72 @@ public sealed class Texts
     /// <summary>policy schedule</summary>
     public string SubtypePolicySchedule { get; init; } = "";
 
+    /// <summary>instruments</summary>
+    public string PurposeInstrument { get; init; } = "";
+
+    /// <summary>accessories</summary>
+    public string PurposeAccessories { get; init; } = "";
+
+    /// <summary>repairs and maintenance</summary>
+    public string PurposeRepair { get; init; } = "";
+
+    /// <summary>sheet music</summary>
+    public string PurposeSheetMusic { get; init; } = "";
+
+    /// <summary>studio rent</summary>
+    public string PurposeStudioRental { get; init; } = "";
+
+    /// <summary>rehearsal room rent</summary>
+    public string PurposeRehearsalRental { get; init; } = "";
+
+    /// <summary>travel costs</summary>
+    public string PurposeTravel { get; init; } = "";
+
+    /// <summary>accommodation</summary>
+    public string PurposeAccommodation { get; init; } = "";
+
+    /// <summary>teaching fees</summary>
+    public string PurposeTeachingIncome { get; init; } = "";
+
+    /// <summary>performance fees</summary>
+    public string PurposePerformanceFee { get; init; } = "";
+
+    /// <summary>royalties and licence fees</summary>
+    public string PurposeRoyalties { get; init; } = "";
+
+    /// <summary>agency commission</summary>
+    public string PurposeBookingCommission { get; init; } = "";
+
+    /// <summary>software and licences</summary>
+    public string PurposeSoftware { get; init; } = "";
+
+    /// <summary>advertising</summary>
+    public string PurposeAdvertising { get; init; } = "";
+
+    /// <summary>telecommunications and office supplies</summary>
+    public string PurposeOffice { get; init; } = "";
+
+    /// <summary>third-party services</summary>
+    public string PurposeSubcontractor { get; init; } = "";
+
+    /// <summary>insurance</summary>
+    public string PurposeInsurance { get; init; } = "";
+
+    /// <summary>social insurance</summary>
+    public string PurposeSocialInsurance { get; init; } = "";
+
+    /// <summary>payment to the tax office</summary>
+    public string PurposeTaxOffice { get; init; } = "";
+
+    /// <summary>private</summary>
+    public string PurposePrivate { get; init; } = "";
+
+    /// <summary>mixed</summary>
+    public string PurposeMixed { get; init; } = "";
+
+    /// <summary>unknown</summary>
+    public string PurposeUnknown { get; init; } = "";
+
     /// <summary>income</summary>
     public string DirectionIncome { get; init; } = "";
 
@@ -481,6 +547,12 @@ public sealed class Texts
     /// <summary>Check failed: {0}</summary>
     public string ReasonCheckFailed { get; init; } = "";
 
+    /// <summary>VAT row: rate found in the row by matching net and VAT</summary>
+    public string ReasonRateFromRow { get; init; } = "";
+
+    /// <summary>Statement lines: amounts worked out from the running balance</summary>
+    public string ReasonAmountFromBalance { get; init; } = "";
+
     /// <summary>net + VAT ≠ gross</summary>
     public string CheckNetVatGross { get; init; } = "";
 
@@ -504,6 +576,15 @@ public sealed class Texts
 
     /// <summary>dates in the wrong order</summary>
     public string CheckPeriodOrder { get; init; } = "";
+
+    /// <summary>amounts in more than one currency</summary>
+    public string CheckCurrency { get; init; } = "";
+
+    /// <summary>VAT matches neither 7% nor 19%</summary>
+    public string CheckVatRate { get; init; } = "";
+
+    /// <summary>opening balance + statement lines ≠ closing balance</summary>
+    public string CheckStatementBalance { get; init; } = "";
 
     // Payments
 

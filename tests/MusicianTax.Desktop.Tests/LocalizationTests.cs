@@ -319,7 +319,11 @@ public sealed partial class LocalizationTests
             Assert.Equal("Klasse unsicher", Reasons.Of("low_margin:class"));
             Assert.Equal("Unsicher: Bruttobetrag", Reasons.Of("low_margin:gross_total"));
             Assert.Equal(
-                "keine EÜR-Zeile für diesen Zweck: performance fee",
+                "keine EÜR-Zeile für diesen Zweck: Vermittlungsprovision",
+                Reasons.Exclusion("no position for booking_commission")
+            );
+            Assert.Equal(
+                "keine EÜR-Zeile für diesen Zweck: Gagen",
                 Reasons.Exclusion("no position for performance_fee")
             );
             Assert.Equal(
@@ -343,6 +347,96 @@ public sealed partial class LocalizationTests
 
         // The German tax draft keeps German numbers in every interface language.
         Assert.Equal("1.234,56", Display.GermanEur(123_456));
+    }
+
+    [Fact]
+    public void Every_purpose_check_and_review_reason_has_a_translated_name()
+    {
+        // Every purpose of the schema has its own text (Purpose + the enum name) in every
+        // language, so that ExcludedNoPosition never shows an internal key.
+        var purposes = Enum.GetNames<MusicianTax.Schema.Purpose>();
+        foreach (var code in UiLanguages.Codes())
+        {
+            using (Lang.Use(UiLanguages.Get(code)!))
+            {
+                var t = Localizer.Current.T;
+                foreach (var name in purposes)
+                {
+                    var key = JsonNamingPolicy.SnakeCaseLower.ConvertName(name);
+                    var property = typeof(Texts).GetProperty("Purpose" + name);
+                    Assert.True(property is not null, $"no text Purpose{name}");
+                    var text = (string)property.GetValue(t)!;
+                    Assert.False(
+                        string.IsNullOrWhiteSpace(text),
+                        $"{code}: Purpose{name} is empty"
+                    );
+                    Assert.Equal(text, Display.Purpose(key));
+                }
+            }
+        }
+
+        // The checks and review reasons the pipeline writes (ConstraintChecker, Checks,
+        // DocumentClassifier, Decoder, DocumentExtractor, TaxDraftBuilder) are translated:
+        // in German no text may still read like an internal key.
+        string[] checks =
+        [
+            "currency",
+            "net_vat_gross",
+            "lines_sum",
+            "line_product",
+            "vat_rate",
+            "vat_statement",
+            "vat_groups_sum",
+            "group_rate",
+            "group_sum",
+            "statement_balance",
+            "period_order",
+        ];
+        string[] reasons =
+        [
+            "no_profile",
+            "out_of_scope",
+            "low_margin:class",
+            "low_margin:subtype",
+            "low_margin:purpose",
+            "einvoice_discrepancies",
+            "rate_from_row:vat_breakdown",
+            "amount_from_balance:statement_lines",
+        ];
+        string[] vatStatements =
+        [
+            "reverse_charge",
+            "small_business_no_vat",
+            "exempt_teaching",
+            "exempt_cultural",
+            "exempt_rent",
+            "insurance_tax",
+        ];
+        using (Lang.Use(UiLanguages.German))
+        {
+            foreach (var name in checks)
+            {
+                Assert.NotEqual(name.Replace('_', ' '), Reasons.Check(name));
+            }
+
+            foreach (var reason in reasons)
+            {
+                var text = Reasons.Of(reason);
+                Assert.DoesNotContain("_", text, StringComparison.Ordinal);
+                Assert.NotEqual(reason.Replace('_', ' '), text);
+            }
+
+            foreach (var vat in vatStatements)
+            {
+                Assert.NotEqual(vat.Replace('_', ' '), Display.VatTreatment(vat));
+            }
+
+            foreach (var name in purposes)
+            {
+                var key = JsonNamingPolicy.SnakeCaseLower.ConvertName(name);
+                Assert.NotEqual(key.Replace('_', ' '), Display.Purpose(key));
+            }
+        }
     }
 
     [Fact]
@@ -382,6 +476,10 @@ public sealed partial class LocalizationTests
                 Localizer.Format(Localizer.Current.T.ArchiveOpened, "/home/a/Archiv")
             );
             Assert.Equal("فاتورة (Rechnung)", Display.Class("invoice"));
+            Assert.Equal(
+                "لا يوجد سطر في EÜR لهذا الغرض: \u2068تكاليف التنقل (Fahrtkosten)\u2069",
+                Reasons.Exclusion("no position for travel")
+            );
             Assert.Equal(
                 "غير مؤكد: \u2068المبلغ الإجمالي\u2069",
                 Reasons.Of("low_margin:gross_total")

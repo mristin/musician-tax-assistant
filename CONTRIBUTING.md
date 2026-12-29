@@ -187,9 +187,9 @@ File format (UTF-8, two-space indentation, keys in the order of `en.json`):
   numbers: write them as “Label: {0}”, never with a noun or participle that must agree.
 - **Field names in reasons.** In `Reason…` texts `{0}` is a field name (“Gross total”,
   “Document date”) of unknown grammatical gender, in rare cases an untranslated internal
-  key; `ExcludedNoPosition` gets an untranslated purpose key (`performance fee`). Use the
-  “Label: {0}” form (“Unsicher: {0}”, “{0}: unleserlich”) and no adjective, participle or
-  pronoun that agrees with `{0}`.
+  key; `ExcludedNoPosition` gets a purpose name (`Purpose…`, “performance fees (Gagen)”).
+  Use the “Label: {0}” form (“Unsicher: {0}”, “{0}: unleserlich”) and no adjective,
+  participle or pronoun that agrees with `{0}`.
 - Keep texts about as short as the English; buttons and tabs have little room. Use the
   formal address where the language has one (German *Sie*, French *vous*, Russian *вы*).
   Keep the ellipsis `…` on buttons that open a dialog and the typographic characters
@@ -251,6 +251,11 @@ fonts-noto-core` on Debian and Ubuntu.
 | `SubtypeContributionNotice`, `SubtypePremiumNotice` | Beitragsbescheid, Beitragsrechnung |
 | `SubtypeDistributionStatement`, `SubtypePolicySchedule` | Ausschüttungsabrechnung, Versicherungsschein |
 | `DirectionIncome`, `DirectionExpense` | Einnahme, Ausgabe |
+| `PurposeTravel`, `PurposeAccommodation` | Fahrtkosten, Übernachtungskosten |
+| `PurposeTeachingIncome`, `PurposePerformanceFee` | Unterrichtshonorare, Gagen |
+| `PurposeRoyalties` | Lizenz- und Urheberrechtsvergütungen (as in the EÜR mapping) |
+| `PurposeBookingCommission`, `PurposeSubcontractor` | Vermittlungsprovision, Fremdleistungen |
+| `PurposeSocialInsurance`, `PurposeTaxOffice` | Sozialversicherung, Finanzamt |
 | `VatSmallBusinessNoVat` | (Kleinunternehmer, § 19 UStG) |
 | `VatReverseCharge` | (§ 13b UStG), inside an existing bracket if there is one |
 | `VatInsuranceTax` | Versicherungsteuer |
