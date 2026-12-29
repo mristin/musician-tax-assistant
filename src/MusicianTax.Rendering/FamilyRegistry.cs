@@ -54,6 +54,11 @@ public static class FamilyRegistry
             new UnknownRecipe(),
             new UnknownNewsletter(),
             new UnknownPrivateLetter(),
+            new UnknownProgram(),
+            new UnknownRehearsalPlan(),
+            new UnknownTechRider(),
+            new UnknownMenu(),
+            new UnknownGearList(),
         ];
         return all.ToDictionary(f => f.Name, StringComparer.Ordinal);
     }

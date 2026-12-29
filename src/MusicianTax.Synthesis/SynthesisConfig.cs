@@ -9,7 +9,7 @@ public sealed record SynthesisConfig
     public const int GeneratorMajor = 2;
 
     /// <summary>The full generator version written into <c>dataset.json</c>.</summary>
-    public const string GeneratorVersion = "2.2.0";
+    public const string GeneratorVersion = "2.3.0";
 
     public required string Name { get; init; }
 
@@ -75,6 +75,14 @@ public sealed record SynthesisConfig
     /// let every issuer mix layouts. 0 plans none (generator 2.1 behaviour).
     /// </summary>
     public int VarietyTrainDocuments { get; init; }
+
+    /// <summary>
+    /// Extra out-of-scope documents in unknown-only worlds of the calibration split
+    /// (generator 2.3, D41), in the kinds of <see cref="Families.TuningUnknown"/>, which
+    /// <c>test_unknown</c> never uses. They are planned after the variety worlds, so all other
+    /// worlds stay the same. 0 plans none (generator 2.2 behaviour).
+    /// </summary>
+    public int CalibrationUnknownDocuments { get; init; }
 
     /// <summary>
     /// The seed that chooses the held-out layout families, if not <see cref="Seed"/>. A new

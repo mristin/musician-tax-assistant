@@ -193,8 +193,22 @@ Known model weaknesses (from S16, corpus-v4 test):
       92.73 %, all values F1 96.40 → 96.44; reconciliation and tax draft unchanged. Left:
       service start on the form 0 of 36, document date 19 of 36
       (docs/progress/followups-2026-12-29-contract-issuer.md).
-- [ ] **S24. Rejecting unknown documents**: only 81.4 % of the out-of-scope documents are
+- [x] **S24. Rejecting unknown documents**: only 81.4 % of the out-of-scope documents are
       rejected (corpus-v3: 84.0 %), the price of the cross-family threshold (D36).
+      Result: every lost document was a set list (29 of 29 accepted as royalty statements:
+      it prints the same work titles); no similarity threshold separates it without giving
+      back the unseen layouts. Generator 2.3 puts five other out-of-scope kinds into the
+      calibration split (`test_unknown` never uses them; three print amounts), and on them
+      a second rule was chosen (D41): a document with no amount is out of scope. Tuning
+      unknowns rejected 86.9 → 99.7 %, in-scope acceptance on the validation splits and
+      calibration unchanged, held-out train families rejected 4.71 → 4.76 %; corpus-v4 test
+      re-evaluated (test already used) 81.4 → 100 %, in-scope 97.26 → 97.20 %. A fresh
+      corpus-v5 (same held-out families, every model retrained on its train split) tested
+      S21–S24 once: unknowns rejected 100 % (similarity alone 82.1 %), in-scope accepted
+      97.56 %, class 99.32 %, extraction F1 97.40, payment F1 95.76, output / input VAT
+      error 8.7 / 8.4 % on small bases. Left: unknowns that print amounts still pass; a
+      misread copy with VAT above its gross on corpus-v5 validation; combined payments on
+      unseen layouts (docs/progress/followups-2026-12-29-unknown-and-v5.md).
 
 Translation details:
 

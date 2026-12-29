@@ -29,6 +29,12 @@ public sealed record OutOfScopeSpec
 
     public required double Threshold { get; init; }
 
+    /// <summary>
+    /// The fewest words that read as an amount (<see cref="DenseFeatures.AmountCount"/>) an
+    /// in-scope document prints; fewer means out of scope (D41). 0 (older models): no rule.
+    /// </summary>
+    public int MinAmounts { get; init; }
+
     public required string Data { get; init; }
 
     public required string Indices { get; init; }

@@ -294,15 +294,17 @@ and bump `SynthesisConfig.GeneratorVersion` if datasets made before are no longe
 reproducible. To add a character the generator draws, extend `UNICODES` in
 `dev/subset_fonts.py` and regenerate the font subsets (see `assets/fonts/README.md`).
 
-Whole-corpus configurations live in `configs/synthesis/`. `corpus-v4.json` (generator 2.2)
+Whole-corpus configurations live in `configs/synthesis/`. `corpus-v5.json` (generator 2.3)
 is the current one. Its distributions follow `docs/research/german-musician-paperwork.md`
 (corpus-v2), with the split `validation_unseen_template` (D30), plus supplier credit notes
-and VAT-exempt rehearsal-room rent, both oversampled on purpose (D32), and extra training
-"variety worlds" in five train-only layout families (D36). The test splits of corpus-v2,
-corpus-v3 and corpus-v4 have been used; a model change measured on test needs a new
-corpus, or its results must be reported as re-evaluated. corpus-v2 to corpus-v4 are
-checked in under `datasets/` (Git LFS, not fetched by default; see DATASET.md, "Corpora in
-Git"). A new corpus goes there too, once its results are reported.
+and VAT-exempt rehearsal-room rent, both oversampled on purpose (D32), extra training
+"variety worlds" in five train-only layout families (D36), and out-of-scope documents of
+five kinds that `test_unknown` never uses in the calibration split, for choosing the
+out-of-scope rule (D41). The test splits of corpus-v2 to corpus-v5 have been used; a model
+change measured on test needs a new corpus, or its results must be reported as
+re-evaluated. corpus-v2 to corpus-v4 are checked in under `datasets/` (Git LFS, not
+fetched by default; see DATASET.md, "Corpora in Git"). A new corpus goes there too, once its
+results are reported.
 
 ## Unicode tables
 
@@ -343,16 +345,20 @@ python3 -m venv .venv
 The classifier is trained on features computed in C# from ingested documents:
 
 ```sh
-mtax ingest batch artifacts/datasets/corpus-v3 --out artifacts/ingested/corpus-v3   # OCR: 1–2 h
-mtax features export artifacts/datasets/corpus-v3 --ingested artifacts/ingested/corpus-v3 \
-  --out artifacts/features/corpus-v3
-.venv/bin/python dev/training/train_classifier.py --features artifacts/features/corpus-v3 \
+mtax ingest batch artifacts/datasets/corpus-v5 --out artifacts/ingested/corpus-v5   # OCR: 2–4 h
+mtax features export artifacts/datasets/corpus-v5 --ingested artifacts/ingested/corpus-v5 \
+  --out artifacts/features/corpus-v5
+.venv/bin/python dev/training/train_classifier.py --features artifacts/features/corpus-v5 \
   --out models/doc-classifier --fusion
-mtax classify eval artifacts/datasets/corpus-v3 --ingested artifacts/ingested/corpus-v3 --split validation
+mtax classify eval artifacts/datasets/corpus-v5 --ingested artifacts/ingested/corpus-v5 --split validation
 ```
 
 The training script runs `mtax classify check` and rejects the model if C# does not
-reproduce its scores. Choose settings on `validation` only; the test splits are run once
+reproduce its scores. To judge an out-of-scope change, run the leave-families-out check
+(`.venv/bin/python dev/training/lofo_classifier.py --features artifacts/features/corpus-v5`,
+D36): it reports the held-out train families rejected and, per kind, the out-of-scope
+documents of `calibration` rejected (D41); `mtax classify eval --split calibration` gives
+the same decisions in C#. Choose settings on `validation` only; the test splits are run once
 per shipped model (EVALUATION.md), and their results go into the model card.
 
 `dev/training/requirements.txt` includes PyTorch (CPU build, from the PyTorch package index

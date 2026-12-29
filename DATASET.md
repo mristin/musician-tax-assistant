@@ -210,6 +210,30 @@ test_unknown 156. Held-out test families: admin_contribution, contract_form,
 insurance_schedule, invoice_two_column, receipt_folio, royalty_landscape,
 statement_compact; validation family: invoice_din5008.
 
+## Out-of-scope kinds for tuning and corpus-v5 (generator 2.3)
+
+`calibration_unknown_documents` adds unknown-only worlds to the calibration split (D41),
+planned after the variety worlds, so every other world keeps its bytes. Their documents use
+five kinds that `test_unknown` never uses: `unknown_program` (concert programme, half with
+ticket prices), `unknown_rehearsal_plan`, `unknown_tech_rider`, `unknown_menu` (prices) and
+`unknown_gear_list` (half with values). They are for choosing the out-of-scope rule only;
+training and `calibrate fit` skip unknown documents.
+
+`configs/synthesis/corpus-v5.json`: seed 20261230, held-out families of corpus-v3 and v4
+(seed 20261228), the corpus-v4 targets plus 300 tuning unknowns. 7,465 documents in 213
+worlds, 7,676 pages, generated in 812 s with 12 threads (1.5 GB, in
+`artifacts/datasets/corpus-v5`). **All hard gates pass.** Train 4,122, of which 301 are in
+the variety families (receipt_ticket 66, receipt_a4_paid 64, statement_blocks 62,
+receipt_online 55, statement_export 54); validation 319, validation_unseen_template 319,
+calibration 937 (625 in scope and 312 tuning unknowns: menu 72, gear list 67, programme 59,
+technical rider 58, rehearsal plan 56), test_iid 635, test_unseen_supplier 215,
+test_unseen_template 400, test_unseen_joint 362, test_unknown 156. Held-out test families
+as in corpus-v4; validation family: invoice_din5008.
+
+Generator 2.3 also fixes a crash with the new seed: the "swapped digits" VAT mismatch of a
+credit note with a two-digit VAT. Every corpus of generator 2.2 is reproduced byte for byte
+(corpus-v4 with 312 tuning documents added was checked: its 7,180 documents are identical).
+
 ## Known limitations
 
 - Layout families are hand-written (32 families, 3–6 per class, plus 5 variety families

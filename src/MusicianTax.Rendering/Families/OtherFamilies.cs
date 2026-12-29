@@ -1473,3 +1473,392 @@ public sealed class UnknownPrivateLetter : ILayoutFamily
         return c.Build();
     }
 }
+
+// ---- Unknown kinds for tuning only (generator 2.3, D41) ----------------------------------
+// These kinds appear only in the unknown-only worlds of the calibration split, never in
+// test_unknown, so the out-of-scope rule can be chosen without the test unknowns. Some
+// print amounts on purpose (a menu, ticket prices, instrument values).
+
+/// <summary>A concert programme: works, composers, performers, sometimes ticket prices.</summary>
+public sealed class UnknownProgram : ILayoutFamily
+{
+    public string Name => "unknown_program";
+
+    public DocumentClass Class => DocumentClass.Unknown;
+
+    public Layout Compose(RenderContext ctx)
+    {
+        var r = ctx.Rng;
+        var f = ctx.Font;
+        var c = new Composer(ctx.Fonts, r.Chance(0.6) ? PageSize.A5 : PageSize.A4, 46, 44, 46, 44);
+        c.Line(
+            r.Pick(["Programm", "Konzertprogramm", "Programmfolge", "Abendprogramm"]),
+            f.Bold,
+            20,
+            Tag.Header,
+            color: ctx.Accent,
+            align: Align.Center
+        );
+        c.Line(
+            $"{ctx.Spec.Subject} · {ctx.Fmt.Date(ctx.Spec.DocumentDate)} · {r.Between(18, 20)}:{r.Pick(["00", "30"])} Uhr",
+            f,
+            10,
+            null,
+            color: "#555555",
+            align: Align.Center
+        );
+        c.Gap(14);
+        var works = r.Sample(Pools.WorkTitles, r.Between(5, 9));
+        for (var i = 0; i < works.Count; i++)
+        {
+            var composer = $"{r.Pick(Pools.FirstNames)} {r.Pick(Pools.LastNames)}";
+            c.Line(works[i], f.Bold, 11.5);
+            c.Line(
+                $"{composer} ({r.Between(1685, 1990)}){(r.Chance(0.4) ? $" – ca. {r.Between(4, 25)} Min." : "")}",
+                f,
+                9.5,
+                null,
+                color: "#444444"
+            );
+            c.Gap(5);
+            if (i == works.Count / 2)
+            {
+                c.Line("– Pause –", f, 10, null, color: "#777777", align: Align.Center);
+                c.Gap(5);
+            }
+        }
+
+        c.Gap(8);
+        c.Line("Es spielen", f.Bold, 10);
+        c.Line(
+            $"{ctx.Spec.Recipient.Name}, {r.Pick(Pools.Instruments)} · {r.Pick(Pools.FirstNames)} {r.Pick(Pools.LastNames)}, {r.Pick(Pools.Instruments)}",
+            f,
+            9.5
+        );
+        if (r.Chance(0.5))
+        {
+            c.Gap(10);
+            var full = r.Between(12, 30);
+            c.Line(
+                $"Eintritt {ctx.Fmt.Number(full, 2)} € · ermäßigt {ctx.Fmt.Number(full / 2m, 2)} €",
+                f,
+                9.5,
+                null,
+                color: "#444444",
+                align: Align.Center
+            );
+        }
+
+        return c.Build();
+    }
+}
+
+/// <summary>A rehearsal plan: dates, times, rooms and pieces in a table.</summary>
+public sealed class UnknownRehearsalPlan : ILayoutFamily
+{
+    public string Name => "unknown_rehearsal_plan";
+
+    public DocumentClass Class => DocumentClass.Unknown;
+
+    public Layout Compose(RenderContext ctx)
+    {
+        var r = ctx.Rng;
+        var f = ctx.Font;
+        var c = new Composer(ctx.Fonts, PageSize.A4, 50, 50, 50, 50);
+        c.Line(
+            r.Pick(["Probenplan", "Probenplan Herbst", "Termine und Proben", "Probenübersicht"]),
+            f.Bold,
+            18,
+            Tag.Header
+        );
+        c.Line(
+            $"{r.Pick(["Ensemble", "Band", "Projektorchester", "Kammerchor"])} {r.Pick(Pools.WorkTitles)}",
+            f,
+            11,
+            null,
+            color: "#555555"
+        );
+        c.Gap(12);
+        var start = ctx.Spec.DocumentDate;
+        var rows = new List<Cell[]>();
+        var n = r.Between(6, 14);
+        for (var i = 0; i < n; i++)
+        {
+            var day = start.AddDays(i * r.Between(3, 8));
+            var from = r.Between(10, 19);
+            rows.Add([
+                new Cell(ctx.Fmt.Date(day)),
+                new Cell($"{from}:00–{from + r.Between(2, 4)}:00"),
+                new Cell(
+                    r.Pick([ctx.Spec.Subject ?? "Proberaum", "Probenraum", "Gemeindesaal", "Aula"])
+                ),
+                new Cell(r.Pick(Pools.WorkTitles)),
+            ]);
+        }
+
+        c.Table(
+            [
+                new Column("Datum", 90),
+                new Column("Zeit", 90),
+                new Column("Ort", 150),
+                new Column("Stücke", c.Width - 330, Wrap: true),
+            ],
+            rows,
+            new TableStyle
+            {
+                Font = f,
+                Size = 10,
+                HeaderFill = "#e8e8e8",
+                RuleColor = "#bbbbbb",
+            }
+        );
+        c.Gap(12);
+        c.Paragraph(
+            [
+                new(
+                    r.Pick([
+                        "Bitte pünktlich sein und die Noten mitbringen. Absagen bitte rechtzeitig per Nachricht.",
+                        "Generalprobe mit allen Beteiligten. Einspielen eine halbe Stunde vorher.",
+                        "Änderungen werden in der Gruppe bekanntgegeben.",
+                    ])
+                ),
+            ],
+            f,
+            10
+        );
+        return c.Build();
+    }
+}
+
+/// <summary>A technical rider: channel list and stage requirements.</summary>
+public sealed class UnknownTechRider : ILayoutFamily
+{
+    public string Name => "unknown_tech_rider";
+
+    public DocumentClass Class => DocumentClass.Unknown;
+
+    public Layout Compose(RenderContext ctx)
+    {
+        var r = ctx.Rng;
+        var f = ctx.Font;
+        var c = new Composer(ctx.Fonts, PageSize.A4, 50, 50, 50, 50);
+        c.Line(
+            r.Pick(["Technical Rider", "Technik-Rider", "Bühnenanweisung", "Stage Rider"]),
+            f.Bold,
+            18,
+            Tag.Header
+        );
+        c.Line(ctx.Spec.Recipient.Name, f, 12, null, color: "#555555");
+        c.Gap(12);
+        var mics = new[] { "SM58", "SM57", "Beta 52", "e604", "KM184", "DI-Box", "MD421", "C414" };
+        var rows = new List<Cell[]>();
+        var n = r.Between(6, 16);
+        for (var i = 0; i < n; i++)
+        {
+            rows.Add([
+                new Cell((i + 1).ToString(System.Globalization.CultureInfo.InvariantCulture)),
+                new Cell(r.Pick(Pools.Instruments)),
+                new Cell(r.Pick(mics)),
+                new Cell(r.Pick(["Stativ kurz", "Stativ groß", "Clip", "–", "Phantomspeisung"])),
+            ]);
+        }
+
+        c.Table(
+            [
+                new Column("Kanal", 50, Align.Right),
+                new Column("Instrument", 150),
+                new Column("Mikrofon", 120),
+                new Column("Hinweis", c.Width - 320),
+            ],
+            rows,
+            new TableStyle
+            {
+                Font = f,
+                Size = 10,
+                Grid = r.Chance(0.5),
+                HeaderFill = "#dddddd",
+            }
+        );
+        c.Gap(12);
+        c.Line("Bühne", f.Bold, 11);
+        foreach (
+            var line in r.Sample(
+                [
+                    $"Bühnenfläche mindestens {r.Between(4, 8)} × {r.Between(3, 6)} m",
+                    $"{r.Between(2, 6)} Monitorwege",
+                    "Stromanschluss 230 V an der Bühnenkante",
+                    "Aufbau und Soundcheck zwei Stunden vor Einlass",
+                    "Getränke und ein ruhiger Raum für die Musiker",
+                ],
+                r.Between(3, 5)
+            )
+        )
+        {
+            c.Line("• " + line, f, 10);
+        }
+
+        return c.Build();
+    }
+}
+
+/// <summary>A café menu: dishes and drinks with prices.</summary>
+public sealed class UnknownMenu : ILayoutFamily
+{
+    public string Name => "unknown_menu";
+
+    public DocumentClass Class => DocumentClass.Unknown;
+
+    public Layout Compose(RenderContext ctx)
+    {
+        var r = ctx.Rng;
+        var f = ctx.Font;
+        var c = new Composer(ctx.Fonts, r.Chance(0.5) ? PageSize.A5 : PageSize.A4, 44, 44, 44, 44);
+        c.Line(
+            r.Pick(["Speisekarte", "Karte", "Getränkekarte", "Tageskarte"]),
+            f.Bold,
+            20,
+            Tag.Header,
+            color: ctx.Accent,
+            align: Align.Center
+        );
+        c.Line($"{ctx.Spec.Subject}", f, 11, null, color: "#555555", align: Align.Center);
+        c.Gap(12);
+        (string Head, string[] Items)[] sections =
+        [
+            (
+                "Getränke",
+                [
+                    "Kaffee",
+                    "Cappuccino",
+                    "Tee",
+                    "Apfelschorle",
+                    "Mineralwasser",
+                    "Pils 0,3 l",
+                    "Weinschorle",
+                ]
+            ),
+            (
+                "Speisen",
+                [
+                    "Tagessuppe",
+                    "Flammkuchen",
+                    "Brezel",
+                    "Käsebrot",
+                    "Salat der Saison",
+                    "Kartoffelsuppe",
+                ]
+            ),
+            (
+                "Kuchen",
+                ["Apfelkuchen", "Käsekuchen", "Schokoladenkuchen", "Waffel mit Puderzucker"]
+            ),
+        ];
+        foreach (var (head, items) in sections)
+        {
+            c.Line(head, f.Bold, 12);
+            foreach (var item in r.Sample(items, r.Between(2, items.Length)))
+            {
+                var price = r.Between(150, 1290) / 10 * 10 / 100m;
+                var y = c.Y + c.Ascent(f, 10);
+                c.Text(c.Left, y, item, f, 10);
+                c.Text(
+                    c.Right,
+                    y,
+                    ctx.Fmt.Number(price, 2) + (r.Chance(0.5) ? " €" : ""),
+                    f,
+                    10,
+                    align: Align.Right
+                );
+                c.Gap(Composer.LineHeight(10));
+            }
+
+            c.Gap(8);
+        }
+
+        c.Line("Alle Preise inkl. Bedienung.", f, 8.5, null, color: "#777777", align: Align.Center);
+        return c.Build();
+    }
+}
+
+/// <summary>A private instrument inventory or packing list, sometimes with values.</summary>
+public sealed class UnknownGearList : ILayoutFamily
+{
+    public string Name => "unknown_gear_list";
+
+    public DocumentClass Class => DocumentClass.Unknown;
+
+    public Layout Compose(RenderContext ctx)
+    {
+        var r = ctx.Rng;
+        var f = ctx.Font;
+        var c = new Composer(ctx.Fonts, PageSize.A4, 56, 50, 56, 50);
+        c.Line(
+            r.Pick(["Packliste", "Inventarliste", "Equipment", "Instrumente und Zubehör"]),
+            f.Bold,
+            18,
+            Tag.Header
+        );
+        c.Line(
+            $"{ctx.Spec.Recipient.Name} · Stand {ctx.Fmt.Date(ctx.Spec.DocumentDate)}",
+            f,
+            10,
+            null,
+            color: "#555555"
+        );
+        c.Gap(12);
+        var values = r.Chance(0.5);
+        var extras = new[]
+        {
+            "Notenständer",
+            "Kabel 6 m",
+            "Stimmgerät",
+            "Koffer",
+            "Gigbag",
+            "Ersatzsaiten",
+            "Pedal",
+            "Stativ",
+        };
+        var rows = new List<Cell[]>();
+        var n = r.Between(5, 12);
+        for (var i = 0; i < n; i++)
+        {
+            var item = i < 2 ? r.Pick(Pools.Instruments) : r.Pick(extras);
+            var cells = new List<Cell>
+            {
+                new(item),
+                new(r.Chance(0.5) ? "SN " + r.Digits(6) : "–"),
+                new(r.Pick(["ja", "ja", "nein", "–"])),
+            };
+            if (values)
+            {
+                var v = i < 2 ? r.Between(300, 6000) : r.Between(10, 250);
+                cells.Add(new(ctx.Fmt.Number(v, 2)));
+            }
+
+            rows.Add([.. cells]);
+        }
+
+        var columns = new List<Column>
+        {
+            new("Gegenstand", 180),
+            new("Seriennummer", 120),
+            new("Eingepackt", 80),
+        };
+        if (values)
+        {
+            columns.Add(new Column("Wert €", c.Width - 380, Align.Right));
+        }
+
+        c.Table(
+            columns,
+            rows,
+            new TableStyle
+            {
+                Font = f,
+                Size = 10,
+                RuleColor = "#bbbbbb",
+            }
+        );
+        return c.Build();
+    }
+}

@@ -65,6 +65,21 @@ public static class Families
         [DocumentClass.BankStatement] = ["statement_blocks", "statement_export"],
     };
 
+    /// <summary>
+    /// Out-of-scope kinds for choosing the out-of-scope rule (generator 2.3, D41). They appear
+    /// only in the unknown-only worlds of the calibration split, never in <c>test_unknown</c>,
+    /// and some print amounts on purpose. Like the variety families they are planned after
+    /// every other world, so adding them changes no other world.
+    /// </summary>
+    public static readonly IReadOnlyList<string> TuningUnknown =
+    [
+        "unknown_program",
+        "unknown_rehearsal_plan",
+        "unknown_tech_rider",
+        "unknown_menu",
+        "unknown_gear_list",
+    ];
+
     /// <summary>The families of <see cref="ByClass"/>, sorted (every dataset covers them).</summary>
     public static IReadOnlyList<string> Core { get; } =
     [.. ByClass.Values.SelectMany(f => f).Order(StringComparer.Ordinal)];
@@ -75,12 +90,15 @@ public static class Families
         .. ByClass
             .Values.SelectMany(f => f)
             .Concat(VarietyByClass.Values.SelectMany(f => f))
+            .Concat(TuningUnknown)
             .Order(StringComparer.Ordinal),
     ];
 
     /// <summary>The class of a family.</summary>
     public static DocumentClass ClassOf(string family) =>
-        ByClass.Concat(VarietyByClass).First(kv => kv.Value.Contains(family)).Key;
+        TuningUnknown.Contains(family)
+            ? DocumentClass.Unknown
+            : ByClass.Concat(VarietyByClass).First(kv => kv.Value.Contains(family)).Key;
 
     /// <summary>
     /// A second held-out family, for validation and calibration only, for every class with at

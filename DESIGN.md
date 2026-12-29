@@ -527,7 +527,10 @@ Split assignment happens **at the world level, before generation**:
    This guarantees no leakage and avoids generating documents that would be
    thrown away.
 3. Unknown/out-of-scope documents form `test_unknown`, plus a small share in
-   training for the reject class (configurable; default 0 for strict OOD).
+   training for the reject class (configurable; default 0 for strict OOD). Since
+   generator 2.3 the calibration split may hold unknown-only worlds in five other
+   kinds (programme, rehearsal plan, technical rider, menu, instrument list) that
+   `test_unknown` never uses, for choosing the out-of-scope rule (D41).
 4. Scan severity: every test split reports results per severity tier. The
    `severe` tier can optionally be held out of training.
 5. A leakage check (quality gate) verifies: no transaction, world, clean
@@ -953,6 +956,15 @@ The reference vectors ship with the model. Reported: AUROC (`test_unknown` again
 in-scope test splits), recall of unknowns at the threshold, and recall of unknowns when
 95 % of in-scope documents are kept (EVALUATION.md). The maximum SVM margin is reported next to it as a diagnostic
 only; it does not replace the pre-registered score after the fact.
+
+Changed later, each on non-test data: the threshold keeps 95 % of the in-scope `train`
+documents scored only against the other layout families (D36), because the calibration
+rule rejected a third to a half of an unseen layout. And a document that prints fewer
+amounts than `min_amounts` (1 so far: at most 0.5 % of the in-scope train documents print
+fewer) is out of scope whatever its similarity (D41): every in-scope class is about money,
+and a set list or a rehearsal plan shares the work titles of royalty statements. The rule
+was chosen on the out-of-scope kinds of `calibration` (§6.12). `OutOfScopeResult` carries
+the similarity, the threshold, the amount count and the minimum.
 
 #### 7.4.6 Printed VAT treatment (rules)
 
@@ -1664,7 +1676,15 @@ mtax tax eval <dataset> --ingested <dir> [--split <s>…]
   the issuer of the held-out contract form was never found because no train layout labels
   its parties; a decoder rule reads the name next to a party label (D40). corpus-v4 test,
   re-evaluated: 0 → 35 of 36 contract forms, issuer name recall 90.63 → 92.73 %.
-- **Open after corpus-v4:**
+- **Resolved on 2026-12-29, S24** (docs/progress/followups-2026-12-29-unknown-and-v5.md):
+  all lost unknown documents were set lists, which share the work titles of royalty
+  statements. A document without any amount is now out of scope (D41), chosen on five
+  out-of-scope kinds that generator 2.3 puts into the calibration split: 86.9 → 99.7 % of
+  them rejected, in-scope acceptance unchanged. A fresh corpus-v5 (same held-out families,
+  all models retrained) tested S21–S24 once: class accuracy 99.32 %, unknowns rejected
+  100 % (82.1 % by the similarity alone), extraction F1 97.40, payment F1 with pipeline
+  fields 95.76, output / input VAT error 8.7 / 8.4 % on small bases.
+- **Open after corpus-v5:**
   - The tax mapping (`mappings/de/euer-2026.json`) needs a qualified reviewer. ECB reference
     rates stand in for the monthly BMF rates that VAT in foreign currency requires (D27).
   - Issuer names in layouts unlike any training layout (a dark sidebar, a signed receipt)
@@ -1672,10 +1692,12 @@ mtax tax eval <dataset> --ingested <dir> [--split <s>…]
     recover them after one reviewed document. Names next to a party label are read by a
     decoder rule since S23 (D40); a labelled contract layout for training needs role
     keyword features too (pilot in D40).
-  - Unknown documents are rejected less often since the threshold comes from left-out
-    families (81.4 % on corpus-v4 test, D36). Payment recall on unseen layouts with
-    pipeline fields is 79.0 % (`test_unseen_template`, corpus-v4, re-evaluated after S22)
-    against 93.2 % on known ones.
+  - An out-of-scope document that prints amounts and resembles a business document is
+    accepted (D41); the synthetic unknown kinds of test print none. Payment recall on
+    unseen layouts with pipeline fields is 83.7 % (`test_unseen_template`, corpus-v5)
+    against 95.8 % on known ones; combined payments there are mostly missed (corpus-v5).
+  - A draft row whose VAT exceeds its gross (a misread degraded copy) is counted (corpus-v5
+    `validation`).
   - Partial and combined payments need a readable name or number on every part (D28).
     A second transfer for evidence already matched (a refund, the refund of an
     overpayment) is not matched.

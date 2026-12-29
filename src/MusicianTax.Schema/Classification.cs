@@ -71,8 +71,23 @@ public sealed record DirectionResult(string Value, DirectionBasis Basis);
 /// <summary>The printed VAT statement and the words that show it.</summary>
 public sealed record VatTreatmentResult(string Value, IReadOnlyList<string> Evidence);
 
-/// <summary>The out-of-scope decision (DESIGN.md §7.4.5).</summary>
-public sealed record OutOfScopeResult(double Similarity, double Threshold, bool IsOutOfScope);
+/// <summary>
+/// The out-of-scope decision (DESIGN.md §7.4.5): out of scope if the similarity to the
+/// training documents is below <paramref name="Threshold"/> or fewer than
+/// <paramref name="MinAmounts"/> amounts are printed (D41).
+/// </summary>
+/// <param name="Similarity">Mean cosine similarity to the nearest training documents.</param>
+/// <param name="Threshold">The similarity threshold.</param>
+/// <param name="IsOutOfScope">The decision.</param>
+/// <param name="Amounts">The number of words that read as an amount of money.</param>
+/// <param name="MinAmounts">The fewest amounts an in-scope document prints (0: no rule).</param>
+public sealed record OutOfScopeResult(
+    double Similarity,
+    double Threshold,
+    bool IsOutOfScope,
+    int Amounts = 0,
+    int MinAmounts = 0
+);
 
 /// <summary>A feature that pushed a head towards its value.</summary>
 public sealed record Contribution(string Feature, double Weight);

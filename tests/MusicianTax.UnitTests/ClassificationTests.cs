@@ -238,6 +238,62 @@ public class ClassificationTests
     }
 
     [Fact]
+    public void Amount_count_matches_the_amount_share()
+    {
+        var doc = Doc("Gesamt", "12,50", "€", "1.234,00", "3:45", "18.02.2026", "-7,10");
+        var text = TextNormalizer.Normalize(doc, null);
+        var f = DenseFeatures.Compute(doc, text);
+        var share = f[DenseFeatures.Names.ToList().IndexOf("amount_share")];
+        // The training script recovers the count from the exported share (D41).
+        Assert.Equal(3, DenseFeatures.AmountCount(text));
+        Assert.Equal(3, (int)Math.Round(share * text.Words.Count));
+        Assert.Equal(
+            0,
+            DenseFeatures.AmountCount(TextNormalizer.Normalize(Doc("Setlist", "3:45"), null))
+        );
+    }
+
+    [Fact]
+    public void Out_of_scope_metrics_use_the_combined_decision()
+    {
+        static ClassificationRow Row(string truth, double similarity, bool outOfScope) =>
+            new()
+            {
+                DocumentId = "d",
+                World = "w",
+                Split = "s",
+                Kind = "native",
+                Severity = "none",
+                Family = "f",
+                TruthClass = truth,
+                TruthSubtype = "x",
+                Class = outOfScope ? DocumentClassifier.Unknown : "invoice",
+                ClassClosed = "invoice",
+                Subtype = "x",
+                Direction = "expense",
+                Vat = "none",
+                Similarity = similarity,
+                OutOfScope = outOfScope,
+                MaxClassScore = 0,
+                FromEInvoice = false,
+                Review = [],
+            };
+        // A set list: similar enough, but without an amount (D41).
+        var rows = new[]
+        {
+            Row("invoice", 0.5, false),
+            Row("invoice", 0.4, false),
+            Row(DocumentClassifier.Unknown, 0.45, true),
+            Row(DocumentClassifier.Unknown, 0.1, true),
+        };
+        var m = ClassificationEvaluator.OutOfScope(rows, 0.3, 1);
+        Assert.Equal(1.0, m.UnknownRecall);
+        Assert.Equal(0.5, m.UnknownRecallSimilarityOnly);
+        Assert.Equal(1.0, m.InScopeAccepted);
+        Assert.Equal(1, m.MinAmounts);
+    }
+
+    [Fact]
     public void Macro_f1_and_bootstrap()
     {
         var rows = new List<(string, string, string)>

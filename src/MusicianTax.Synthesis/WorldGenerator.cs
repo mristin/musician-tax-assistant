@@ -55,11 +55,24 @@ public sealed class WorldGenerator
     /// <param name="index">The world index (part of every ID of the world).</param>
     /// <param name="split">The split the world belongs to.</param>
     /// <param name="variety">A variety world of the train split (D36).</param>
-    public World Generate(int index, string split, bool variety = false)
+    /// <param name="tuningUnknown">
+    /// An unknown-only world of the calibration split, in the tuning kinds (D41).
+    /// </param>
+    public World Generate(int index, string split, bool variety = false, bool tuningUnknown = false)
     {
         var ctx = new Context(this, index, split, variety && split == Splits.Train);
-        return split == Splits.TestUnknown ? ctx.BuildUnknown() : ctx.Build();
+        if (tuningUnknown)
+        {
+            return ctx.BuildUnknown(Families.TuningUnknown);
+        }
+
+        return split == Splits.TestUnknown ? ctx.BuildUnknown(TestUnknownFamilies) : ctx.Build();
     }
+
+    /// <summary>The out-of-scope families of <c>test_unknown</c> (and of the training share).</summary>
+    private static readonly IReadOnlyList<string> TestUnknownFamilies = Families.ByClass[
+        DocumentClass.Unknown
+    ];
 
     /// <summary>The state of generating one world.</summary>
     private sealed class Context
@@ -81,6 +94,7 @@ public sealed class WorldGenerator
         private bool _englishCovered;
         private bool _certificate20;
         private Party? _foreignClient;
+        private bool _unknownOnly;
 
         public Context(WorldGenerator g, int index, string split, bool variety)
         {
@@ -181,7 +195,7 @@ public sealed class WorldGenerator
                         baseCount * _g._config.UnknownInTrainingShare,
                         MidpointRounding.ToEven
                     );
-                PlanUnknown(n);
+                PlanUnknown(n, TestUnknownFamilies);
             }
 
             PlanStatements(counts[DocumentClass.BankStatement], bank);
@@ -191,10 +205,11 @@ public sealed class WorldGenerator
             return Finish(docs, variants);
         }
 
-        public World BuildUnknown()
+        public World BuildUnknown(IReadOnlyList<string> families)
         {
+            _unknownOnly = true;
             CreateMusician();
-            PlanUnknown(_g._config.UnknownDocumentsPerWorld);
+            PlanUnknown(_g._config.UnknownDocumentsPerWorld, families);
             var docs = _docs.OrderBy(d => d.Id, StringComparer.Ordinal).ToList();
             var variants = PlanVariants(
                 docs,
@@ -247,7 +262,7 @@ public sealed class WorldGenerator
                 Id = WorldId,
                 Index = Index,
                 Split = Split,
-                UnknownOnly = Split == Splits.TestUnknown,
+                UnknownOnly = Split == Splits.TestUnknown || _unknownOnly,
                 Musician = Musician,
                 Parties = [.. _parties.OrderBy(p => p.Id, StringComparer.Ordinal)],
                 Transactions = txns,
@@ -1984,15 +1999,16 @@ public sealed class WorldGenerator
             }
         }
 
-        private void PlanUnknown(int count)
+        private void PlanUnknown(int count, IReadOnlyList<string> families)
         {
-            var kinds = new[] { "flyer", "setlist", "recipe", "newsletter", "private_letter" };
             for (var i = 0; i < count; i++)
             {
                 var rng = _rng.Child($"unknown/{i}");
-                var kind =
-                    _g._config.EnsureCoverage && i < kinds.Length ? kinds[i] : rng.Pick(kinds);
-                var family = "unknown_" + kind;
+                var family =
+                    _g._config.EnsureCoverage && i < families.Count
+                        ? families[i]
+                        : rng.Pick(families);
+                var kind = family["unknown_".Length..];
                 var issuer = CreatePersons(PartyKind.PrivatePayee, 1)[0];
                 var path = $"{_path}/doc/{_docCounter++}";
                 _docs.Add(
@@ -2540,13 +2556,16 @@ public sealed class WorldGenerator
                                     MidpointRounding.AwayFromZero
                                 )
                             : vat + 100;
-                    var digits = vat.ToString(CultureInfo.InvariantCulture);
+                    // Digits of the absolute value: a credit note's VAT is negative, and a
+                    // minus sign is no digit to swap (two-digit credit-note VAT crashed).
+                    var digits = Math.Abs(vat).ToString(CultureInfo.InvariantCulture);
                     var swapped =
                         digits.Length >= 3 && digits[^2] != digits[^3]
-                            ? long.Parse(
-                                string.Concat(digits[..^3], digits[^2], digits[^3], digits[^1]),
-                                CultureInfo.InvariantCulture
-                            )
+                            ? Math.Sign(vat)
+                                * long.Parse(
+                                    string.Concat(digits[..^3], digits[^2], digits[^3], digits[^1]),
+                                    CultureInfo.InvariantCulture
+                                )
                             : vat + 10;
                     var wrong = docRng.Weighted<long>([
                         (wrongRate, 3),

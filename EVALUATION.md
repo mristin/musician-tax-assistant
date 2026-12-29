@@ -45,7 +45,7 @@ The protocol for each later phase is in DESIGN.md §7.6–§7.11.
 | Task (phase) | Metrics |
 |---|---|
 | OCR (2) | CER and WER on tokens with visibility `visible`; box IoU ≥ 0.5 recall; reported separately for `partially_clipped`; `degraded` tokens are excluded from CER but counted; decorative rules (`-----`) are left out on both sides; e-invoice fields: exact match per field (`mtax ingest eval`, DESIGN.md §7.3.8) |
-| Classification (3) | per head: accuracy and macro-F1 (bootstrap interval over worlds), per-class precision/recall, confusion matrix; unknown: AUROC, recall of unknowns at the threshold fixed on `train` against left-out layout families (D36; on `calibration` before corpus-v4), and recall of unknowns when 95 % of in-scope documents are kept (TNR at 95 % TPR, from the test scores themselves) (DESIGN.md §7.4.5, §7.4.8) |
+| Classification (3) | per head: accuracy and macro-F1 (bootstrap interval over worlds), per-class precision/recall, confusion matrix; unknown: AUROC, recall of unknowns at the threshold fixed on `train` against left-out layout families (D36; on `calibration` before corpus-v4) together with the amount rule (D41; the recall of the similarity alone next to it), and recall of unknowns when 95 % of in-scope documents are kept (TNR at 95 % TPR, from the test scores themselves) (DESIGN.md §7.4.5, §7.4.8) |
 | Field extraction (4) | per field: exact-match accuracy of the normalized value (Money in minor units, dates as ISO), precision/recall of `present` vs. `absent`; correct handling of `illegible`/`ambiguous` (abstain or return candidates) counts as correct |
 | Line items (4) | line-level F1 with Hungarian matching on (description, amount) |
 | Constraints (5) | share of documents whose extracted totals satisfy arithmetic; abstention rate |
@@ -79,7 +79,9 @@ instead:
 - `dev/training/lofo_classifier.py` (D36): each corpus-v3 train family held out in turn;
   closed-set class accuracy and the share rejected as out of scope, with the threshold
   rebuilt without the family. Whole classes held out in turn stand in for out-of-scope
-  documents, which exist only in `test_unknown`.
+  documents. Since generator 2.3 the calibration split holds out-of-scope documents of five
+  kinds that `test_unknown` never uses (D41); the script scores them per kind, with the
+  similarity alone and with the amount rule.
 - `dev/training/lofo_payments.py` (D39): each of the four train statement families held
   out in turn; the extractor (`train_extractor.py --exclude-family`) and the reconciler
   (`mtax reconcile train --exclude-family`) are trained without it, and
@@ -100,7 +102,7 @@ fairer comparison between versions; both are reported.
 
 ## Re-evaluating a used test split
 
-The corpus-v2, v3 and v4 test splits have each been run once. A change made after that
+The corpus-v2, v3, v4 and v5 test splits have each been run once. A change made after that
 (S21, D38: input VAT) is decided on the validation splits, `calibration` and `train`; a
 test number measured after it is reported as "re-evaluated (test already used)" next to
 the first number, never in its place, and is no fresh estimate. A new corpus gives the
@@ -130,3 +132,66 @@ without the train contract families. corpus-v4 test, re-evaluated (test already 
 90.63 %), all values F1 96.40 → 96.44 (first 96.33); reconciliation and tax draft unchanged.
 Details in
 [docs/progress/followups-2026-12-29-contract-issuer.md](docs/progress/followups-2026-12-29-contract-issuer.md).
+
+S24 (2026-12-29, D41), unknown documents. Decided on the out-of-scope documents of five
+tuning kinds in `calibration` (generator 2.3; added to corpus-v4 for the decision without
+changing its other documents) and the leave-families-out check: rejected 86.86 → 99.68 % of
+the tuning documents; in-scope acceptance on `validation`, `validation_unseen_template`
+and calibration unchanged (98.99 / 100 / 98.30 %); held-out train families rejected
+4.71 → 4.76 %. corpus-v4 test, re-evaluated (test already used): unknowns rejected 81.41 →
+100 % (first reported 81.41 %), in-scope accepted 97.26 → 97.20 %, payments and tax draft
+unchanged. Details in
+[docs/progress/followups-2026-12-29-unknown-and-v5.md](docs/progress/followups-2026-12-29-unknown-and-v5.md).
+
+## corpus-v5 test (run once, 2026-12-29)
+
+corpus-v5 (generator 2.3, seed 20261230) keeps the held-out families of corpus-v3 and v4,
+so its test splits measure the same unseen layouts with new worlds and suppliers. It was
+generated after S21–S24 had changed decoding, reconciliation and the out-of-scope rule on
+the used corpus-v4 test, to give those changes an unbiased test. As with corpus-v4 (S16),
+every model was trained on the new train split (classifier, extractor, reconciler) and
+the calibration refitted on the new calibration split; settings were not tuned again. The
+test splits were evaluated once, after the validation numbers. The first column is the
+corpus-v4 test as first run (2026-12-28), the second the same test re-evaluated with the
+latest code and models (after S21–S24; test already used), the third the fresh corpus-v5
+test.
+
+| Measure | corpus-v4, first | corpus-v4, re-evaluated | corpus-v5 |
+|---|---:|---:|---:|
+| Class accuracy, closed set | 99.10 % | 99.10 % | **99.32 %** [98.67, 99.76] |
+| … test_unseen_template / test_unseen_joint | 99.54 / 97.65 % | 99.54 / 97.65 % | 98.50 / 98.62 % |
+| Class accuracy, open set | 95.45 % | 96.99 % | 97.29 % |
+| In-scope documents accepted | 97.26 % | 97.20 % | 97.56 % |
+| Unknown documents rejected | 81.41 % | 100 % | **100 %** (similarity alone 82.05 %) |
+| Out-of-scope AUROC (similarity) | 95.28 % | 95.28 % | 95.92 % |
+| Compact statements rejected | 6.4 % | 6.4 % | 18.3 % |
+| Subtype / purpose accuracy | 98.50 / 96.65 % | 98.50 / 96.65 % | 97.89 / 96.57 % |
+| Extraction F1, all values | 96.33 | 96.44 | **97.40** [96.82, 97.90] |
+| Issuer name recall | 90.63 % | 92.73 % | 95.52 % |
+| … `contract_form` issuers | 0 of 36 | 35 of 36 | 25 of 25 |
+| Payments, pipeline fields: recall (F1) | 84.29 % (91.29) | 87.58 % (93.27) | **92.14 %** (95.76) |
+| … test_iid | 91.87 % | 93.23 % | 95.76 % |
+| … test_unseen_supplier | 85.48 % | 85.48 % | 89.34 % |
+| … test_unseen_template | 72.94 % | 78.97 % | 83.70 % |
+| … test_unseen_joint | 87.62 % | 92.42 % | 96.96 % |
+| Payments, annotation fields: recall (F1) | 91.39 % (95.42) | 95.18 % (97.45) | 94.86 % (97.36) |
+| … combined payments, annotation / pipeline | 94.6 / 90.8 % | 96.0 / 92.3 % | 66.7 / 55.6 % |
+| Tax draft: gross error (exact position totals) | 13.34 % (81.33 %) | 4.45 % (85.75 %) | 6.09 % (86.03 %) |
+| Tax draft: output VAT error | 2.01 % | 0.73 % | 8.73 % |
+| Tax draft: input VAT error | 19.38 % | 2.30 % | 8.38 % |
+| Class set coverage at 95 % | 99.04 % | 99.04 % | 99.26 % |
+| Field confidence ECE, raw / calibrated | 0.019 / 0.014 | 0.020 / 0.017 | 0.010 / 0.010 |
+| Auto-accept: share / precision | 83.96 / 99.15 % | 83.74 / 99.15 % | 94.61 / 99.16 % |
+| Review risk AUROC | 84.41 | 84.61 | 85.82 |
+
+The gross error of the first corpus-v4 run used the truth before D38. The corpus-v4
+re-evaluation of classification uses `m1-4d89ebc9c969` (the corpus-v4 weights with the amount
+rule); its other rows are the S23 state. The tax draft errors of corpus-v5 rest on small
+bases: output VAT 1,740 EUR (error 152 EUR: nine performance and teaching invoices whose
+payment was found by one side only), input VAT 32,977 EUR (2,763 EUR, of which 1,664 EUR are
+mixed-use purchases that the truth leaves for a split by hand, 670 EUR a VAT split of one
+receipt and 529 EUR copies counted instead of their original). On `validation` the input
+VAT error is 95.3 % because of one severely degraded copy whose VAT was read as 7,846.00 EUR
+on a gross of 9.33 EUR and which the pipeline counted instead of its clean parent. It was
+seen on validation before the test run and is left for a follow-up (out of S24's scope).
+

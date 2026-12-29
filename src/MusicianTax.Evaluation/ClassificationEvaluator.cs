@@ -48,6 +48,12 @@ public sealed record ClassificationRow
 
     public required double Similarity { get; init; }
 
+    /// <summary>Words that read as an amount (D41).</summary>
+    public int Amounts { get; init; }
+
+    /// <summary>The out-of-scope decision (similarity or amount rule).</summary>
+    public bool OutOfScope { get; init; }
+
     public required double MaxClassScore { get; init; }
 
     public required bool FromEInvoice { get; init; }
@@ -64,11 +70,20 @@ public sealed record OutOfScopeMetrics
 
     public required double Threshold { get; init; }
 
-    /// <summary>Share of in-scope documents accepted at the calibrated threshold.</summary>
+    /// <summary>The fewest amounts an in-scope document prints (D41; 0: no rule).</summary>
+    public int MinAmounts { get; init; }
+
+    /// <summary>Share of in-scope documents accepted (similarity and amount rule).</summary>
     public double? InScopeAccepted { get; init; }
 
-    /// <summary>Share of unknown documents rejected at the calibrated threshold.</summary>
+    /// <summary>Share of unknown documents rejected (similarity or amount rule).</summary>
     public double? UnknownRecall { get; init; }
+
+    /// <summary>Share of in-scope documents accepted by the similarity threshold alone.</summary>
+    public double? InScopeAcceptedSimilarityOnly { get; init; }
+
+    /// <summary>Share of unknown documents rejected by the similarity threshold alone.</summary>
+    public double? UnknownRecallSimilarityOnly { get; init; }
 
     public double? Auroc { get; init; }
 
@@ -160,16 +175,18 @@ public sealed record ClassificationReport
         var o = OutOfScope;
         sb.Append(
             inv,
-            $"\n## Out of scope\n\nIn scope {o.InScope}, unknown {o.Unknown}; threshold {o.Threshold:F4} (from calibration).\n\n"
+            $"\n## Out of scope\n\nIn scope {o.InScope}, unknown {o.Unknown}; similarity threshold {o.Threshold:F4}, at least {o.MinAmounts} amount(s) (D36, D41).\n\n"
         );
         sb.Append("| Metric | Value |\n|---|---:|\n");
+        sb.Append(inv, $"| in-scope documents accepted | {P(o.InScopeAccepted)} |\n");
+        sb.Append(inv, $"| unknown documents rejected (recall) | {P(o.UnknownRecall)} |\n");
         sb.Append(
             inv,
-            $"| in-scope documents accepted at the threshold | {P(o.InScopeAccepted)} |\n"
+            $"| in-scope documents accepted, similarity only | {P(o.InScopeAcceptedSimilarityOnly)} |\n"
         );
         sb.Append(
             inv,
-            $"| unknown documents rejected at the threshold (recall) | {P(o.UnknownRecall)} |\n"
+            $"| unknown documents rejected, similarity only | {P(o.UnknownRecallSimilarityOnly)} |\n"
         );
         sb.Append(inv, $"| AUROC (similarity) | {P(o.Auroc)} |\n");
         sb.Append(
@@ -316,6 +333,8 @@ public static class ClassificationEvaluator
                         Purpose = result.Purpose?.Value,
                         Vat = result.PrintedVatTreatment.Value,
                         Similarity = result.OutOfScope.Similarity,
+                        Amounts = result.OutOfScope.Amounts,
+                        OutOfScope = result.OutOfScope.IsOutOfScope,
                         MaxClassScore = result.ClassHead.Scores[0].Score,
                         FromEInvoice = result.FromEInvoice,
                         Review = result.Review,
@@ -351,7 +370,11 @@ public static class ClassificationEvaluator
             Documents = ordered.Count,
             Seconds = Math.Round(clock.Elapsed.TotalSeconds, 1),
             Heads = Heads(ordered),
-            OutOfScope = OutOfScope(ordered, model.Spec.OutOfScope.Threshold),
+            OutOfScope = OutOfScope(
+                ordered,
+                model.Spec.OutOfScope.Threshold,
+                model.Spec.OutOfScope.MinAmounts
+            ),
             Rows = ordered,
         };
     }
@@ -418,7 +441,8 @@ public static class ClassificationEvaluator
 
     internal static OutOfScopeMetrics OutOfScope(
         IReadOnlyList<ClassificationRow> rows,
-        double threshold
+        double threshold,
+        int minAmounts = 0
     )
     {
         var inScope = rows.Where(r => r.TruthClass != DocumentClassifier.Unknown && !r.FromEInvoice)
@@ -437,11 +461,20 @@ public static class ClassificationEvaluator
             InScope = inScope.Count,
             Unknown = unknown.Count,
             Threshold = threshold,
+            MinAmounts = minAmounts,
             InScopeAccepted =
                 inScope.Count == 0
                     ? null
-                    : (double)inScope.Count(r => r.Similarity >= threshold) / inScope.Count,
+                    : (double)inScope.Count(r => !r.OutOfScope) / inScope.Count,
             UnknownRecall =
+                unknown.Count == 0
+                    ? null
+                    : (double)unknown.Count(r => r.OutOfScope) / unknown.Count,
+            InScopeAcceptedSimilarityOnly =
+                inScope.Count == 0
+                    ? null
+                    : (double)inScope.Count(r => r.Similarity >= threshold) / inScope.Count,
+            UnknownRecallSimilarityOnly =
                 unknown.Count == 0
                     ? null
                     : (double)unknown.Count(r => r.Similarity < threshold) / unknown.Count,

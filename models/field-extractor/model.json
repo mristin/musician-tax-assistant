@@ -1,7 +1,7 @@
 {
-  "model_version": "m1-14940a009e21",
+  "model_version": "m1-dc172e8a9020",
   "kind": "lightgbm_tagger",
-  "dataset": "corpus-v4",
+  "dataset": "corpus-v5",
   "tags": [
     "O",
     "document_number",
@@ -276,9 +276,9 @@
     "knn_edge"
   ],
   "vocabulary": "vocabulary.json",
-  "vocabulary_hash": "54192c38242cca03101012c882769a6920da08ae1feabe2d3436681e03d784fb",
+  "vocabulary_hash": "c6e328f424e4798ddbf6924a576da42031b067e0b90ad9f96488421507002aa5",
   "onnx": "model.onnx",
-  "onnx_sha256": "14940a009e21d0a923b6a4e5a49e432b29701c3b9229e1a4401aebddaec22739",
+  "onnx_sha256": "dc172e8a9020e955a7545047f4cc013dc7fc7995c6aec28b74916b59af21b9ad",
   "applicable": {
     "administrative": [
       "currency",
@@ -391,17 +391,17 @@
   },
   "training": {
     "documents": {
-      "train": 4128,
-      "validation": 300
+      "train": 4122,
+      "validation": 319
     },
     "words": {
-      "train": 376277,
-      "validation": 28081
+      "train": 377251,
+      "validation": 27721
     },
-    "classifier": "m1-dae099b3e49d",
-    "commit": "bedf535e295f74ba90e5b8f2ec4c615a24674f2e-dirty",
-    "trees": 254,
-    "validation_tag_f1": 0.99653,
+    "classifier": "m2-59af19d0b2fe",
+    "commit": "d086115bd4c03d5349ba00205dcc84bdb1c16dab-dirty",
+    "trees": 228,
+    "validation_tag_f1": 0.99555,
     "params": {
       "learning_rate": 0.05,
       "num_leaves": 31,

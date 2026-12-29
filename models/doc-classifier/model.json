@@ -1,8 +1,8 @@
 {
-  "model_version": "m1-dae099b3e49d",
+  "model_version": "m2-59af19d0b2fe",
   "kind": "linear_svm",
-  "dataset": "corpus-v4",
-  "vocabulary_hash": "578cb2dd9737f1f8a1f255f90d82116e07732fc6d05a1faf942c8f789020aa1b",
+  "dataset": "corpus-v5",
+  "vocabulary_hash": "fd3f213d66fd3568fd6dd27f08795a51d4a6cc604bf58e2af69ca4e1ec56c3b5",
   "dense_names": [
     "pages",
     "landscape_share",
@@ -52,25 +52,25 @@
         "receipt",
         "royalty_statement"
       ],
-      "c": 0.03,
+      "c": 0.3,
       "validation_macro_f1_by_c": {
-        "0.03": 1.0,
-        "0.1": 1.0,
+        "0.03": 0.99573,
+        "0.1": 0.99573,
         "0.3": 1.0,
         "1.0": 1.0,
         "3.0": 1.0,
-        "10.0": 1.0
+        "10.0": 0.99857
       },
       "weights": "svm_class.npy",
-      "weights_sha256": "2e018fade945f44fd58d24e380b197c79c0b9d57faf8b334783eeb7193cbdbe6",
+      "weights_sha256": "5f5d11be971f18e6be872ea71ffc9da1bad3a5dbb20b76fbc7ad8f0d4640bf4e",
       "bias": [
-        -0.8726543961199993,
-        -0.6577443343341155,
-        -0.8100529561428929,
-        -0.853362560734808,
-        -0.4400752957503048,
-        -0.44379298227612857,
-        -0.7954748527966237
+        -0.9233440772663748,
+        -0.8056526953920561,
+        -0.8998428287784037,
+        -0.8859636829409862,
+        -0.30612407076695486,
+        -0.4167881081516166,
+        -0.855536104829699
       ]
     },
     "subtype": {
@@ -92,34 +92,34 @@
         "till_receipt",
         "travel_ticket"
       ],
-      "c": 0.3,
+      "c": 1.0,
       "validation_macro_f1_by_c": {
-        "0.03": 0.99888,
-        "0.1": 0.99888,
-        "0.3": 1.0,
-        "1.0": 1.0,
-        "3.0": 1.0,
-        "10.0": 0.9951
+        "0.03": 0.99064,
+        "0.1": 0.99278,
+        "0.3": 0.99278,
+        "1.0": 0.99522,
+        "3.0": 0.99392,
+        "10.0": 0.99505
       },
       "weights": "svm_subtype.npy",
-      "weights_sha256": "964861f84e958703d5eea3d2270273c20b347d143c49908435ca4dcb502f0c9a",
+      "weights_sha256": "d1c8648f970f9af24de4697e87ab31287da58afd83510d69bb8270e24da37b56",
       "bias": [
-        -0.8128530271584934,
-        -0.8784677982184492,
-        -0.9255495780415322,
-        -0.8757909655670786,
-        -0.9245558395786418,
-        -0.84893204104772,
-        -1.0295662543910133,
-        -0.915056543291247,
-        -0.7100847454468967,
-        -0.9036031378267065,
-        -0.9496398373385915,
-        -0.9563010203520093,
-        -0.924085414977731,
-        -0.9451592724949095,
-        -0.6422185770678598,
-        -0.9073030265657699
+        -0.8904474522127582,
+        -0.9361212880565764,
+        -0.9407162438026191,
+        -0.9042737297365275,
+        -0.9062181707610018,
+        -0.8867729592579042,
+        -0.9864389460897813,
+        -0.7978452342184473,
+        -0.7139838645287645,
+        -0.9505713318931247,
+        -0.9673064652909855,
+        -1.014459409131473,
+        -0.9552195987841886,
+        -0.9627472538380124,
+        -0.6782823551699406,
+        -0.9604215645849
       ]
     },
     "purpose": {
@@ -144,38 +144,90 @@
       ],
       "c": 0.3,
       "validation_macro_f1_by_c": {
-        "0.03": 0.98626,
-        "0.1": 0.99363,
-        "0.3": 1.0,
-        "1.0": 1.0,
-        "3.0": 1.0,
-        "10.0": 1.0
+        "0.03": 0.97417,
+        "0.1": 0.97957,
+        "0.3": 0.99787,
+        "1.0": 0.99787,
+        "3.0": 0.99787,
+        "10.0": 0.99577
       },
       "weights": "svm_purpose.npy",
-      "weights_sha256": "c4980855010d69ba2823e8d68d4625d3cfdcb948834df2a1464411cd41ffd1cb",
+      "weights_sha256": "1c4c9ff53358cc1a64f1ea0c29feafe3b2ca7a002d087e6e395ff2b1391f3249",
       "bias": [
-        -0.8075715151697919,
-        -0.9549876066144334,
-        -0.9959595351269378,
-        -0.9742929524237535,
-        -0.8848334020243639,
-        -0.9062210455451694,
-        -0.8579248083687122,
-        -0.6615201870882061,
-        -1.0191633593092289,
-        -0.9542509206906866,
-        -0.7965685231139016,
-        -0.9548583942493792,
-        -0.9149008604718021,
-        -0.9352583299937337,
-        -1.0313724732791758,
-        -0.8160863198643371,
-        -0.7477347732605635
+        -0.8151692283480726,
+        -0.8535118834023002,
+        -0.9620672697649176,
+        -0.9578237918933493,
+        -0.8851125166442076,
+        -0.9329779160854321,
+        -0.8427676701779055,
+        -0.7233940560123643,
+        -0.9303074902045532,
+        -0.9158464181993715,
+        -0.8271064982477131,
+        -0.9585933219227764,
+        -0.9180110701202067,
+        -0.8934555843190464,
+        -1.0552957067600164,
+        -0.8114765050518521,
+        -0.8103907732440508
       ]
     }
   },
-  "fusion": {},
+  "fusion": {
+    "subtype": {
+      "labels": [
+        "account_statement",
+        "cancellation",
+        "contribution_notice",
+        "credit_note",
+        "credit_note_incoming",
+        "distribution_statement",
+        "hotel_folio",
+        "invoice_incoming",
+        "invoice_outgoing",
+        "performance_contract",
+        "policy_schedule",
+        "premium_notice",
+        "taxi_receipt",
+        "teaching_agreement",
+        "till_receipt",
+        "travel_ticket"
+      ],
+      "onnx": "fusion_subtype.onnx",
+      "onnx_sha256": "6c47dcd122a94d172c331b14feb380db50a522b6f52453ed2f8aec05a57b426f"
+    },
+    "purpose": {
+      "labels": [
+        "accessories",
+        "accommodation",
+        "advertising",
+        "instrument",
+        "insurance",
+        "mixed",
+        "office",
+        "performance_fee",
+        "rehearsal_rental",
+        "repair",
+        "royalties",
+        "sheet_music",
+        "social_insurance",
+        "software",
+        "studio_rental",
+        "teaching_income",
+        "travel"
+      ],
+      "onnx": "fusion_purpose.onnx",
+      "onnx_sha256": "fd18ff0647d45a51fdfffb33ebdedf86c1fb0b0cd15457eb5c05b63c962c3f93"
+    }
+  },
   "subtypes_of_class": {
+    "receipt": [
+      "hotel_folio",
+      "till_receipt",
+      "taxi_receipt",
+      "travel_ticket"
+    ],
     "invoice": [
       "invoice_incoming",
       "invoice_outgoing",
@@ -183,24 +235,18 @@
       "cancellation",
       "credit_note"
     ],
-    "receipt": [
-      "till_receipt",
-      "taxi_receipt",
-      "travel_ticket",
-      "hotel_folio"
+    "bank_statement": [
+      "account_statement"
+    ],
+    "administrative": [
+      "contribution_notice"
     ],
     "contract": [
       "performance_contract",
       "teaching_agreement"
     ],
-    "bank_statement": [
-      "account_statement"
-    ],
     "royalty_statement": [
       "distribution_statement"
-    ],
-    "administrative": [
-      "contribution_notice"
     ],
     "insurance": [
       "policy_schedule",
@@ -210,42 +256,47 @@
   "out_of_scope": {
     "k": 5,
     "in_scope_accept": 0.95,
-    "threshold": 0.2916914517821266,
+    "threshold": 0.29668308496017437,
+    "min_amounts": 1,
     "data": "ood_data.npy",
     "indices": "ood_indices.npy",
     "indptr": "ood_indptr.npy",
     "sha256": {
-      "data": "d526843cc224cd51c480b392e8e30401960b511207582b21b7cfbca55b958ffc",
-      "indices": "21899aa1b154cc9e438ec837faefaecb02fd7b62dc9ace20e324a5eca00afd4e",
-      "indptr": "62ff0616a198b33387491de2bfd5ee89e91b95711ac9d574e485baccb263a20c"
+      "data": "5d5402d9386732cdfabaf65e4d0c07efdd0cbdb0b107884d08a5d50688132fca",
+      "indices": "4ae678359bad37a60dc9aec88f91071a951ea19052ab1f90329f6cdbc0e3cc3b",
+      "indptr": "4e327beafdfdc6e55a8c0f02f7692045be27e2d7ce94ef43b50c35c46b0476ee"
     }
   },
   "training": {
     "documents": {
-      "train": 4128,
-      "validation": 300,
-      "calibration": 600
+      "train": 4122,
+      "validation": 319,
+      "calibration": 937
     },
-    "commit": "bedf535e295f74ba90e5b8f2ec4c615a24674f2e-dirty",
+    "commit": "d086115bd4c03d5349ba00205dcc84bdb1c16dab-dirty",
     "out_of_scope_threshold": {
       "rule": "leave_family_out_train",
-      "calibration_rule_would_give": 0.3590086589035338
+      "calibration_rule_would_give": 0.3548962566194688
+    },
+    "min_amounts_rule": {
+      "max_in_scope_loss": 0.005,
+      "train_in_scope_below": 0.00439
     },
     "fusion_selection": {
       "class": {
         "validation_macro_f1_svm": 1.0,
-        "validation_macro_f1_fusion": 1.0,
+        "validation_macro_f1_fusion": 0.99857,
         "shipped": false
       },
       "subtype": {
-        "validation_macro_f1_svm": 1.0,
-        "validation_macro_f1_fusion": 0.9881,
-        "shipped": false
+        "validation_macro_f1_svm": 0.99522,
+        "validation_macro_f1_fusion": 0.99524,
+        "shipped": true
       },
       "purpose": {
-        "validation_macro_f1_svm": 1.0,
-        "validation_macro_f1_fusion": 1.0,
-        "shipped": false
+        "validation_macro_f1_svm": 0.99787,
+        "validation_macro_f1_fusion": 0.99865,
+        "shipped": true
       }
     }
   }

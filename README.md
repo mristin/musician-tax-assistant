@@ -49,31 +49,31 @@ Self-contained packages for Windows, macOS and Linux are built by the release wo
 repository ([Quick start](#quick-start)).
 
 Real tax documents cannot be shared, so the models are trained and evaluated on synthetic
-documents only: corpus-v4, 7,180 documents in 186 fictional musician-years. The numbers
+documents only: corpus-v5, 7,465 documents in 213 fictional musician-years. The numbers
 below are on that data and are an upper bound for real documents
-([docs/progress/followups-2026-12-28-unseen-layouts.md](docs/progress/followups-2026-12-28-unseen-layouts.md),
-[EVALUATION.md](EVALUATION.md)). The test splits include layouts the models never saw.
-Test numbers marked "re-evaluated" were measured after a later fix on a test split that had
-already been used ([docs/progress/followups-2026-12-29-input-vat.md](docs/progress/followups-2026-12-29-input-vat.md),
-[docs/progress/followups-2026-12-29-payments-unseen.md](docs/progress/followups-2026-12-29-payments-unseen.md),
-[docs/progress/followups-2026-12-29-contract-issuer.md](docs/progress/followups-2026-12-29-contract-issuer.md)).
+([EVALUATION.md](EVALUATION.md), "corpus-v5 test";
+[docs/progress/followups-2026-12-29-unknown-and-v5.md](docs/progress/followups-2026-12-29-unknown-and-v5.md)).
+The test splits include layouts the models never saw; they were run once.
 
-| Measure (corpus-v4) | Validation | Test |
+| Measure (corpus-v5) | Validation | Test |
 |---|---:|---:|
-| Extraction, all values, F1 | 97.48 (unseen template: 97.63) | 96.33 [95.47, 97.10] (re-evaluated: 96.44) |
-| Issuer name recall | 99.08 % (unseen template) | 90.63 % (re-evaluated: 92.73 %) |
-| Classification, class accuracy (closed set) | 100 % (unseen template: 100 %) | 99.10 % |
-| Out of scope: unknown documents rejected | — | 81.4 % |
-| Payments matched, F1 (fields from the pipeline) | 96.40 (unseen template: 97.29) | 91.29 (re-evaluated: 93.27) |
-| Tax draft: output VAT, relative error | 0.0 % (unseen template: 0.0 %) | 2.0 % (re-evaluated: 0.7 %) |
-| Tax draft: input VAT, relative error | 1.1 % (unseen template: 1.4 %) | 19.4 % (re-evaluated: 2.3 %) |
+| Extraction, all values, F1 | 97.79 (unseen template: 97.03) | 97.40 [96.82, 97.90] |
+| Issuer name recall | 96.17 % (unseen template) | 95.52 % |
+| Classification, class accuracy (closed set) | 100 % (unseen template: 100 %) | 99.32 % |
+| Out of scope: unknown documents rejected | 99.68 % (other kinds, calibration) | 100 % |
+| Payments matched, F1 (fields from the pipeline) | 96.43 (unseen template: 96.90) | 95.76 |
+| Tax draft: output VAT, relative error | 3.8 % (unseen template: 0.0 %) | 8.7 % |
+| Tax draft: input VAT, relative error | 95.3 % (unseen template: 0.3 %) | 8.4 % |
 
-Known weak points, all on test: payment recall falls to 79 % on layouts the extractor has
-not seen (93 % on known ones; re-evaluated); on an unseen contract form the service date
-is not found (the issuer now is, by a rule for labelled names); about one in five unknown
-documents (flyers, letters) is not rejected as out of scope and goes to review as a
-business document. The tax mapping is unreviewed: no draft total may be used
-until a qualified person has reviewed it.
+Known weak points, all on test unless said otherwise: payment recall falls to 84 % on
+layouts the extractor has not seen (96 % on known ones), and combined payments in those
+layouts are mostly missed; the tax draft errors rest on small VAT bases and come from
+payments found by one side only and mixed-use purchases; on `validation` one badly scanned
+copy of a 9.33 EUR invoice whose VAT was read as 7,846 EUR is counted instead of its
+original (95 % input VAT error). An out-of-scope document that prints amounts and looks like a business
+document still passes as one; the synthetic unknown documents print none, so 100 % on test
+overstates real use. The tax mapping is unreviewed: no draft total may be used until a
+qualified person has reviewed it.
 
 ## Screenshots
 

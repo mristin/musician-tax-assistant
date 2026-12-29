@@ -265,6 +265,13 @@ public static partial class DenseFeatures
             : f;
     }
 
+    /// <summary>
+    /// The number of words that read as an amount of money (the <c>amount_share</c> feature
+    /// times the number of words). The out-of-scope rule uses it (D41).
+    /// </summary>
+    public static int AmountCount(NormalizedText text) =>
+        text.Words.Count(w => AmountPattern().IsMatch(w.Text));
+
     [GeneratedRegex(
         @"^[-−(]?\d{1,3}([.,' ]?\d{3})*[.,]\d{2}[-)]?(€)?$",
         RegexOptions.CultureInvariant

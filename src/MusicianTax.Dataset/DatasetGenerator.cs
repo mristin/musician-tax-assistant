@@ -68,6 +68,16 @@ public static class DatasetGenerator
             variety += world.DocumentCount;
         }
 
+        // Unknown-only calibration worlds in the tuning kinds come after them (D41).
+        var tuning = 0;
+        while (tuning < config.CalibrationUnknownDocuments)
+        {
+            progress?.Invoke($"planning world {index} (calibration, unknown)");
+            var world = generator.Generate(index++, Splits.Calibration, tuningUnknown: true);
+            worlds.Add(world);
+            tuning += world.DocumentCount;
+        }
+
         return new DatasetPlan(config, pool, worlds);
     }
 

@@ -104,6 +104,23 @@ public class WorldGeneratorTests
     }
 
     [Fact]
+    public void Tuning_unknown_worlds_never_use_the_test_unknown_kinds()
+    {
+        var generator = new WorldGenerator(Config, SupplierPool.Build(Config));
+        var tuning = generator.Generate(20, Splits.Calibration, tuningUnknown: true);
+        Assert.True(tuning.UnknownOnly);
+        Assert.Equal(Splits.Calibration, tuning.Split);
+        Assert.All(tuning.Documents, d =>
+        {
+            Assert.Equal(DocumentClass.Unknown, d.Class);
+            Assert.Contains(d.Family, Families.TuningUnknown);
+        });
+        var test = generator.Generate(21, Splits.TestUnknown);
+        Assert.All(test.Documents, d => Assert.DoesNotContain(d.Family, Families.TuningUnknown));
+        Assert.Empty(Families.TuningUnknown.Intersect(Families.ByClass[DocumentClass.Unknown]));
+    }
+
+    [Fact]
     public void Held_out_families_can_come_from_another_seed()
     {
         var pinned = Config with { Seed = 7, HeldOutFamiliesSeed = Config.Seed };

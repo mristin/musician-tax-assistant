@@ -7,8 +7,10 @@ M2 (``--fusion``): LightGBM per head over out-of-fold SVM scores (5 folds groupe
 world) and the dense features, exported to ONNX; a head gets fusion only if it beats its
 SVM on ``validation`` (EVALUATION.md, "Baselines").
 The out-of-scope detector (§7.4.5) gets its reference vectors from ``train`` and its
-threshold from ``train`` scored against the other layout families (D36). The model is accepted only after ``mtax classify check``
-reproduces the scores in C# (§7.1, equivalence test).
+threshold from ``train`` scored against the other layout families (D36); a document with
+fewer amounts than ``min_amounts`` (chosen on the in-scope ``train`` documents) is out of
+scope as well (D41). The model is accepted only after ``mtax classify check`` reproduces
+the scores in C# (§7.1, equivalence test).
 
 Usage::
 
@@ -48,6 +50,29 @@ C_GRID = [0.03, 0.1, 0.3, 1.0, 3.0, 10.0]
 HEADS = {"class": "class", "subtype": "subtype", "purpose": "purpose"}
 OOD_K = 5
 OOD_IN_SCOPE_ACCEPT = 0.95
+#: The amount rule (D41) may reject at most this share of the in-scope train documents.
+AMOUNT_RULE_MAX_LOSS = 0.005
+
+
+def amount_counts(split: feat.Split, dense_names: list[str]) -> npt.NDArray[np.int64]:
+    """Return the words that read as an amount, per document (``amount_share`` times words, as in C#)."""
+    words = np.maximum(
+        1,
+        np.round(
+            np.expm1(split.dense[:, dense_names.index("log_words")].astype(np.float64))
+        ),
+    )
+    share = split.dense[:, dense_names.index("amount_share")].astype(np.float64)
+    result: npt.NDArray[np.int64] = np.round(share * words).astype(np.int64)
+    return result
+
+
+def choose_min_amounts(amounts: npt.NDArray[np.int64]) -> int:
+    """Return the largest ``m`` such that at most ``AMOUNT_RULE_MAX_LOSS`` of ``amounts`` is below it."""
+    m = 0
+    while np.mean(amounts < m + 1) <= AMOUNT_RULE_MAX_LOSS:
+        m += 1
+    return m
 
 
 def fit_head(
@@ -205,6 +230,10 @@ def main() -> int:
     )
     lofo_sim = leave_family_out_similarity(train, lofo_rows)
     threshold = float(np.quantile(lofo_sim, 1 - OOD_IN_SCOPE_ACCEPT, method="lower"))
+    # Amount rule (D41): every in-scope class is about money.
+    train_amounts = amount_counts(train, manifest["dense_names"])
+    min_amounts = choose_min_amounts(train_amounts[lofo_rows])
+    amount_loss = float(np.mean(train_amounts[lofo_rows] < min_amounts))
     cal_rows = [i for i, c in enumerate(calibration.column("class")) if c != "unknown"]
     cal_sim = cosine_top_k(calibration.text[cal_rows], reference, OOD_K)
     cal_threshold = float(np.quantile(cal_sim, 1 - OOD_IN_SCOPE_ACCEPT, method="lower"))
@@ -213,7 +242,8 @@ def main() -> int:
     )
     print(
         f"out of scope: threshold {threshold:.4f} (leave-family-out on train, "
-        f"{len(lofo_rows)} docs); the calibration rule would give {cal_threshold:.4f}"
+        f"{len(lofo_rows)} docs); the calibration rule would give {cal_threshold:.4f}; "
+        f"at least {min_amounts} amount(s) ({amount_loss:.2%} of the in-scope train documents have fewer)"
     )
 
     fusion: dict[str, Any] = {}
@@ -233,6 +263,8 @@ def main() -> int:
         digest.update(head["weights_sha256"].encode())
     for sha in ref_files.values():
         digest.update(sha.encode())
+    # The out-of-scope rule changes decisions, so it is part of the version (D41).
+    digest.update(f"out_of_scope:{threshold!r}:{min_amounts}".encode())
     for f in fusion.values():
         digest.update(f["onnx_sha256"].encode())
     model_json = {
@@ -248,6 +280,7 @@ def main() -> int:
             "k": OOD_K,
             "in_scope_accept": OOD_IN_SCOPE_ACCEPT,
             "threshold": threshold,
+            "min_amounts": min_amounts,
             "data": "ood_data.npy",
             "indices": "ood_indices.npy",
             "indptr": "ood_indptr.npy",
@@ -263,6 +296,10 @@ def main() -> int:
             "out_of_scope_threshold": {
                 "rule": "leave_family_out_train",
                 "calibration_rule_would_give": cal_threshold,
+            },
+            "min_amounts_rule": {
+                "max_in_scope_loss": AMOUNT_RULE_MAX_LOSS,
+                "train_in_scope_below": round(amount_loss, 5),
             },
             "fusion_selection": fusion_report,
         },

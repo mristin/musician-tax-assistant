@@ -128,7 +128,11 @@ public sealed class DocumentClassifier(ClassifierModel model)
         var subtype = subtypeHead.Value;
         var similarity = model.Neighbours.Similarity(features.Tfidf, model.Dimension);
         var threshold = model.Spec.OutOfScope.Threshold;
-        var outOfScope = !fromEInvoice && similarity < threshold;
+        // Every in-scope document is about money: a page without a single amount is not
+        // one, however close its words are to the training documents (D41).
+        var amounts = DenseFeatures.AmountCount(features.Text);
+        var minAmounts = model.Spec.OutOfScope.MinAmounts;
+        var outOfScope = !fromEInvoice && (similarity < threshold || amounts < minAmounts);
 
         DirectionResult direction;
         var invoiceLike = subtype is "invoice_incoming" or "invoice_outgoing";
@@ -230,7 +234,13 @@ public sealed class DocumentClassifier(ClassifierModel model)
             Direction = direction,
             Purpose = purpose,
             PrintedVatTreatment = vat,
-            OutOfScope = new OutOfScopeResult(Math.Round(similarity, 6), threshold, outOfScope),
+            OutOfScope = new OutOfScopeResult(
+                Math.Round(similarity, 6),
+                threshold,
+                outOfScope,
+                amounts,
+                minAmounts
+            ),
             FromEInvoice = fromEInvoice,
             Explanations = explanations,
             Review = review,

@@ -13,6 +13,12 @@ rest and scores the held-out family's documents:
   calibration threshold of corpus-v3 and with the leave-family-out threshold of D36
   (from the other train families scored against each other).
 
+With the amount rule (D41) a document is also rejected if it prints fewer amounts than
+the fewest that 99.5 % of the remaining in-scope train documents print ("combined").
+The out-of-scope documents of ``calibration`` (generator ≥ 2.3: tuning kinds that
+``test_unknown`` never uses, D41) are scored by the detector of the full train split,
+per kind.
+
 No validation or test document is scored, so the check can drive decisions as often as
 needed. The text vocabulary is the one of the full train split (a held-out family's own
 words stay in the vector but have no weight), which makes the check slightly pessimistic.
@@ -82,6 +88,7 @@ class FamilyResult:
     correct: int
     rejected: int
     rejected_leave_family_out: int
+    rejected_combined: int
     confusions: dict[str, int]
     threshold: float
     threshold_leave_family_out: float
@@ -96,6 +103,7 @@ class Summary:
     macro_accuracy: float
     rejected: float
     rejected_leave_family_out: float
+    rejected_combined: float
 
 
 def hold_out(
@@ -122,6 +130,7 @@ def hold_out(
         correct=int((pred == truth).sum()),
         rejected=ood.rejected,
         rejected_leave_family_out=ood.rejected_leave_family_out,
+        rejected_combined=ood.rejected_combined,
         confusions=confusions,
         threshold=ood.threshold,
         threshold_leave_family_out=ood.threshold_leave_family_out,
@@ -135,8 +144,20 @@ class OutOfScope:
     documents: int
     rejected: int
     rejected_leave_family_out: int
+    rejected_combined: int
     threshold: float
     threshold_leave_family_out: float
+    min_amounts: int
+
+
+def amounts_of(split: feat.Split) -> npt.NDArray[np.int64]:
+    """Return the words that read as an amount, per document (D41)."""
+    result: npt.NDArray[np.int64] = train_classifier.amount_counts(split, DENSE_NAMES)
+    return result
+
+
+#: Dense feature names of the loaded features (set in ``main``).
+DENSE_NAMES: list[str] = []
 
 
 def out_of_scope(
@@ -171,13 +192,72 @@ def out_of_scope(
     sim = train_classifier.cosine_top_k(
         train.text[held], reference, train_classifier.OOD_K
     )
+    amounts = amounts_of(train)
+    min_amounts = train_classifier.choose_min_amounts(amounts[rest])
     return OutOfScope(
         documents=int(held.sum()),
         rejected=int((sim < threshold).sum()),
         rejected_leave_family_out=int((sim < lfo_threshold).sum()),
+        rejected_combined=int(
+            ((sim < lfo_threshold) | (amounts[held] < min_amounts)).sum()
+        ),
         threshold=threshold,
         threshold_leave_family_out=lfo_threshold,
+        min_amounts=min_amounts,
     )
+
+
+@dataclasses.dataclass(frozen=True)
+class UnknownKind:
+    """Out-of-scope documents of one kind in ``calibration``, scored by the full detector."""
+
+    family: str
+    documents: int
+    rejected_leave_family_out: int
+    rejected_combined: int
+    with_amounts: int
+
+
+def calibration_unknowns(
+    train: feat.Split, calibration: feat.Split
+) -> list[UnknownKind]:
+    """Score the out-of-scope ``calibration`` documents with the detector of all of train."""
+    families = np.array(train.column("family"))
+    classes = np.array(train.column("class"))
+    rest = np.flatnonzero((classes != "unknown") & (families != "xrechnung_cii"))
+    threshold = float(
+        np.quantile(
+            train_classifier.leave_family_out_similarity(train, rest),
+            1 - train_classifier.OOD_IN_SCOPE_ACCEPT,
+            method="lower",
+        )
+    )
+    min_amounts = train_classifier.choose_min_amounts(amounts_of(train)[rest])
+    cal_classes = np.array(calibration.column("class"))
+    cal_families = np.array(calibration.column("family"))
+    rows = np.flatnonzero(cal_classes == "unknown")
+    if len(rows) == 0:
+        return []
+    reference = scipy.sparse.csr_matrix(train.text)
+    sim = train_classifier.cosine_top_k(
+        calibration.text[rows], reference, train_classifier.OOD_K
+    )
+    amounts = amounts_of(calibration)[rows]
+    result = []
+    for family in sorted(set(cal_families[rows])):
+        m = cal_families[rows] == family
+        result.append(
+            UnknownKind(
+                family=str(family),
+                documents=int(m.sum()),
+                rejected_leave_family_out=int((sim[m] < threshold).sum()),
+                rejected_combined=int(
+                    ((sim[m] < threshold) | (amounts[m] < min_amounts)).sum()
+                ),
+                with_amounts=int((amounts[m] > 0).sum()),
+            )
+        )
+    return result
 
 
 def summarize(results: list[FamilyResult]) -> Summary:
@@ -190,6 +270,7 @@ def summarize(results: list[FamilyResult]) -> Summary:
         rejected=sum(r.rejected for r in results) / max(1, documents),
         rejected_leave_family_out=sum(r.rejected_leave_family_out for r in results)
         / max(1, documents),
+        rejected_combined=sum(r.rejected_combined for r in results) / max(1, documents),
     )
 
 
@@ -208,6 +289,7 @@ def main() -> int:
     args = parser.parse_args()
 
     manifest = feat.load_manifest(args.features)
+    DENSE_NAMES[:] = manifest["dense_names"]
     dim = int(manifest["text_dimension"])
     train = feat.load_split(args.features, "train", dim)
     calibration = feat.load_split(args.features, "calibration", dim)
@@ -221,13 +303,14 @@ def main() -> int:
         print(
             f"{r.family:22s} {r.documents:5d} docs  accuracy {r.correct / r.documents:7.2%}"
             f"  rejected {r.rejected / r.documents:7.2%}"
-            f" (leave-family-out threshold {r.rejected_leave_family_out / r.documents:7.2%})"
+            f" (leave-family-out threshold {r.rejected_leave_family_out / r.documents:7.2%},"
+            f" with the amount rule {r.rejected_combined / r.documents:7.2%})"
             f"  confused with {r.confusions}",
             flush=True,
         )
     s = summarize(results)
-    # A class held out entirely stands in for out-of-scope documents (no unknown document
-    # is in train, validation or calibration).
+    # A class held out entirely stands in for out-of-scope documents that resemble the
+    # business documents (the unknown documents of calibration, D41, are scored below).
     novel = {}
     classes = np.array(train.column("class"))
     for cls in NOVEL_CLASSES:
@@ -235,7 +318,8 @@ def main() -> int:
         novel[cls] = o
         print(
             f"class {cls:22s} held out: rejected {o.rejected / o.documents:7.2%}"
-            f" (leave-family-out threshold {o.rejected_leave_family_out / o.documents:7.2%})",
+            f" (leave-family-out threshold {o.rejected_leave_family_out / o.documents:7.2%},"
+            f" with the amount rule {o.rejected_combined / o.documents:7.2%})",
             flush=True,
         )
     print(
@@ -244,10 +328,27 @@ def main() -> int:
         " (leave-family-out threshold "
         f"{np.mean([o.rejected_leave_family_out / o.documents for o in novel.values()]):.2%})"
     )
+    unknowns = calibration_unknowns(train, calibration)
+    for u in unknowns:
+        print(
+            f"calibration {u.family:24s} {u.documents:4d} docs ({u.with_amounts} with amounts):"
+            f" rejected {u.rejected_leave_family_out / u.documents:7.2%},"
+            f" with the amount rule {u.rejected_combined / u.documents:7.2%}"
+        )
+    if unknowns:
+        n = sum(u.documents for u in unknowns)
+        print(
+            f"calibration unknowns: {n} documents, rejected "
+            f"{sum(u.rejected_leave_family_out for u in unknowns) / n:.2%}, with the amount rule "
+            f"{sum(u.rejected_combined for u in unknowns) / n:.2%} (macro over kinds "
+            f"{np.mean([u.rejected_leave_family_out / u.documents for u in unknowns]):.2%} → "
+            f"{np.mean([u.rejected_combined / u.documents for u in unknowns]):.2%})"
+        )
     print(
         f"\nheld-out families: {len(results)}, {s.documents} documents; "
         f"class accuracy {s.accuracy:.2%} (macro over families {s.macro_accuracy:.2%}); "
-        f"rejected as out of scope {s.rejected:.2%} (leave-family-out threshold {s.rejected_leave_family_out:.2%})"
+        f"rejected as out of scope {s.rejected:.2%} (leave-family-out threshold {s.rejected_leave_family_out:.2%}, "
+        f"with the amount rule {s.rejected_combined:.2%})"
     )
     if args.json is not None:
         args.json.write_text(
@@ -258,6 +359,7 @@ def main() -> int:
                     "novel_classes": {
                         k: dataclasses.asdict(v) for k, v in novel.items()
                     },
+                    "calibration_unknowns": [dataclasses.asdict(u) for u in unknowns],
                 },
                 indent=2,
             )
