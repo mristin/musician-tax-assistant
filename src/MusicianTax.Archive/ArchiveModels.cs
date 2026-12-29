@@ -176,8 +176,7 @@ public sealed class ArchiveModels : IDisposable
     public static UserProfile? Profile(ArchiveStore store)
     {
         ArgumentNullException.ThrowIfNull(store);
-        var file = Path.Combine(store.Root, ArchiveStore.ProfileFile);
-        return File.Exists(file) ? Json.Read<UserProfile>(file) : null;
+        return ProfileEditing.Read(store.Root);
     }
 
     /// <summary>The service for <paramref name="store"/> with these models and the archive's profile.</summary>

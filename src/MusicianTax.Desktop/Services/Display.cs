@@ -278,6 +278,8 @@ public static class Display
             "backup" => T.ActionBackup,
             "restored" => T.ActionRestored,
             "migrated" => T.ActionMigrated,
+            "profile_saved" => T.ActionProfileSaved,
+            "profile_applied" => T.ActionProfileApplied,
             _ => action.Replace('_', ' '),
         };
 }

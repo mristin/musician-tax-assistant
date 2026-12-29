@@ -45,12 +45,13 @@ MusicianTax.Reconciliation  Fellegi–Sunter pair models, blocking, grouping of 
 MusicianTax.Uncertainty   isotonic calibration, split conformal sets, review risk (§7.9)
 MusicianTax.Archive       application core: SQLite store with migrations and audit log, add
                           pipeline, corrections, class decisions, file names, CSV/XLSX
-                          export, backup and verified restore (§7.10); model loading (ArchiveModels), archive
+                          export, backup and verified restore (§7.10), the user profile
+                          (ProfileEditing, D44); model loading (ArchiveModels), archive
                           reconciliation and draft input (ArchivePayments)
 MusicianTax.Tax           tax mapping and pure draft builder (§7.11)
 MusicianTax.Desktop       Avalonia desktop application (MVVM, CommunityToolkit.Mvvm): archive,
                           import, review queue with page view, payments, tax draft, audit
-                          log, export, backup and restore; executable `mtax-desktop`
+                          log, profile, export, backup and restore; executable `mtax-desktop`
 MusicianTax.Evaluation    matching of words to tokens, CER/WER, box recall, field accuracy,
                           strata, reports; classification metrics, bootstrap, AUROC;
                           extraction metrics (field values, states, cells, exact rows);
@@ -60,7 +61,7 @@ MusicianTax.Cli           `mtax synth generate|validate|report|fixtures|compare`
                           `mtax classify file|eval|check`, `mtax extract export|file|eval|check`,
                           `mtax check file|eval`, `mtax template fingerprint|eval`,
                           `mtax reconcile train|eval`, `mtax calibrate fit|eval`,
-                          `mtax archive init|add|list|show|correct|set-class|export|backup|restore|audit`,
+                          `mtax archive init|add|list|show|correct|lines|set-class|export|backup|restore|profile|audit`,
                           `mtax tax draft|eval`, `mtax schema export`
 ```
 
@@ -181,6 +182,12 @@ over its lines' purposes and rates.
 fields are extracted again for the class, with the classifier's subtype and direction if
 it is the classifier's own best class, else the direction every subtype of the class has
 (unknown for invoices). The document stays unreviewed; the change is audited.
+`SaveProfile` (D44) checks the profile with `ProfileEditing.Check` (errors block, warnings
+do not; entries normalized), writes `profile.json` by renaming a temporary file, audits
+`profile_saved` and keeps the new profile for every later call; then it classifies every
+unreviewed, in-scope document again and stores the new classification, direction, risk
+and named copy where the class stays and subtype, direction or review reasons change
+(`profile_applied`).
 `ArchiveModels` loads classifier, extractor, calibration (dropped when fitted for other
 versions), reconciler and OCR for the CLI and the desktop application alike.
 `ArchivePayments.Reconcile` runs the reconciler over every evidence document and statement
@@ -193,8 +200,11 @@ desktop application by default).
 
 - `MainWindowViewModel` owns the open `ArchiveSession` (store + `ArchiveService`, every
   call on a worker thread, one at a time) and implements `IWorkspace` for the pages:
-  `ReviewViewModel`, `PaymentsViewModel`, `TaxDraftViewModel`, `AuditViewModel`. Views are
-  AXAML with compiled bindings; file dialogs sit behind `IDialogService`.
+  `ReviewViewModel`, `PaymentsViewModel`, `TaxDraftViewModel`, `AuditViewModel`,
+  `ProfileViewModel` (loaded from `ArchiveService.Profile` when an archive is opened;
+  checked by `ProfileEditing.Check` on every edit; *Save* calls `SaveProfile`, then every
+  page is read again). Views are AXAML with compiled bindings; file dialogs sit behind
+  `IDialogService`.
 - Models load once, in the background, through `ModelSource`; `DesktopOptions` finds
   `models/` and the tax mapping above the application folder or the working directory.
 - The review queue orders unreviewed documents by risk. The selected document's pages are

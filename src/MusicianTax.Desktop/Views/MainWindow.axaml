@@ -208,6 +208,9 @@
           <TabItem Header="{l:Tr TabAudit}">
             <views:AuditView DataContext="{Binding Audit}" />
           </TabItem>
+          <TabItem Name="ProfileTab" Header="{l:Tr TabProfile}">
+            <views:ProfileView DataContext="{Binding Profile}" />
+          </TabItem>
         </TabControl>
       </Panel>
     </DockPanel>

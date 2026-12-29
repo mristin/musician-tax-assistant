@@ -39,6 +39,12 @@ public sealed class ArchiveService(
     private readonly DocumentClassifier _classifier = new(classifierModel);
     private readonly DocumentExtractor _extractor = new(extractorModel);
 
+    /// <summary>The user profile: the archive's when the service was made, then the one last saved.</summary>
+    private UserProfile? _profile = profile;
+
+    /// <summary>The user profile the service uses, or null.</summary>
+    public UserProfile? Profile => _profile;
+
     private static string Text(object o) => Encoding.UTF8.GetString(Json.ToBytes(o));
 
     private static string Quote(string s) => JsonSerializer.Serialize(s);
@@ -65,17 +71,17 @@ public sealed class ArchiveService(
         }
 
         var doc = Ingestor.Ingest(bytes, ingestion);
-        var classification = _classifier.Classify(doc, profile);
+        var classification = _classifier.Classify(doc, _profile);
         var cls = classification.FromEInvoice ? "invoice" : classification.ClassHead.Value;
         var fingerprint = Fingerprints.Of(doc);
         var template = MatchTemplate(fingerprint);
         var extraction = template is null
-            ? _extractor.Extract(doc, cls, profile, subtype: classification.Subtype.Value)
+            ? _extractor.Extract(doc, cls, _profile, subtype: classification.Subtype.Value)
             : TemplateLearner.Extract(
                 _extractor,
                 doc,
                 cls,
-                profile,
+                _profile,
                 template,
                 TemplatePolicy.Adaptive,
                 classification.Subtype.Value
@@ -236,7 +242,7 @@ public sealed class ArchiveService(
             row.ClassificationJson,
             Json.Compact
         );
-        var graph = GraphBuilder.Build(doc, profile, cls, stored?.Subtype.Value);
+        var graph = GraphBuilder.Build(doc, _profile, cls, stored?.Subtype.Value);
         var fields = row.Fields;
         var details = new List<string>();
         foreach (var (field, text) in changes)
@@ -348,7 +354,7 @@ public sealed class ArchiveService(
             var extraction = _extractor.Extract(
                 doc,
                 cls,
-                profile,
+                _profile,
                 subtype: same ? c.Subtype.Value : null
             );
             var checks = ConstraintChecker.Check(extraction);
@@ -385,6 +391,89 @@ public sealed class ArchiveService(
 
     /// <summary>Confirms a document without changes (it still teaches its template).</summary>
     public DocumentRow Confirm(long id) => Correct(id, []);
+
+    /// <summary>
+    /// Saves the user profile (D44): checks it (an error throws an
+    /// <see cref="ArgumentException"/> and changes nothing), writes <c>profile.json</c>
+    /// (normalized, by renaming a temporary file over the old one), audits
+    /// <c>profile_saved</c> with the profile before and after, and uses the new profile from
+    /// now on. Then every unreviewed document is classified again with it; where the
+    /// classifier keeps the stored class but decides another subtype, direction or set of
+    /// review reasons, the new classification is stored (fields stay as they are), the risk
+    /// and the named copy follow, and the change is audited as <c>profile_applied</c>.
+    /// Reviewed documents, and documents whose class the classifier would no longer choose
+    /// (out of scope, or set by the user), are never changed.
+    /// </summary>
+    public ProfileSaveResult SaveProfile(UserProfile input)
+    {
+        var check = ProfileEditing.Check(input);
+        if (check.Errors.Count > 0)
+        {
+            throw new ArgumentException(
+                string.Join("; ", check.Errors.Select(e => e.Message)) + "."
+            );
+        }
+
+        // Compact JSON: one line in the audit log.
+        static string Compact(UserProfile p) => JsonSerializer.Serialize(p, Json.Compact);
+        var before = _profile is null ? "null" : Compact(_profile);
+        ProfileEditing.Write(store.Root, check.Profile);
+        _profile = check.Profile;
+        store.Audit(
+            null,
+            "profile_saved",
+            $"{{\"before\":{before},\"after\":{Compact(check.Profile)},\"warnings\":[{string.Join(",", check.Warnings.Select(w => Quote(w.Message)))}]}}"
+        );
+
+        var redecided = new List<long>();
+        foreach (var row in store.Documents().Where(d => !d.Reviewed && d.Class != "unknown"))
+        {
+            var doc = JsonSerializer.Deserialize<IngestedDocument>(row.IngestedJson, Json.Compact)!;
+            var c = _classifier.Classify(doc, _profile);
+            var cls = c.FromEInvoice ? "invoice" : c.ClassHead.Value;
+            var old = JsonSerializer.Deserialize<DocumentClassification>(
+                row.ClassificationJson,
+                Json.Compact
+            )!;
+            if (
+                cls != row.Class
+                || c.OutOfScope.IsOutOfScope
+                || (
+                    c.Subtype.Value == old.Subtype.Value
+                    && c.Direction.Value == row.Direction
+                    && c.Review.SequenceEqual(old.Review, StringComparer.Ordinal)
+                )
+            )
+            {
+                continue;
+            }
+
+            var extraction = JsonSerializer.Deserialize<DocumentExtraction>(
+                row.ExtractionJson,
+                Json.Compact
+            )!;
+            var checks = JsonSerializer.Deserialize<ConstraintReport>(
+                row.ConstraintsJson,
+                Json.Compact
+            )!;
+            var updated = row with
+            {
+                ClassificationJson = Text(c),
+                ClassifierVersion = classifierModel.Spec.ModelVersion,
+                Direction = c.Direction.Value,
+                Risk = Risk(c, extraction, checks),
+            };
+            updated = updated with { NamedPath = Name(updated, row.NamedPath) };
+            store.Update(
+                updated,
+                "profile_applied",
+                $"{{\"before\":{{\"subtype\":{Quote(old.Subtype.Value)},\"direction\":{Quote(row.Direction)}}},\"after\":{{\"subtype\":{Quote(c.Subtype.Value)},\"direction\":{Quote(c.Direction.Value)}}}}}"
+            );
+            redecided.Add(row.Id);
+        }
+
+        return new ProfileSaveResult(check.Profile, check.Warnings, redecided);
+    }
 
     public static readonly IReadOnlyList<string> ExportHeader =
     [

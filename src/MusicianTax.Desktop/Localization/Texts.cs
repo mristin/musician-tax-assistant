@@ -376,6 +376,77 @@ public sealed class Texts
     /// <summary>Correct the marked lines before confirming.</summary>
     public string LineErrorsBlock { get; init; } = "";
 
+    // User profile (S30)
+
+    /// <summary>Profile</summary>
+    public string TabProfile { get; init; } = "";
+
+    /// <summary>Your profile</summary>
+    public string ProfileTitle { get; init; } = "";
+
+    /// <summary>Your names, IBANs, VAT IDs and tax numbers tell income from expenses: an invoice that names you as its issuer is income. The profile is kept in the archive folder (profile.json) and stays on this computer.</summary>
+    public string ProfileHint { get; init; } = "";
+
+    /// <summary>Saving decides income or expense again for the documents not yet reviewed; reviewed documents stay as you confirmed them.</summary>
+    public string ProfileApplyHint { get; init; } = "";
+
+    /// <summary>This archive has no profile yet. Enter your details and save to create one.</summary>
+    public string ProfileMissing { get; init; } = "";
+
+    /// <summary>One entry per line.</summary>
+    public string ProfileOnePerLine { get; init; } = "";
+
+    /// <summary>Names (your name, trading or band names, as printed)</summary>
+    public string ProfileNames { get; init; } = "";
+
+    /// <summary>IBANs of your accounts</summary>
+    public string ProfileIbans { get; init; } = "";
+
+    /// <summary>VAT IDs (USt‑IdNr.)</summary>
+    public string ProfileVatIds { get; init; } = "";
+
+    /// <summary>Tax numbers (Steuernummer)</summary>
+    public string ProfileTaxNumbers { get; init; } = "";
+
+    /// <summary>Save profile</summary>
+    public string ProfileSave { get; init; } = "";
+
+    /// <summary>Changes not saved yet.</summary>
+    public string ProfileUnsaved { get; init; } = "";
+
+    /// <summary>Not a name (no letter): {0}</summary>
+    public string ProfileErrorName { get; init; } = "";
+
+    /// <summary>Not a valid IBAN (check digits, length or characters): {0}</summary>
+    public string ProfileErrorIban { get; init; } = "";
+
+    /// <summary>Not a valid VAT ID (USt‑IdNr.); a German one is DE and 9 digits: {0}</summary>
+    public string ProfileErrorVatId { get; init; } = "";
+
+    /// <summary>Not a valid tax number (Steuernummer); only digits, spaces, / and -: {0}</summary>
+    public string ProfileErrorTaxNumber { get; init; } = "";
+
+    /// <summary>Correct the marked entries to save the profile.</summary>
+    public string ProfileErrorsBlock { get; init; } = "";
+
+    /// <summary>The profile is empty: invoices cannot be told apart as income or expenses.</summary>
+    public string ProfileWarningEmpty { get; init; } = "";
+
+    /// <summary>No name: an invoice is recognised as yours only by an IBAN, a VAT ID or a tax number.</summary>
+    public string ProfileWarningNoName { get; init; } = "";
+
+    /// <summary>Entered twice, saved once: {0}</summary>
+    public string ProfileWarningDuplicate { get; init; } = "";
+
+    /// <summary>A tax number (Steuernummer) usually has 10 to 13 digits: {0}</summary>
+    public string ProfileWarningTaxNumberDigits { get; init; } = "";
+
+    /// <summary>Profile saved. Unreviewed documents decided again: {0}</summary>
+    public string ProfileSaved { get; init; } = "";
+
+    /// <summary>Saving the profile…</summary>
+    public string BusySavingProfile { get; init; } = "";
+
     // Field states
 
     /// <summary>ambiguous: {0}</summary>
@@ -906,4 +977,10 @@ public sealed class Texts
 
     /// <summary>database updated</summary>
     public string ActionMigrated { get; init; } = "";
+
+    /// <summary>profile saved</summary>
+    public string ActionProfileSaved { get; init; } = "";
+
+    /// <summary>decided again with the profile</summary>
+    public string ActionProfileApplied { get; init; } = "";
 }

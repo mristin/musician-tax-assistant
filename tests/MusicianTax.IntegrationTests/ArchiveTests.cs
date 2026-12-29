@@ -94,6 +94,81 @@ public sealed class ArchiveTests : IDisposable
     }
 
     [Fact]
+    public void A_saved_profile_decides_unreviewed_invoices_again()
+    {
+        var fixture = Path.Combine(Root, "tests", "fixtures", "synthetic");
+        string Pdf(string id) => Path.Combine(fixture, "pdf", id + ".pdf");
+        using var classifier = ClassifierModel.Load(
+            Path.Combine(Root, "models", "doc-classifier"),
+            useFusion: true
+        );
+        using var extractor = ExtractorModel.Load(Path.Combine(Root, "models", "field-extractor"));
+        using var store = ArchiveStore.Open(Path.Combine(_dir, "profile"));
+        var service = new ArchiveService(
+            store,
+            classifier,
+            extractor,
+            null,
+            new IngestionOptions(),
+            ProfileEditing.Read(store.Root)
+        );
+        Assert.Null(service.Profile);
+        // Imported without a profile: an outgoing and an incoming invoice, and a third
+        // invoice that is confirmed before the profile is saved.
+        var outgoing = service
+            .Add(File.ReadAllBytes(Pdf("doc_dv318kjvyaqbr357cez1")), "out.pdf")
+            .Document;
+        var incoming = service
+            .Add(File.ReadAllBytes(Pdf("doc_g4wzn9ggsbr7y0zbwre5")), "in.pdf")
+            .Document;
+        Assert.Equal(DocumentClassifier.Unknown, outgoing.Direction);
+        Assert.Contains("no_profile", outgoing.ClassificationJson, StringComparison.Ordinal);
+        var reviewed = service.Confirm(
+            service
+                .Add(File.ReadAllBytes(Pdf("doc_6d8xtcjje72vqf75gtxx")), "credit.pdf")
+                .Document.Id
+        );
+
+        // A profile with an error is refused and changes nothing.
+        Assert.Throws<ArgumentException>(() =>
+            service.SaveProfile(new UserProfile { Names = ["Felix"], Ibans = ["DE00 1234"] })
+        );
+        Assert.False(File.Exists(Path.Combine(store.Root, ArchiveStore.ProfileFile)));
+        Assert.Null(service.Profile);
+
+        var musician = DatasetLabels.Load(fixture).ProfilesByWorld["wld_dt4wnmjy6dch6x2jbh85"];
+        var result = service.SaveProfile(musician with { Names = [.. musician.Names, ""] });
+        Assert.Equal(musician.Names, result.Profile.Names);
+        Assert.Equal(musician.Names, ProfileEditing.Read(store.Root)!.Names);
+        Assert.Same(result.Profile, service.Profile);
+        // One audit entry without a document, on one line, with the profile before and after.
+        var saved = Assert.Single(store.AuditLog(), e => e.Action == "profile_saved");
+        Assert.Null(saved.DocumentId);
+        Assert.StartsWith(
+            "{\"before\":null,\"after\":{",
+            saved.DetailJson,
+            StringComparison.Ordinal
+        );
+        Assert.DoesNotContain('\n', saved.DetailJson);
+
+        // The unreviewed invoices are decided again; the reviewed document is not touched.
+        Assert.Contains(outgoing.Id, result.Redecided);
+        Assert.DoesNotContain(reviewed.Id, result.Redecided);
+        var now = store.Document(outgoing.Id)!;
+        Assert.Equal("income", now.Direction);
+        Assert.DoesNotContain("no_profile", now.ClassificationJson, StringComparison.Ordinal);
+        Assert.Equal(outgoing.FieldsJson, now.FieldsJson);
+        Assert.Contains("Einnahme", now.NamedPath, StringComparison.Ordinal);
+        Assert.True(File.Exists(store.FullPath(now.NamedPath!)));
+        Assert.Contains(store.AuditLog(outgoing.Id), e => e.Action == "profile_applied");
+        Assert.Equal("expense", store.Document(incoming.Id)!.Direction);
+        Assert.Equal(reviewed.ClassificationJson, store.Document(reviewed.Id)!.ClassificationJson);
+
+        // Saving the same profile again changes no document.
+        Assert.Empty(service.SaveProfile(result.Profile).Redecided);
+    }
+
+    [Fact]
     public void Line_items_are_corrected_audited_and_counted_in_the_draft()
     {
         var fixture = Path.Combine(Root, "tests", "fixtures", "synthetic");

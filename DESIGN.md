@@ -1477,7 +1477,7 @@ transaction.
 <archive>/archive.db    SQLite: foreign keys on, WAL, PRAGMA user_version = schema version
 <archive>/originals/    files as added, named <sha256><ext>; never changed
 <archive>/named/        derived copies with readable names (§7.10.3)
-<archive>/profile.json  optional user profile (names, IBANs, VAT IDs) for direction
+<archive>/profile.json  optional user profile (names, IBANs, VAT IDs, tax numbers) for direction
 ```
 
 Tables: `documents` (one per original; JSON of every stage's versioned record, current
@@ -1527,6 +1527,19 @@ VAT the lines carry at their rates ≠ the document's VAT. An optional purpose p
 stored in `documents.line_purposes_json` (migration 0002; NULL until lines are saved,
 reset when a new class reads the lines again).
 
+The user profile (D44): `mtax archive profile <dir> [--name <n>]… [--iban <i>]… [--vat-id
+<v>]… [--tax-number <t>]…` and the desktop *Profile* tab call `ArchiveService.SaveProfile`.
+Errors block saving (a name without a letter, an IBAN with wrong check digits, a VAT ID
+that is not a country code and 2–12 letters or digits — a German one `DE` and 9 digits
+with a valid check digit —, a tax number with anything but digits, spaces, `/` and `-`);
+warnings do not (empty profile, no name, an entry twice, a tax number without 10–13
+digits). Entries are normalized (NFC, single spaces, IBANs in groups of four, VAT IDs
+compact). `profile.json` is replaced by renaming a temporary file; `profile_saved` is
+audited with before and after. Every unreviewed, in-scope document is then classified again
+with the new profile; where the class stays and subtype, direction or review reasons
+change, the classification, direction, risk and named copy are updated and audited
+(`profile_applied`); fields and reviewed documents are not touched.
+
 #### 7.10.6 Backup and restore
 
 `backup` writes a zip with a consistent copy of the database (SQLite online backup), the
@@ -1547,7 +1560,7 @@ never a part; on any failure the staging folder is deleted. Refusals are a
 
 #### 7.10.7 CLI
 
-`mtax archive init | add | list [--by-risk] | show | correct | lines | set-class | export | backup | restore | audit`.
+`mtax archive init | add | list [--by-risk] | show | correct | lines | set-class | export | backup | restore | profile | audit`.
 
 #### 7.10.8 Desktop application
 
@@ -1555,7 +1568,7 @@ Date: 2026-12-28 (D34). Avalonia with CommunityToolkit.Mvvm; views and view mode
 on `ArchiveService`. Open or create an archive (a folder), import files, a review queue by
 risk with the page and its marked values next to the editable fields, the class decision
 for documents flagged out of scope, the line items (edit, add, delete, a purpose per
-line, warnings when they do not add up; D43), payments from reconciliation, the tax draft (reviewed
+line, warnings when they do not add up; D43), the user profile (D44), payments from reconciliation, the tax draft (reviewed
 documents, dated by payments, marked as a draft), the audit log, export, backup and
 restore from a backup (§7.10.6; the open archive is closed before it is replaced and
 opened again if the restore fails). `mtax-desktop [--models <dir>] [--mapping <file>] [--no-ocr] [<archive>]`.

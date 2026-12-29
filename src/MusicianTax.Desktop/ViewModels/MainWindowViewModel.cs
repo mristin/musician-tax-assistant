@@ -10,7 +10,7 @@ namespace MusicianTax.Desktop.ViewModels;
 
 /// <summary>
 /// The main window: open or create an archive, import documents, review, payments, tax
-/// draft, audit log, export, backup and restore. Everything runs on this computer; nothing is sent
+/// draft, audit log, the user profile, export, backup and restore. Everything runs on this computer; nothing is sent
 /// anywhere. Every text follows the interface language (<see cref="Localizer"/>), which the
 /// user chooses at the first start and can change in the toolbar at any time.
 /// </summary>
@@ -87,6 +87,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IWorkspace, IDi
         Payments = new PaymentsViewModel(this);
         TaxDraft = new TaxDraftViewModel(this, mapping);
         Audit = new AuditViewModel();
+        Profile = new ProfileViewModel(this);
     }
 
     /// <summary>The interface languages for the toolbar and the chooser.</summary>
@@ -176,6 +177,7 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IWorkspace, IDi
         Payments.Relocalize();
         TaxDraft.Relocalize();
         Audit.Relocalize();
+        Profile.Relocalize();
     }
 
     /// <summary>The status line.</summary>
@@ -190,6 +192,11 @@ public sealed partial class MainWindowViewModel : ViewModelBase, IWorkspace, IDi
     public TaxDraftViewModel TaxDraft { get; }
 
     public AuditViewModel Audit { get; }
+
+    public ProfileViewModel Profile { get; }
+
+    /// <summary>A newly opened archive shows its own profile; none without an archive.</summary>
+    partial void OnSessionChanged(ArchiveSession? value) => Profile.Load(value?.Service.Profile);
 
     public string ModelsText =>
         _modelPaths is { } m

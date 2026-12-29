@@ -20,7 +20,9 @@ are rendered by `dev/screenshots` (see [Screenshots](#screenshots)).*
   comes from the PDF's text layer, from offline OCR (PaddleOCR through ONNX Runtime) for
   scans, or from the e-invoice's XML.
 - **Classify** each document (class, subtype, purpose, income or expense) and flag
-  documents that look like no tax document at all.
+  documents that look like no tax document at all. Your profile (names, IBANs, VAT IDs,
+  tax numbers), edited on the *Profile* tab, tells income from expenses; saving it decides
+  the documents not yet reviewed again.
 - **Extract** header fields (numbers, dates, parties, tax IDs, IBANs, totals), line items,
   VAT rows and bank statement lines. Every value has a state (present, absent, ambiguous,
   illegible) and points to the words it came from.
@@ -87,6 +89,8 @@ qualified person has reviewed it.
 | **Review.** The riskiest document: its dates have two readings each; the reasons for review are listed above the fields. | **Payments.** Documents matched with statement lines; documents without a payment and transfers without a document. |
 | ![The tax draft, marked as a draft not for filing](docs/images/tax-draft.png) | ![The audit log](docs/images/audit-log.png) |
 | **Tax draft.** EÜR positions and VAT from reviewed documents, with what was left out and why. | **Audit log.** Every import, class decision and correction. |
+| ![The profile: names, IBANs, VAT IDs and tax numbers](docs/images/profile.png) | |
+| **Profile.** Your names, IBANs, VAT IDs and tax numbers tell income from expenses; checked as you type. | |
 
 The same in German (*Deutsch*), and the language chooser of the first start:
 
@@ -158,11 +162,17 @@ dotnet run --project src/MusicianTax.Desktop -c Release
 ```
 
 Choose *Open or create archive…* and pick an empty folder (a new archive) or an existing
-archive, then *Import documents…*. To tell income from expenses, put a `profile.json` with
-your names, IBANs and tax IDs into the archive folder (schema
-`schemas/profile.schema.json`). The application finds `models/` and
-`mappings/de/euer-2026.json` next to itself (a package; in a macOS bundle under
-`Contents/Resources`) or above its own folder or the working directory. Options:
+archive, then *Import documents…*. To tell income from expenses, enter your names, IBANs,
+VAT IDs (USt‑IdNr.) and tax numbers (Steuernummer) on the *Profile* tab (one per line) and
+save: entries that are not valid (an IBAN with wrong check digits, a German VAT ID with a
+wrong check digit) block saving, doubts (no name, an entry twice, an unusual tax number)
+are shown as warnings. Saving writes `profile.json` into the archive folder (schema
+`schemas/profile.schema.json`), logs the change, and decides income or expense again for
+every document not yet reviewed; reviewed documents stay as you confirmed them.
+
+The application finds `models/` and `mappings/de/euer-2026.json` next to itself (a
+package; in a macOS bundle under `Contents/Resources`) or above its own folder or the
+working directory. Options:
 
 ```text
 mtax-desktop [--models <dir>] [--mapping <file>] [--no-ocr] [<archive folder>]
@@ -196,6 +206,7 @@ mtax archive list ~/Steuer/Archiv-2026 --by-risk
 mtax archive correct ~/Steuer/Archiv-2026 3 --set gross_total="105,00 €"
 mtax archive set-class ~/Steuer/Archiv-2026 7 bank_statement
 mtax archive lines ~/Steuer/Archiv-2026 5 --edit 2:line_total="12,50" --edit 3:purpose=private --delete 4
+mtax archive profile ~/Steuer/Archiv-2026 --name "Felix Haas" --name "Felix Haas Trio" --iban "DE89 3704 0044 0532 0130 00"
 mtax archive export ~/Steuer/Archiv-2026 documents.xlsx
 mtax archive backup ~/Steuer/Archiv-2026 backup.zip
 mtax archive restore backup.zip ~/Steuer/Archiv-2026-restored

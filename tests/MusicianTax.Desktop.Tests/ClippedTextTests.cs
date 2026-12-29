@@ -15,7 +15,8 @@ namespace MusicianTax.Desktop.Tests;
 /// <summary>
 /// No text is cut off, in any interface language, at the default and at the smallest window
 /// size: every page, the first-start language chooser, the opened drop-downs, the line
-/// items of a document with doubts and an error, and the question before a restore. A text that
+/// items of a document with doubts and an error, the profile page with errors and warnings,
+/// and the question before a restore. A text that
 /// must stay in a fixed width is shortened with an ellipsis and shows in full in a tooltip.
 /// Set <c>MTAX_CLIP_REPORT</c> to a file to list every finding (also the allowed ones), and
 /// <c>MTAX_CLIP_SHOTS</c> to a folder to save the window and the drop-downs per language
@@ -181,13 +182,35 @@ public sealed class ClippedTextTests(ITestOutputHelper output)
                     continue;
                 }
 
-                for (var tab = 0; tab < 4; tab++)
+                for (var tab = 0; tab < 5; tab++)
                 {
                     main.SelectedTab = tab;
                     Ui.Settle();
                     Collect(window, $"{where} tab{tab}", report, failures);
                     Shoot(window, shots, $"tab{tab}-{language.Code}-{width}");
                 }
+
+                // The profile page with the note for a missing profile, an error in every
+                // list and warnings (S30), at the top and scrolled to the buttons; then undone.
+                var stored = main.Session!.Service.Profile;
+                main.Profile.Load(null);
+                main.Profile.Names = "1234";
+                main.Profile.Ibans = "DE00 1234 5678";
+                main.Profile.VatIds = "DE123";
+                main.Profile.TaxNumbers = "21/815/0815O\n12/345\n12/345";
+                main.SelectedTab = 4;
+                Ui.Settle();
+                Collect(window, $"{where} profile", report, failures);
+                Shoot(window, shots, $"profile-{language.Code}-{width}");
+                window
+                    .GetVisualDescendants()
+                    .OfType<Button>()
+                    .Single(b => b.Name == "ProfileSaveButton")
+                    .BringIntoView();
+                Ui.Settle();
+                Collect(window, $"{where} profile end", report, failures);
+                Shoot(window, shots, $"profile-end-{language.Code}-{width}");
+                main.Profile.Load(stored);
 
                 main.SelectedTab = 0;
                 // Every document: its title, summary (class and subtype), reasons and fields.

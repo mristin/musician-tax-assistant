@@ -260,7 +260,7 @@ Missing app features (noted as still open under S13):
       files is never used; on failure nothing changes (D42). The open archive is closed
       before it is replaced and the restored one opened. `mtax archive restore <zip>
       <dir> [--replace]`. Backups now include `profile.json`. 21 new texts in all 14
-      languages (docs/translations/s28-restore.md, not yet reviewed); tests: RestoreTests
+      languages (docs/translations/s28-restore.md, reviewed in s28-review.md); tests: RestoreTests
       (round trip, foreign, damaged, newer version, safety copy, failure after unpacking),
       RestoreFlowTests (desktop), the confirmation in ClippedTextTests.
 - [x] **S29. Edit line items** (invoice positions) in the desktop app.
@@ -276,10 +276,27 @@ Missing app features (noted as still open under S13):
       document's totals (a mixed receipt is no longer left out once its lines have
       purposes; private lines are left out with a warning) (D43). `mtax archive lines <dir>
       <id> [--edit n:col=value] [--add col=value;…] [--delete n]`. 23 new texts in all 14
-      languages (docs/translations/s29-line-items.md, not yet reviewed); tests:
+      languages (docs/translations/s29-line-items.md, reviewed in s29-review.md); tests:
       LineItemTests (unit), the archive integration test, LineItemFlowTests (desktop), the
       line section in ClippedTextTests.
-- [ ] **S30. Profile editor** in the desktop app.
+- [x] **S30. Profile editor** in the desktop app.
+      Result: a *Profile* tab: one card per list of `profile.json` (names, IBANs, VAT IDs,
+      tax numbers; one entry per line), checked on every edit: errors block *Save profile*
+      (a name without a letter, an IBAN with wrong check digits, a VAT ID that is not one,
+      a German one with a wrong check digit, a tax number with letters), warnings do not
+      (empty profile, no name, an entry twice, a tax number without 10–13 digits); *Undo
+      edits*; without a profile the page says so and creates one. `ArchiveService.SaveProfile`
+      normalizes and writes the file (renamed over the old one), audits `profile_saved`
+      (before/after), uses the new profile at once and classifies every unreviewed, in-scope
+      document again: where the class stays and subtype, direction or review reasons change,
+      classification, direction, risk and named copy follow (`profile_applied`); fields and
+      reviewed documents stay (D44). Every page is refreshed after saving. `mtax archive
+      profile <dir> [--name …] [--iban …] [--vat-id …] [--tax-number …]`. The profile model
+      itself is unchanged (no Kleinunternehmer status or business shares: nothing reads them
+      yet). 25 new texts in all 14 languages (docs/translations/s30-profile.md, reviewed
+      in s30-review.md); tests: ProfileTests (unit), the archive integration test, ProfileFlowTests
+      (desktop), the profile page in ClippedTextTests; README screenshots rendered again
+      (the new tab) with a new `profile.png`.
 
 Found while doing S24–S27 (asked on 2026-12-29; each committed and pushed when done):
 

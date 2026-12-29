@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Headless;
 using Avalonia.Threading;
+using MusicianTax.Archive;
 using MusicianTax.Desktop;
 using MusicianTax.Desktop.Localization;
 using MusicianTax.Desktop.Services;
@@ -226,7 +227,8 @@ internal static class Program
         // The fictional musician of the world, so that income and expenses are told apart.
         Directory.CreateDirectory(archive);
         var labels = DatasetLabels.Load(fixture);
-        var profile = labels.ProfilesByWorld[World];
+        // Normalized as the profile page saves it (IBANs in groups of four).
+        var profile = ProfileEditing.Check(labels.ProfilesByWorld[World]).Profile;
         File.WriteAllBytes(Path.Combine(archive, "profile.json"), Json.ToBytes(profile));
         await main.OpenArchiveCommand.ExecuteAsync(null);
 
@@ -279,6 +281,9 @@ internal static class Program
         Capture(window, outDir, "tax-draft");
         main.SelectedTab = 3;
         Capture(window, outDir, "audit-log");
+        // The profile of the fictional musician, as saved (S30).
+        main.SelectedTab = 4;
+        Capture(window, outDir, "profile");
         window.Close();
     }
 }

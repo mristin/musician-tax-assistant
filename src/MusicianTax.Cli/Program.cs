@@ -77,6 +77,10 @@ public static class Program
           mtax archive restore <file.zip> <new or empty dir> [--replace]
                                                verify a backup, then restore it; --replace takes the place
                                                of an archive, which is kept as <dir>.before-restore-<time>
+          mtax archive profile <dir> [--name <n>]… [--iban <i>]… [--vat-id <v>]… [--tax-number <t>]…
+                                               print the user profile, or replace the lists given (an empty
+                                               value empties one), check and save it, decide unreviewed
+                                               documents again
           mtax archive audit <dir>             print the audit log
           mtax tax draft <archive> [--mapping <file>] [--include-unreviewed] [--reconcile] [--rates <rates.json>] [--out <draft.json>]
                                                a tax draft (never for filing as it stands)
@@ -174,6 +178,7 @@ public static class Program
                 "export" => ArchiveCommands.Export(rest),
                 "backup" => ArchiveCommands.Backup(rest),
                 "restore" => ArchiveCommands.Restore(rest),
+                "profile" => ArchiveCommands.Profile(rest),
                 "audit" => ArchiveCommands.Audit(rest),
                 _ => throw new UsageException($"Unknown command: archive {args[1]}"),
             };

@@ -249,6 +249,91 @@ internal static class ArchiveCommands
         return 0;
     }
 
+    /// <summary>
+    /// Prints the archive's user profile and its doubts or, with <c>--name</c>,
+    /// <c>--iban</c>, <c>--vat-id</c> or <c>--tax-number</c>, replaces that list with the
+    /// values given (an empty value empties it) and saves the profile (D44): checked, audited,
+    /// and the unreviewed documents decided again with it.
+    /// </summary>
+    public static int Profile(Args a)
+    {
+        var root = a.Positional(0);
+        UserProfile? current;
+        using (var store = ArchiveStore.Open(root))
+        {
+            current = ProfileEditing.Read(store.Root);
+        }
+
+        var options = new[]
+        {
+            ("--name", ProfileFields.Names),
+            ("--iban", ProfileFields.Ibans),
+            ("--vat-id", ProfileFields.VatIds),
+            ("--tax-number", ProfileFields.TaxNumbers),
+        };
+        if (options.All(o => a.All(o.Item1).Count == 0))
+        {
+            if (current is null)
+            {
+                Console.WriteLine("no profile (profile.json) yet");
+                return 0;
+            }
+
+            Print(current, ProfileEditing.Check(current).Warnings);
+            return 0;
+        }
+
+        var start = current ?? new UserProfile();
+        IReadOnlyList<string> List(string option, string field) =>
+            a.All(option) is { Count: > 0 } given ? given : ProfileFields.Of(start, field);
+        var input = start with
+        {
+            Names = List("--name", ProfileFields.Names),
+            Ibans = List("--iban", ProfileFields.Ibans),
+            VatIds = List("--vat-id", ProfileFields.VatIds),
+            TaxNumbers = List("--tax-number", ProfileFields.TaxNumbers),
+        };
+        var check = ProfileEditing.Check(input);
+        if (check.Errors.Count > 0)
+        {
+            foreach (var e in check.Errors)
+            {
+                Console.Error.WriteLine(e.Message);
+            }
+
+            Console.Error.WriteLine("Not saved, nothing was changed.");
+            return 1;
+        }
+
+        return WithService(a, root, (_, service) =>
+        {
+            var result = service.SaveProfile(input);
+            Print(result.Profile, result.Warnings);
+            Console.WriteLine(
+                $"profile saved; unreviewed documents decided again: {result.Redecided.Count}"
+                    + (
+                        result.Redecided.Count > 0
+                            ? $" ({string.Join(", ", result.Redecided)})"
+                            : ""
+                    )
+            );
+            return 0;
+        });
+    }
+
+    private static void Print(UserProfile profile, IReadOnlyList<ProfileWarning> warnings)
+    {
+        foreach (var field in ProfileFields.Values)
+        {
+            Console.WriteLine($"{field}: {string.Join(" | ", ProfileFields.Of(profile, field))}");
+        }
+
+        foreach (var w in warnings)
+        {
+            Console.WriteLine($"warning: {w.Message}");
+        }
+    }
+
     public static int Audit(Args a)
     {
         using var store = ArchiveStore.Open(a.Positional(0));
