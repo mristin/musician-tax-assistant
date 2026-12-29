@@ -963,8 +963,14 @@ rule rejected a third to a half of an unseen layout. And a document that prints 
 amounts than `min_amounts` (1 so far: at most 0.5 % of the in-scope train documents print
 fewer) is out of scope whatever its similarity (D41): every in-scope class is about money,
 and a set list or a rehearsal plan shares the work titles of royalty statements. The rule
-was chosen on the out-of-scope kinds of `calibration` (§6.12). `OutOfScopeResult` carries
-the similarity, the threshold, the amount count and the minimum.
+was chosen on the out-of-scope kinds of `calibration` (§6.12). The pooled 95 % kept fewer of
+the classes whose documents are least alike across layouts: a bank statement's words are
+half party names, the rest dates and amounts, so even a statement of a known layout from
+another world scores about 0.37. A class therefore gets its own threshold, the quantile
+that keeps 95 % of its own documents scored against the other families, but never above
+the pooled one (`class_thresholds` in `model.json`, D47; bank statements and receipts so
+far); the class is the one predicted. `OutOfScopeResult` carries the similarity, the
+threshold applied, the amount count and the minimum.
 
 #### 7.4.6 Printed VAT treatment (rules)
 

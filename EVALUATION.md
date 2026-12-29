@@ -45,7 +45,7 @@ The protocol for each later phase is in DESIGN.md §7.6–§7.11.
 | Task (phase) | Metrics |
 |---|---|
 | OCR (2) | CER and WER on tokens with visibility `visible`; box IoU ≥ 0.5 recall; reported separately for `partially_clipped`; `degraded` tokens are excluded from CER but counted; decorative rules (`-----`) are left out on both sides; e-invoice fields: exact match per field (`mtax ingest eval`, DESIGN.md §7.3.8) |
-| Classification (3) | per head: accuracy and macro-F1 (bootstrap interval over worlds), per-class precision/recall, confusion matrix; unknown: AUROC, recall of unknowns at the threshold fixed on `train` against left-out layout families (D36; on `calibration` before corpus-v4) together with the amount rule (D41; the recall of the similarity alone next to it), and recall of unknowns when 95 % of in-scope documents are kept (TNR at 95 % TPR, from the test scores themselves) (DESIGN.md §7.4.5, §7.4.8) |
+| Classification (3) | per head: accuracy and macro-F1 (bootstrap interval over worlds), per-class precision/recall, confusion matrix; unknown: AUROC, recall of unknowns at the threshold fixed on `train` against left-out layout families (D36; on `calibration` before corpus-v4; per predicted class where lower, D47) together with the amount rule (D41; the recall of the similarity alone next to it), and recall of unknowns when 95 % of in-scope documents are kept (TNR at 95 % TPR, from the test scores themselves) (DESIGN.md §7.4.5, §7.4.8) |
 | Field extraction (4) | per field: exact-match accuracy of the normalized value (Money in minor units, dates as ISO), precision/recall of `present` vs. `absent`; correct handling of `illegible`/`ambiguous` (abstain or return candidates) counts as correct |
 | Line items (4) | line-level F1 with Hungarian matching on (description, amount) |
 | Constraints (5) | share of documents whose extracted totals satisfy arithmetic; abstention rate |
@@ -81,7 +81,8 @@ instead:
   rebuilt without the family. Whole classes held out in turn stand in for out-of-scope
   documents. Since generator 2.3 the calibration split holds out-of-scope documents of five
   kinds that `test_unknown` never uses (D41); the script scores them per kind, with the
-  similarity alone and with the amount rule.
+  similarity alone and with the amount rule. Every decision is also given with the class
+  thresholds (D47), chosen by a class head fitted without the held-out documents.
 - `dev/training/lofo_payments.py` (D39): each of the four train statement families held
   out in turn; the extractor (`train_extractor.py --exclude-family`) and the reconciler
   (`mtax reconcile train --exclude-family`) are trained without it, and
@@ -186,6 +187,25 @@ VAT 7.58 → 1.16 %, input VAT 4.97 % unchanged. The gap left with pipeline fiel
 `test_unseen_template` does not show on any non-test split nor on the compact proxy
 (combined payments 21 of 21 there, five of them on the held-out invoice family); it was not
 looked into on test.
+
+S35 (2026-12-29, D47), compact statements rejected as out of scope. Decided on the S34
+compact proxy (`artifacts/s34/proxy`, read by the shipped models), the leave-family-out
+check on corpus-v5 train (`lofo_classifier.py`, statement and receipt families held out in
+turn; whole classes held out) and the tuning unknowns of corpus-v5 `calibration`; the
+classifier was retrained (`train_classifier.py --fusion`; weights byte-identical, new
+out-of-scope rule, `m2-59af19d0b2fe` → `m2-684ba254e987`) and the calibration refitted.
+Before → after: compact statements rejected on the proxy 8.79 → 5.49 % (8 → 5 of 91),
+proxy in-scope accepted 96.68 → 97.68 %; held-out train families rejected 4.69 → 3.11 %
+(`statement_boxed` 8.60 → 5.73 %, `statement_list` 4.73 → 3.64 %, `receipt_quittung`
+15.04 → 5.01 %); whole classes held out rejected 92.97 % unchanged; tuning unknowns rejected
+99.68 % unchanged (similarity alone 90.38 %, every kind unchanged); in-scope accepted on
+`calibration` 98.37 → 98.86 %, `validation` 97.45 % and `validation_unseen_template`
+97.76 % unchanged; tax drafts of the three splits unchanged. corpus-v5 test, re-evaluated
+(test already used): compact statements rejected 18.27 → 7.69 % (19 → 8 of 104), in-scope
+documents accepted 97.56 → 98.37 %, unknown documents rejected 100 → 100 % (similarity
+alone 82.05 % unchanged), open-set class accuracy 97.29 → 98.02 %, closed-set heads
+unchanged; tax draft gross 5.79 → 5.68 %, input VAT 4.97 → 4.94 %, output VAT 1.16 %
+unchanged; payments unchanged (they use the closed-set class).
 
 ## corpus-v5 test (run once, 2026-12-29)
 

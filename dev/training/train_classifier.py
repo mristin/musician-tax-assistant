@@ -7,7 +7,8 @@ M2 (``--fusion``): LightGBM per head over out-of-fold SVM scores (5 folds groupe
 world) and the dense features, exported to ONNX; a head gets fusion only if it beats its
 SVM on ``validation`` (EVALUATION.md, "Baselines").
 The out-of-scope detector (§7.4.5) gets its reference vectors from ``train`` and its
-threshold from ``train`` scored against the other layout families (D36); a document with
+threshold from ``train`` scored against the other layout families (D36), lowered per class
+to what keeps 95 % of that class's documents (D47); a document with
 fewer amounts than ``min_amounts`` (chosen on the in-scope ``train`` documents) is out of
 scope as well (D41). The model is accepted only after ``mtax classify check`` reproduces
 the scores in C# (§7.1, equivalence test).
@@ -50,6 +51,8 @@ C_GRID = [0.03, 0.1, 0.3, 1.0, 3.0, 10.0]
 HEADS = {"class": "class", "subtype": "subtype", "purpose": "purpose"}
 OOD_K = 5
 OOD_IN_SCOPE_ACCEPT = 0.95
+#: A class gets its own threshold only with at least this many in-scope train documents (D47).
+CLASS_THRESHOLD_MIN_DOCUMENTS = 20
 #: The amount rule (D41) may reject at most this share of the in-scope train documents.
 AMOUNT_RULE_MAX_LOSS = 0.005
 
@@ -142,6 +145,28 @@ def leave_family_out_similarity(
     return result
 
 
+def class_thresholds(
+    similarity: npt.NDArray[np.float64], classes: npt.NDArray[np.str_], threshold: float
+) -> dict[str, float]:
+    """
+    Return the out-of-scope threshold of every class (D47).
+
+    ``similarity`` holds the leave-family-out scores of the in-scope train documents and
+    ``classes`` their classes. A class gets the quantile that keeps ``OOD_IN_SCOPE_ACCEPT``
+    of its own documents, but never more than the pooled ``threshold``: the pooled quantile
+    keeps 95 % on average, and the classes whose documents are least alike across layouts
+    (bank statements, receipts: mostly party names, dates and amounts) paid for it.
+    """
+    result: dict[str, float] = {}
+    for cls in sorted(set(classes.tolist())):
+        sim = similarity[classes == cls]
+        if len(sim) < CLASS_THRESHOLD_MIN_DOCUMENTS:
+            continue
+        q = float(np.quantile(sim, 1 - OOD_IN_SCOPE_ACCEPT, method="lower"))
+        result[str(cls)] = min(threshold, q)
+    return result
+
+
 def write_npy(path: pathlib.Path, array: npt.NDArray[Any]) -> str:
     """Write ``array`` (C order, little endian) and return its SHA-256."""
     np.save(path, np.ascontiguousarray(array))
@@ -230,6 +255,8 @@ def main() -> int:
     )
     lofo_sim = leave_family_out_similarity(train, lofo_rows)
     threshold = float(np.quantile(lofo_sim, 1 - OOD_IN_SCOPE_ACCEPT, method="lower"))
+    lofo_classes = np.array(train.column("class"))[lofo_rows]
+    per_class = class_thresholds(lofo_sim, lofo_classes, threshold)
     # Amount rule (D41): every in-scope class is about money.
     train_amounts = amount_counts(train, manifest["dense_names"])
     min_amounts = choose_min_amounts(train_amounts[lofo_rows])
@@ -244,6 +271,11 @@ def main() -> int:
         f"out of scope: threshold {threshold:.4f} (leave-family-out on train, "
         f"{len(lofo_rows)} docs); the calibration rule would give {cal_threshold:.4f}; "
         f"at least {min_amounts} amount(s) ({amount_loss:.2%} of the in-scope train documents have fewer)"
+    )
+    print(
+        "out of scope per class: "
+        + ", ".join(f"{c} {t:.4f}" for c, t in per_class.items())
+        + f"; in-scope train documents kept {np.mean(lofo_sim >= np.array([per_class.get(c, threshold) for c in lofo_classes])):.2%}"
     )
 
     fusion: dict[str, Any] = {}
@@ -265,6 +297,9 @@ def main() -> int:
         digest.update(sha.encode())
     # The out-of-scope rule changes decisions, so it is part of the version (D41).
     digest.update(f"out_of_scope:{threshold!r}:{min_amounts}".encode())
+    # The class thresholds (D47) change decisions as well.
+    for cls, cls_threshold in per_class.items():
+        digest.update(f"class_threshold:{cls}:{cls_threshold!r}".encode())
     for f in fusion.values():
         digest.update(f["onnx_sha256"].encode())
     model_json = {
@@ -280,6 +315,7 @@ def main() -> int:
             "k": OOD_K,
             "in_scope_accept": OOD_IN_SCOPE_ACCEPT,
             "threshold": threshold,
+            "class_thresholds": per_class,
             "min_amounts": min_amounts,
             "data": "ood_data.npy",
             "indices": "ood_indices.npy",

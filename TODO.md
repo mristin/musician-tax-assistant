@@ -371,8 +371,28 @@ Found while doing S24–S27 (asked on 2026-12-29; each committed and pushed when
       92.43 % (pipeline), output VAT 7.58 → 1.16 %, gross 6.09 → 5.79 %. Left: the pipeline
       gap on test_unseen_template, which no non-test split or proxy reproduces (needs a new
       proxy or corpus); anchors whose amount is not read.
-- [ ] **S35. Compact statements rejected**: on the corpus-v5 test, 18.3 % of the compact
+- [x] **S35. Compact statements rejected**: on the corpus-v5 test, 18.3 % of the compact
       bank statements (`statement_compact`) are rejected as out of scope by the similarity
       (corpus-v4: 6.4 %).
+      Result: the pooled threshold, not the similarity. D36 keeps 95 % of all in-scope
+      train documents scored against other layout families, but bank statements are the
+      least alike class (half of their word weight is party names; a statement in a known
+      layout from another world scores about 0.37), so statements and receipts took most of
+      the 5 % (held-out `statement_boxed` 8.6 %, `receipt_quittung` 15.0 %); the compact
+      layout (no reference column, few label words) sits at the statements' lower edge.
+      Shown on the S34 compact proxy (8 of 91 rejected, shipped models), leave-family-out on
+      corpus-v5 train and its tuning unknowns. Fixed (D47): a threshold per predicted class,
+      the 95 % quantile of the class's own leave-family-out scores, never above the pooled
+      one (bank statements 0.2807, receipts 0.2727). Classifier retrained
+      (`train_classifier.py --fusion`, weights byte-identical; `m2-684ba254e987`),
+      calibration refitted; no new UI text. Compact proxy rejected 8.79 → 5.49 %, proxy
+      in-scope accepted 96.68 → 97.68 %; held-out train families 4.69 → 3.11 %; held-out
+      classes 92.97 % and tuning unknowns 99.68 % (similarity alone 90.38 %) unchanged;
+      in-scope accepted `calibration` 98.37 → 98.86 %, `validation` 97.45 % and
+      `validation_unseen_template` 97.76 % unchanged. corpus-v5 test re-evaluated (test
+      already used): compact statements rejected 18.27 → 7.69 %, in-scope accepted
+      97.56 → 98.37 %, unknowns rejected 100 % (similarity alone 82.05 %) unchanged, open
+      set 97.29 → 98.02 %, tax draft gross 5.79 → 5.68 %. Left: compact statements whose
+      similarity is below even the statement threshold (5 of 91 on the proxy).
 - [ ] **S36. Mixed-use purchases**: goods used partly for business and partly privately are
       read as a single purpose (corpus-v5 test: 1,664 EUR of the input VAT error; v4: 634 EUR).

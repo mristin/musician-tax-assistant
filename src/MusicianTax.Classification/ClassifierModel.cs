@@ -30,6 +30,19 @@ public sealed record OutOfScopeSpec
     public required double Threshold { get; init; }
 
     /// <summary>
+    /// The similarity threshold of a predicted class, where it is lower than
+    /// <see cref="Threshold"/>: it keeps 95 % of the class's train documents scored against
+    /// the other layout families (D47). Empty (older models): <see cref="Threshold"/> for
+    /// every class.
+    /// </summary>
+    public IReadOnlyDictionary<string, double> ClassThresholds { get; init; } =
+        new Dictionary<string, double>(StringComparer.Ordinal);
+
+    /// <summary>The similarity threshold for a document predicted as <paramref name="cls"/> (D47).</summary>
+    public double ThresholdFor(string cls) =>
+        ClassThresholds.TryGetValue(cls, out var t) ? Math.Min(t, Threshold) : Threshold;
+
+    /// <summary>
     /// The fewest words that read as an amount (<see cref="DenseFeatures.AmountCount"/>) an
     /// in-scope document prints; fewer means out of scope (D41). 0 (older models): no rule.
     /// </summary>

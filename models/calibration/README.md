@@ -5,9 +5,10 @@ heads and the auto-accept threshold, used by `Uncertainty` (DESIGN.md §7.9). Fi
 `mtax calibrate fit` on the `calibration` split only.
 
 - **File**: `model.json` (SHA-256
-  `2bacd0d83030249965f6b6a398ed9b1c8026809e98ccd79760a767385a68d92a`).
-- **For**: classifier `m2-59af19d0b2fe` and extractor `m1-dc172e8a9020`. Refit whenever
-  either changes.
+  `f107b589c20b5abbbc0998690d4536fadd65bfcb80fa7b9b77ae6adcd2accc39`).
+- **For**: classifier `m2-684ba254e987` and extractor `m1-dc172e8a9020`. Refit whenever
+  either changes (refitted for `m2-684ba254e987`, S35: the same values as for
+  `m2-59af19d0b2fe`, whose heads it shares).
 - **Data**: synthetic `corpus-v5`, `calibration`: 625 in-scope documents, 4,964 values (the
   312 out-of-scope documents of the tuning kinds, D41, are skipped). Calibration includes
   the validation-held-out layout family (D30), so the sets also cover one unseen layout.

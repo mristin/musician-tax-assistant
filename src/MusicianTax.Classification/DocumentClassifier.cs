@@ -127,7 +127,9 @@ public sealed class DocumentClassifier(ClassifierModel model)
 
         var subtype = subtypeHead.Value;
         var similarity = model.Neighbours.Similarity(features.Tfidf, model.Dimension);
-        var threshold = model.Spec.OutOfScope.Threshold;
+        // Bank statements and receipts are the least alike across layouts (party names,
+        // dates and amounts), so their classes may have a lower threshold (D47).
+        var threshold = model.Spec.OutOfScope.ThresholdFor(cls);
         // Every in-scope document is about money: a page without a single amount is not
         // one, however close its words are to the training documents (D41).
         var amounts = DenseFeatures.AmountCount(features.Text);

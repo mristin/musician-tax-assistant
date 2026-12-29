@@ -1,5 +1,5 @@
 {
-  "model_version": "m2-59af19d0b2fe",
+  "model_version": "m2-684ba254e987",
   "kind": "linear_svm",
   "dataset": "corpus-v5",
   "vocabulary_hash": "fd3f213d66fd3568fd6dd27f08795a51d4a6cc604bf58e2af69ca4e1ec56c3b5",
@@ -257,6 +257,15 @@
     "k": 5,
     "in_scope_accept": 0.95,
     "threshold": 0.29668308496017437,
+    "class_thresholds": {
+      "administrative": 0.29668308496017437,
+      "bank_statement": 0.2807308614266628,
+      "contract": 0.29668308496017437,
+      "insurance": 0.29668308496017437,
+      "invoice": 0.29668308496017437,
+      "receipt": 0.27265005067265285,
+      "royalty_statement": 0.2966019941927939
+    },
     "min_amounts": 1,
     "data": "ood_data.npy",
     "indices": "ood_indices.npy",
@@ -273,7 +282,7 @@
       "validation": 319,
       "calibration": 937
     },
-    "commit": "d086115bd4c03d5349ba00205dcc84bdb1c16dab-dirty",
+    "commit": "06f5bade72b7ddae0e595abb0884533150464b65-dirty",
     "out_of_scope_threshold": {
       "rule": "leave_family_out_train",
       "calibration_rule_would_give": 0.3548962566194688

@@ -294,6 +294,68 @@ public class ClassificationTests
     }
 
     [Fact]
+    public void Class_thresholds_only_lower_the_threshold()
+    {
+        var spec = new OutOfScopeSpec
+        {
+            K = 5,
+            InScopeAccept = 0.95,
+            Threshold = 0.2967,
+            ClassThresholds = new Dictionary<string, double>
+            {
+                ["bank_statement"] = 0.2807,
+                ["invoice"] = 0.35,
+            },
+            Data = "d",
+            Indices = "i",
+            Indptr = "p",
+            Sha256 = new Dictionary<string, string>(),
+        };
+        // A compact statement at 0.29 is kept as a bank statement, not as an invoice (D47).
+        Assert.Equal(0.2807, spec.ThresholdFor("bank_statement"));
+        Assert.Equal(0.2967, spec.ThresholdFor("invoice"));
+        Assert.Equal(0.2967, spec.ThresholdFor("receipt"));
+        Assert.Equal(
+            0.2967,
+            (spec with { ClassThresholds = new Dictionary<string, double>() }).ThresholdFor(
+                "bank_statement"
+            )
+        );
+    }
+
+    [Fact]
+    public void Similarity_only_metrics_use_the_threshold_of_the_row()
+    {
+        static ClassificationRow Row(string truth, double similarity, double? threshold) =>
+            new()
+            {
+                DocumentId = "d",
+                World = "w",
+                Split = "s",
+                Kind = "native",
+                Severity = "none",
+                Family = "statement_compact",
+                TruthClass = truth,
+                TruthSubtype = "x",
+                Class = "bank_statement",
+                ClassClosed = "bank_statement",
+                Subtype = "x",
+                Direction = "none",
+                Vat = "none",
+                Similarity = similarity,
+                Threshold = threshold,
+                OutOfScope = similarity < (threshold ?? 0.3),
+                MaxClassScore = 0,
+                FromEInvoice = false,
+                Review = [],
+            };
+        var rows = new[] { Row("bank_statement", 0.29, 0.28), Row("bank_statement", 0.29, null) };
+        var m = ClassificationEvaluator.OutOfScope(rows, 0.3, 1);
+        Assert.Equal(0.5, m.InScopeAcceptedSimilarityOnly);
+        Assert.Equal(0.5, m.InScopeAccepted);
+    }
+
+    [Fact]
     public void Macro_f1_and_bootstrap()
     {
         var rows = new List<(string, string, string)>

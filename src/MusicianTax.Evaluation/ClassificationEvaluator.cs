@@ -48,6 +48,9 @@ public sealed record ClassificationRow
 
     public required double Similarity { get; init; }
 
+    /// <summary>The similarity threshold of the predicted class (D47); <c>null</c>: the model's single threshold.</summary>
+    public double? Threshold { get; init; }
+
     /// <summary>Words that read as an amount (D41).</summary>
     public int Amounts { get; init; }
 
@@ -69,6 +72,10 @@ public sealed record OutOfScopeMetrics
     public required int Unknown { get; init; }
 
     public required double Threshold { get; init; }
+
+    /// <summary>The lower thresholds of some predicted classes (D47).</summary>
+    public IReadOnlyDictionary<string, double> ClassThresholds { get; init; } =
+        new SortedDictionary<string, double>(StringComparer.Ordinal);
 
     /// <summary>The fewest amounts an in-scope document prints (D41; 0: no rule).</summary>
     public int MinAmounts { get; init; }
@@ -138,6 +145,18 @@ public sealed record ClassificationReport
         );
     }
 
+    private static string ClassThresholdText(OutOfScopeMetrics o) =>
+        o.ClassThresholds.Count == 0
+            ? ""
+            : " ("
+                + string.Join(
+                    ", ",
+                    o.ClassThresholds.Select(kv =>
+                        $"{kv.Key} {kv.Value.ToString("F4", CultureInfo.InvariantCulture)}"
+                    )
+                )
+                + ")";
+
     public string ToMarkdown()
     {
         var inv = CultureInfo.InvariantCulture;
@@ -175,7 +194,7 @@ public sealed record ClassificationReport
         var o = OutOfScope;
         sb.Append(
             inv,
-            $"\n## Out of scope\n\nIn scope {o.InScope}, unknown {o.Unknown}; similarity threshold {o.Threshold:F4}, at least {o.MinAmounts} amount(s) (D36, D41).\n\n"
+            $"\n## Out of scope\n\nIn scope {o.InScope}, unknown {o.Unknown}; similarity threshold {o.Threshold:F4}{ClassThresholdText(o)}, at least {o.MinAmounts} amount(s) (D36, D41, D47).\n\n"
         );
         sb.Append("| Metric | Value |\n|---|---:|\n");
         sb.Append(inv, $"| in-scope documents accepted | {P(o.InScopeAccepted)} |\n");
@@ -333,6 +352,7 @@ public static class ClassificationEvaluator
                         Purpose = result.Purpose?.Value,
                         Vat = result.PrintedVatTreatment.Value,
                         Similarity = result.OutOfScope.Similarity,
+                        Threshold = result.OutOfScope.Threshold,
                         Amounts = result.OutOfScope.Amounts,
                         OutOfScope = result.OutOfScope.IsOutOfScope,
                         MaxClassScore = result.ClassHead.Scores[0].Score,
@@ -374,7 +394,17 @@ public static class ClassificationEvaluator
                 ordered,
                 model.Spec.OutOfScope.Threshold,
                 model.Spec.OutOfScope.MinAmounts
-            ),
+            ) with
+            {
+                ClassThresholds = new SortedDictionary<string, double>(
+                    model
+                        .Spec.OutOfScope.ClassThresholds.Where(kv =>
+                            kv.Value < model.Spec.OutOfScope.Threshold
+                        )
+                        .ToDictionary(kv => kv.Key, kv => kv.Value, StringComparer.Ordinal),
+                    StringComparer.Ordinal
+                ),
+            },
             Rows = ordered,
         };
     }
@@ -473,11 +503,13 @@ public static class ClassificationEvaluator
             InScopeAcceptedSimilarityOnly =
                 inScope.Count == 0
                     ? null
-                    : (double)inScope.Count(r => r.Similarity >= threshold) / inScope.Count,
+                    : (double)inScope.Count(r => r.Similarity >= (r.Threshold ?? threshold))
+                        / inScope.Count,
             UnknownRecallSimilarityOnly =
                 unknown.Count == 0
                     ? null
-                    : (double)unknown.Count(r => r.Similarity < threshold) / unknown.Count,
+                    : (double)unknown.Count(r => r.Similarity < (r.Threshold ?? threshold))
+                        / unknown.Count,
             Auroc = ClassificationMetrics.Auroc([
                 .. inScope
                     .Concat(unknown)
