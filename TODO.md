@@ -421,3 +421,23 @@ Found while doing S24–S27 (asked on 2026-12-29; each committed and pushed when
       unchanged (no screenshotted view shows the field). Left: a share per line, a document
       purpose next to the share; the proxy's remaining input VAT error (copies left in two
       groups 5,559 EUR, two payments not found 3,622 EUR).
+
+Found while doing S28–S36 (asked on 2026-12-29; each committed and pushed when done):
+
+- [ ] **S37. Combined payments on unseen layouts with pipeline fields**: on the corpus-v5 test
+      (re-evaluated), combined payments on test_unseen_template are found only 45.65 % with
+      pipeline fields, against 100 % with annotation fields. Neither the non-test splits nor
+      the S34 compact proxy reproduce it, so the cause needs a new corpus (corpus-v6, whose
+      test split is still unused) or another proxy; never tune on a used test split.
+- [ ] **S38. Remaining errors on the S34 proxy** (`artifacts/s34/proxy`): after S36 the
+      input VAT error there is 34.45 %, mostly copies still left in two groups (5,559 EUR)
+      and two payments not found (3,622 EUR). Find out why S33's misread-copy rules and the
+      payment search miss them (e.g. two misread characters, a misread year, partly read
+      issuer names, policy numbers differing by 2/3) and fix it without false pairs.
+- [ ] **S39. A clear error for a VAT rate that is not allowed**: a readable rate other than
+      0/7/19 % on a euro document (e.g. 5 %) gets only the generic `LineErrorInvalid` text;
+      say that only 0 %, 7 % or 19 % are allowed. New text in all 14 catalogues, with a
+      review agent.
+- [ ] **S40. README screenshots of the restore flow**: the screenshots don't show the
+      *Restore* button (S28); render them again (EN and DE) so the backup/restore part of the
+      README shows it.
