@@ -237,8 +237,15 @@ Translation details:
       and every shortened text has a tooltip with the full text. The drop-down lists size
       to their content. No translation needed shortening. Layout rules for translators:
       CONTRIBUTING.md.
-- [ ] **S27. German screenshots**: regenerate them
+- [x] **S27. German screenshots**: regenerate them
       (`--language de --shots review,tax-draft`).
+      Result: `review-de.png` and `tax-draft-de.png` rendered again with the current code
+      and models (same fixture, 1600×1000). They now match the English ones: the same
+      queue order and risks (Leon Vogel 6 %, no more "Rückblick auf" entry), the class
+      drop-down at full pane width, the same tax draft totals (7 documents counted, 6 left
+      out, Vorsteuer 23,87 + 6,14) and the translated status line. No German text is cut
+      off; the README captions still fit. Still open: the rate column of the VAT table
+      shows the raw values "mixed" and "unknown" in every language.
 
 Missing app features (noted as still open under S13):
 
