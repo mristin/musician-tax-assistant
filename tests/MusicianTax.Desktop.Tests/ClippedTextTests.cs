@@ -51,53 +51,47 @@ public sealed class ClippedTextTests(ITestOutputHelper output)
         var report = new StringBuilder();
         var failures = new List<string>();
         var shots = Environment.GetEnvironmentVariable("MTAX_CLIP_SHOTS");
-        // The scenario returns a value: Dispatch then runs the dispatcher until it is done
-        // (a plain async lambda would only be started).
-        await session.Dispatch(
-            async () =>
-            {
-                // The first-start chooser and the welcome page, before an archive is open.
-                var settings = new SettingsStore(
-                    Path.Combine(tmp.Path, "settings", SettingsStore.FileName)
-                );
-                using (
-                    var first = new MainWindowViewModel(
-                        Repo.Options,
-                        Repo.Models,
-                        new FakeDialogs(),
-                        settings
-                    )
+        await session.Run(async () =>
+        {
+            // The first-start chooser and the welcome page, before an archive is open.
+            var settings = new SettingsStore(
+                Path.Combine(tmp.Path, "settings", SettingsStore.FileName)
+            );
+            using (
+                var first = new MainWindowViewModel(
+                    Repo.Options,
+                    Repo.Models,
+                    new FakeDialogs(),
+                    settings
                 )
-                {
-                    var window = new MainWindow { DataContext = first };
-                    window.Show();
-                    await Scan(window, first, "chooser", report, failures, shots);
-                    first.ConfirmLanguageCommand.Execute(null);
-                    await Scan(window, first, "welcome", report, failures, shots);
-                    window.Close();
-                }
+            )
+            {
+                var window = new MainWindow { DataContext = first };
+                window.Show();
+                await Scan(window, first, "chooser", report, failures, shots);
+                first.ConfirmLanguageCommand.Execute(null);
+                await Scan(window, first, "welcome", report, failures, shots);
+                window.Close();
+            }
 
-                Localizer.Current.Language = UiLanguages.English;
-                var dialogs = new FakeDialogs { Folder = Path.Combine(tmp.Path, "Archiv") };
-                Repo.WriteProfile(dialogs.Folder);
-                using var main = new MainWindowViewModel(Repo.Options, Repo.Models, dialogs);
-                var archive = new MainWindow { DataContext = main };
-                archive.Show();
-                await main.OpenArchiveCommand.ExecuteAsync(null);
-                Collect(archive, "opened", report, failures);
-                dialogs.Documents = Files;
-                await main.ImportCommand.ExecuteAsync(null);
-                Collect(archive, "imported", report, failures);
-                await main.TaxDraft.BuildAsync();
-                report.AppendLine($"# {main.Status}; queue {main.Review.Queue.Count}");
-                await Scan(archive, main, "archive", report, failures, shots);
-                archive.Close();
-                ScanConfirmation(report, failures, shots);
-                Localizer.Current.Language = UiLanguages.English;
-                return true;
-            },
-            CancellationToken.None
-        );
+            Localizer.Current.Language = UiLanguages.English;
+            var dialogs = new FakeDialogs { Folder = Path.Combine(tmp.Path, "Archiv") };
+            Repo.WriteProfile(dialogs.Folder);
+            using var main = new MainWindowViewModel(Repo.Options, Repo.Models, dialogs);
+            var archive = new MainWindow { DataContext = main };
+            archive.Show();
+            await main.OpenArchiveCommand.ExecuteAsync(null);
+            Collect(archive, "opened", report, failures);
+            dialogs.Documents = Files;
+            await main.ImportCommand.ExecuteAsync(null);
+            Collect(archive, "imported", report, failures);
+            await main.TaxDraft.BuildAsync();
+            report.AppendLine($"# {main.Status}; queue {main.Review.Queue.Count}");
+            await Scan(archive, main, "archive", report, failures, shots);
+            archive.Close();
+            ScanConfirmation(report, failures, shots);
+            Localizer.Current.Language = UiLanguages.English;
+        });
 
         if (Environment.GetEnvironmentVariable("MTAX_CLIP_REPORT") is { Length: > 0 } file)
         {

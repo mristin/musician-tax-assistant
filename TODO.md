@@ -310,12 +310,21 @@ Found while doing S24–S27 (asked on 2026-12-29; each committed and pushed when
       all 14 languages and the Arabic `RestoreTargetNotEmpty` in the polite form
       (docs/translations/s31-vat-rates.md, reviewed in s31-review.md); test in ViewModelTests; tax-draft-de.png rendered
       again (tax-draft.png unchanged: same English words).
-- [ ] **S32. Desktop tests that may test nothing**: in `WorkflowTests` and
+- [x] **S32. Desktop tests that may test nothing**: in `WorkflowTests` and
       `MainWindowTests.A_missing_archive_folder_choice_changes_nothing`,
       `session.Dispatch(async () => {...})` returns no value, binds to `Dispatch<Task>` and
       stops at the first await, so the assertions after it probably never run; check the
       `session.Dispatch` uses in `LocalizationTests` too. Make the lambdas return a value and
       fix whatever failures then show.
+      Result: confirmed (an `Assert.Fail` after the await passed); three tests were affected:
+      `WorkflowTests`, `MainWindowTests.A_missing_archive_folder_choice_changes_nothing` and
+      `LocalizationTests.Switching_the_language_with_an_open_archive_keeps_the_edits`. Once they
+      really ran, two failed on stale expectations, not app bugs: the import status ("4 added,
+      0 already" instead of the app's "Added: 4, already in the archive: 0, failed: 0.") and a
+      German warning that never existed ("Die Steuerzuordnung…" instead of "Das EÜR-Schema ist
+      ungeprüft…"). All 10 scenarios now go through `session.Run` (`Scenario` in
+      `TestSupport.cs`), which waits for the whole scenario; `TestSourceTests` fails on any
+      other `Dispatch` call in the desktop tests. No app changes.
 - [ ] **S33. Copies counted instead of the original**: a degraded copy is still counted
       instead of its clean parent (v5 validation: VAT read as 7,846 EUR on a 9.33 EUR gross,
       input VAT error 95.3 %; v5 test: 529 EUR of the input VAT error; S22: a "6,50." copy

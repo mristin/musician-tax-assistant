@@ -554,83 +554,74 @@ public sealed partial class LocalizationTests
         using var tmp = new TempDir();
         var store = new SettingsStore(Path.Combine(tmp.Path, "settings.json"));
         using var session = HeadlessUnitTestSession.StartNew(typeof(TestAppBuilder));
-        await session.Dispatch(
-            () =>
+        await session.Run(() =>
+        {
+            // First start: the chooser covers the window, preselected from the system.
+            using (
+                var first = new MainWindowViewModel(
+                    Repo.Options,
+                    Repo.Models,
+                    new FakeDialogs(),
+                    store
+                )
+            )
             {
-                // First start: the chooser covers the window, preselected from the system.
-                using (
-                    var first = new MainWindowViewModel(
-                        Repo.Options,
-                        Repo.Models,
-                        new FakeDialogs(),
-                        store
-                    )
-                )
+                var window = new MainWindow
                 {
-                    var window = new MainWindow
-                    {
-                        DataContext = first,
-                        Width = 1200,
-                        Height = 800,
-                    };
-                    window.Show();
-                    Ui.Settle();
-                    Assert.True(first.IsChoosingLanguage);
-                    Assert.False(first.IsUsable);
-                    Assert.Equal(SystemLanguage.Detect(), first.SelectedLanguage);
-                    Assert.True(
-                        window.FindControl<Border>("LanguageChooser")!.IsEffectivelyVisible
-                    );
-                    Assert.False(window.FindControl<Button>("OpenButton")!.IsEffectivelyEnabled);
+                    DataContext = first,
+                    Width = 1200,
+                    Height = 800,
+                };
+                window.Show();
+                Ui.Settle();
+                Assert.True(first.IsChoosingLanguage);
+                Assert.False(first.IsUsable);
+                Assert.Equal(SystemLanguage.Detect(), first.SelectedLanguage);
+                Assert.True(window.FindControl<Border>("LanguageChooser")!.IsEffectivelyVisible);
+                Assert.False(window.FindControl<Button>("OpenButton")!.IsEffectivelyEnabled);
 
-                    // Choosing previews the language; only confirming saves it.
-                    first.SelectedLanguage = UiLanguages.German;
-                    Ui.Settle();
-                    Assert.Equal("Sprache wählen", Localizer.Current.T.ChooserTitle);
-                    Assert.Null(store.LoadLanguage());
-                    first.SelectedLanguage = UiLanguages.English;
-                    first.ConfirmLanguageCommand.Execute(null);
-                    Ui.Settle();
-                    Assert.False(first.IsChoosingLanguage);
-                    Assert.False(
-                        window.FindControl<Border>("LanguageChooser")!.IsEffectivelyVisible
-                    );
-                    Assert.True(window.FindControl<Button>("OpenButton")!.IsEffectivelyEnabled);
-                    Assert.Equal(UiLanguages.English, store.LoadLanguage());
-                    window.Close();
-                }
+                // Choosing previews the language; only confirming saves it.
+                first.SelectedLanguage = UiLanguages.German;
+                Ui.Settle();
+                Assert.Equal("Sprache wählen", Localizer.Current.T.ChooserTitle);
+                Assert.Null(store.LoadLanguage());
+                first.SelectedLanguage = UiLanguages.English;
+                first.ConfirmLanguageCommand.Execute(null);
+                Ui.Settle();
+                Assert.False(first.IsChoosingLanguage);
+                Assert.False(window.FindControl<Border>("LanguageChooser")!.IsEffectivelyVisible);
+                Assert.True(window.FindControl<Button>("OpenButton")!.IsEffectivelyEnabled);
+                Assert.Equal(UiLanguages.English, store.LoadLanguage());
+                window.Close();
+            }
 
-                // Later starts: the saved language, no chooser; the toolbar choice is saved at once.
-                Localizer.Current.Language = UiLanguages.German;
-                using (
-                    var later = new MainWindowViewModel(
-                        Repo.Options,
-                        Repo.Models,
-                        new FakeDialogs(),
-                        store
-                    )
+            // Later starts: the saved language, no chooser; the toolbar choice is saved at once.
+            Localizer.Current.Language = UiLanguages.German;
+            using (
+                var later = new MainWindowViewModel(
+                    Repo.Options,
+                    Repo.Models,
+                    new FakeDialogs(),
+                    store
                 )
-                {
-                    Assert.False(later.IsChoosingLanguage);
-                    Assert.Equal(UiLanguages.English, Localizer.Current.Language);
-                    later.SelectedLanguage = UiLanguages.German;
-                    Assert.Equal(UiLanguages.German, store.LoadLanguage());
-                }
+            )
+            {
+                Assert.False(later.IsChoosingLanguage);
+                Assert.Equal(UiLanguages.English, Localizer.Current.Language);
+                later.SelectedLanguage = UiLanguages.German;
+                Assert.Equal(UiLanguages.German, store.LoadLanguage());
+            }
 
-                // Without a settings store (tests, screenshots) nothing is asked or saved.
-                using (
-                    var none = new MainWindowViewModel(Repo.Options, Repo.Models, new FakeDialogs())
-                )
-                {
-                    Assert.False(none.IsChoosingLanguage);
-                    none.SelectedLanguage = UiLanguages.English;
-                    Assert.Equal(UiLanguages.German, store.LoadLanguage());
-                }
+            // Without a settings store (tests, screenshots) nothing is asked or saved.
+            using (var none = new MainWindowViewModel(Repo.Options, Repo.Models, new FakeDialogs()))
+            {
+                Assert.False(none.IsChoosingLanguage);
+                none.SelectedLanguage = UiLanguages.English;
+                Assert.Equal(UiLanguages.German, store.LoadLanguage());
+            }
 
-                return Task.CompletedTask;
-            },
-            CancellationToken.None
-        );
+            return Task.CompletedTask;
+        });
     }
 
     [Fact]
@@ -638,73 +629,66 @@ public sealed partial class LocalizationTests
     {
         using var english = Lang.Use(UiLanguages.English);
         using var session = HeadlessUnitTestSession.StartNew(typeof(TestAppBuilder));
-        await session.Dispatch(
-            () =>
+        await session.Run(() =>
+        {
+            using var main = new MainWindowViewModel(Repo.Options, Repo.Models, new FakeDialogs());
+            var window = new MainWindow
             {
-                using var main = new MainWindowViewModel(
-                    Repo.Options,
-                    Repo.Models,
-                    new FakeDialogs()
-                );
-                var window = new MainWindow
-                {
-                    DataContext = main,
-                    Width = 1400,
-                    Height = 800,
-                };
-                window.Show();
-                Ui.Settle();
-                Assert.True(Shows(window, "Your documents, your computer"));
-                Assert.Equal(
-                    "Open or create archive…",
-                    window.FindControl<Button>("OpenButton")!.Content
-                );
+                DataContext = main,
+                Width = 1400,
+                Height = 800,
+            };
+            window.Show();
+            Ui.Settle();
+            Assert.True(Shows(window, "Your documents, your computer"));
+            Assert.Equal(
+                "Open or create archive…",
+                window.FindControl<Button>("OpenButton")!.Content
+            );
 
-                // The views hold their texts weakly: they must survive a collection.
-                GC.Collect();
-                GC.WaitForPendingFinalizers();
+            // The views hold their texts weakly: they must survive a collection.
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
 
-                // The toolbar's combo box switches the language.
-                var box = window.FindControl<ComboBox>("LanguageBox")!;
-                Assert.True(box.IsEffectivelyVisible);
-                Assert.True(
-                    window.FindControl<Avalonia.Controls.Shapes.Path>("Globe")!.IsEffectivelyVisible
-                );
-                box.SelectedItem = main.Languages.Single(l => l == UiLanguages.German);
-                Ui.Settle();
-                Assert.Equal(UiLanguages.German, Localizer.Current.Language);
-                Assert.True(Shows(window, "Ihre Belege, Ihr Computer"));
-                Assert.False(Shows(window, "Your documents, your computer"));
-                Assert.Equal(
-                    "Archiv öffnen oder anlegen…",
-                    window.FindControl<Button>("OpenButton")!.Content
-                );
-                Assert.Equal(UiLanguages.German.Texts.Ready, main.Status);
-                Assert.Equal("Kein Archiv geöffnet", main.ArchiveName);
-                Assert.Equal(MainWindowViewModel.ProductName, window.Title);
+            // The toolbar's combo box switches the language.
+            var box = window.FindControl<ComboBox>("LanguageBox")!;
+            Assert.True(box.IsEffectivelyVisible);
+            Assert.True(
+                window.FindControl<Avalonia.Controls.Shapes.Path>("Globe")!.IsEffectivelyVisible
+            );
+            box.SelectedItem = main.Languages.Single(l => l == UiLanguages.German);
+            Ui.Settle();
+            Assert.Equal(UiLanguages.German, Localizer.Current.Language);
+            Assert.True(Shows(window, "Ihre Belege, Ihr Computer"));
+            Assert.False(Shows(window, "Your documents, your computer"));
+            Assert.Equal(
+                "Archiv öffnen oder anlegen…",
+                window.FindControl<Button>("OpenButton")!.Content
+            );
+            Assert.Equal(UiLanguages.German.Texts.Ready, main.Status);
+            Assert.Equal("Kein Archiv geöffnet", main.ArchiveName);
+            Assert.Equal(MainWindowViewModel.ProductName, window.Title);
 
-                Assert.Equal(Avalonia.Media.FlowDirection.LeftToRight, window.FlowDirection);
+            Assert.Equal(Avalonia.Media.FlowDirection.LeftToRight, window.FlowDirection);
 
-                // Arabic mirrors the window at once; the German values stay left to right.
-                box.SelectedItem = main.Languages.Single(l => l.Code == "ar");
-                Ui.Settle();
-                Assert.True(Shows(window, UiLanguages.Get("ar")!.Texts.WelcomeTitle));
-                Assert.Equal(Avalonia.Media.FlowDirection.RightToLeft, window.FlowDirection);
-                Assert.Equal(
-                    Avalonia.Media.FlowDirection.RightToLeft,
-                    window.FindControl<Button>("OpenButton")!.FlowDirection
-                );
+            // Arabic mirrors the window at once; the German values stay left to right.
+            box.SelectedItem = main.Languages.Single(l => l.Code == "ar");
+            Ui.Settle();
+            Assert.True(Shows(window, UiLanguages.Get("ar")!.Texts.WelcomeTitle));
+            Assert.Equal(Avalonia.Media.FlowDirection.RightToLeft, window.FlowDirection);
+            Assert.Equal(
+                Avalonia.Media.FlowDirection.RightToLeft,
+                window.FindControl<Button>("OpenButton")!.FlowDirection
+            );
 
-                main.SelectedLanguage = UiLanguages.English;
-                Ui.Settle();
-                Assert.True(Shows(window, "Your documents, your computer"));
-                Assert.Same(main.Languages[1], box.SelectedItem);
-                Assert.Equal(Avalonia.Media.FlowDirection.LeftToRight, window.FlowDirection);
-                window.Close();
-                return Task.CompletedTask;
-            },
-            CancellationToken.None
-        );
+            main.SelectedLanguage = UiLanguages.English;
+            Ui.Settle();
+            Assert.True(Shows(window, "Your documents, your computer"));
+            Assert.Same(main.Languages[1], box.SelectedItem);
+            Assert.Equal(Avalonia.Media.FlowDirection.LeftToRight, window.FlowDirection);
+            window.Close();
+            return Task.CompletedTask;
+        });
     }
 
     [Fact]
@@ -713,74 +697,63 @@ public sealed partial class LocalizationTests
         using var english = Lang.Use(UiLanguages.English);
         using var tmp = new TempDir();
         using var session = HeadlessUnitTestSession.StartNew(typeof(TestAppBuilder));
-        await session.Dispatch(
-            async () =>
-            {
-                var dialogs = new FakeDialogs { Folder = Path.Combine(tmp.Path, "Archiv") };
-                Repo.WriteProfile(dialogs.Folder);
-                using var main = new MainWindowViewModel(Repo.Options, Repo.Models, dialogs);
-                var window = new MainWindow { DataContext = main };
-                window.Show();
-                await main.OpenArchiveCommand.ExecuteAsync(null);
-                await main.ImportFilesAsync([
-                    Repo.Pdf("doc_dv318kjvyaqbr357cez1"),
-                    Repo.Pdf("doc_s7rxstcn690w939f3jaq"),
-                ]);
-                Assert.StartsWith("2 added", main.Status, StringComparison.Ordinal);
-                main.Review.Selected = main.Review.Queue.Single(q =>
-                    main.Documents.Single(d => d.Id == q.Id).OriginalName
-                    == "doc_dv318kjvyaqbr357cez1.pdf"
-                );
-                await main.Review.Loaded;
-                var field = main.Review.Fields.First(f => f.Key == "document_number");
-                Assert.Equal("Document number", field.Label);
-                field.Text = "EDITED-1";
+        await session.Run(async () =>
+        {
+            var dialogs = new FakeDialogs { Folder = Path.Combine(tmp.Path, "Archiv") };
+            Repo.WriteProfile(dialogs.Folder);
+            using var main = new MainWindowViewModel(Repo.Options, Repo.Models, dialogs);
+            var window = new MainWindow { DataContext = main };
+            window.Show();
+            await main.OpenArchiveCommand.ExecuteAsync(null);
+            await main.ImportFilesAsync([
+                Repo.Pdf("doc_dv318kjvyaqbr357cez1"),
+                Repo.Pdf("doc_s7rxstcn690w939f3jaq"),
+            ]);
+            Assert.Equal("Added: 2, already in the archive: 0, failed: 0.", main.Status);
+            main.Review.Selected = main.Review.Queue.Single(q =>
+                main.Documents.Single(d => d.Id == q.Id).OriginalName
+                == "doc_dv318kjvyaqbr357cez1.pdf"
+            );
+            await main.Review.Loaded;
+            var field = main.Review.Fields.First(f => f.Key == "document_number");
+            Assert.Equal("Document number", field.Label);
+            field.Text = "EDITED-1";
 
-                main.SelectedLanguage = UiLanguages.German;
-                Ui.Settle();
-                Assert.StartsWith("2 hinzugefügt", main.Status, StringComparison.Ordinal);
-                Assert.Equal("Zu prüfen: 2 von 2", main.Review.QueueTitle);
-                Assert.Equal("2 Belege · 2 zu prüfen", main.CountsText);
-                Assert.Same(field, main.Review.Fields.First(f => f.Key == "document_number"));
-                Assert.Equal("Belegnummer", field.Label);
-                Assert.Equal("EDITED-1", field.Text);
-                Assert.StartsWith("Risiko", main.Review.RiskText, StringComparison.Ordinal);
-                Assert.All(main.Review.Queue, q =>
-                    Assert.StartsWith("Risiko", q.RiskText, StringComparison.Ordinal)
-                );
-                Assert.Contains("Kontoauszug", main.Payments.Summary, StringComparison.Ordinal);
-                Assert.Contains("gezählt", main.TaxDraft.CountsText, StringComparison.Ordinal);
-                Assert.Contains(main.TaxDraft.Warnings, w =>
-                    w.StartsWith("Die Steuerzuordnung", StringComparison.Ordinal)
-                );
-                Assert.Contains(
-                    "nicht zur Abgabe",
-                    main.TaxDraft.Heading,
-                    StringComparison.Ordinal
-                );
-                Assert.Contains(main.Audit.Entries, e => e.Action == "aufgenommen");
-                Assert.Equal(
-                    "Kontoauszug",
-                    main.Review.ClassOptions.Single(o => o.Key == "bank_statement").Label
-                );
+            main.SelectedLanguage = UiLanguages.German;
+            Ui.Settle();
+            Assert.Equal("Hinzugefügt: 2, schon im Archiv: 0, fehlgeschlagen: 0.", main.Status);
+            Assert.Equal("Zu prüfen: 2 von 2", main.Review.QueueTitle);
+            Assert.Equal("2 Belege · 2 zu prüfen", main.CountsText);
+            Assert.Same(field, main.Review.Fields.First(f => f.Key == "document_number"));
+            Assert.Equal("Belegnummer", field.Label);
+            Assert.Equal("EDITED-1", field.Text);
+            Assert.StartsWith("Risiko", main.Review.RiskText, StringComparison.Ordinal);
+            Assert.All(main.Review.Queue, q =>
+                Assert.StartsWith("Risiko", q.RiskText, StringComparison.Ordinal)
+            );
+            Assert.Contains("Kontoauszug", main.Payments.Summary, StringComparison.Ordinal);
+            Assert.Contains("gezählt", main.TaxDraft.CountsText, StringComparison.Ordinal);
+            Assert.Contains(main.TaxDraft.Warnings, w =>
+                w.StartsWith("Das EÜR-Schema ist ungeprüft", StringComparison.Ordinal)
+            );
+            Assert.Contains("nicht zur Abgabe", main.TaxDraft.Heading, StringComparison.Ordinal);
+            Assert.Contains(main.Audit.Entries, e => e.Action == "aufgenommen");
+            Assert.Equal(
+                "Kontoauszug",
+                main.Review.ClassOptions.Single(o => o.Key == "bank_statement").Label
+            );
 
-                // The tax draft's warning not to file it shows in both languages.
-                main.SelectedTab = 2;
-                Ui.Settle();
-                Assert.True(Shows(window, UiLanguages.German.Texts.DraftNotForFiling));
-                main.SelectedLanguage = UiLanguages.English;
-                Ui.Settle();
-                Assert.True(Shows(window, UiLanguages.English.Texts.DraftNotForFiling));
-                Assert.Contains(
-                    "nicht zur Abgabe",
-                    main.TaxDraft.Heading,
-                    StringComparison.Ordinal
-                );
-                Assert.Equal("EDITED-1", field.Text);
-                window.Close();
-            },
-            CancellationToken.None
-        );
+            // The tax draft's warning not to file it shows in both languages.
+            main.SelectedTab = 2;
+            Ui.Settle();
+            Assert.True(Shows(window, UiLanguages.German.Texts.DraftNotForFiling));
+            main.SelectedLanguage = UiLanguages.English;
+            Ui.Settle();
+            Assert.True(Shows(window, UiLanguages.English.Texts.DraftNotForFiling));
+            Assert.Contains("nicht zur Abgabe", main.TaxDraft.Heading, StringComparison.Ordinal);
+            Assert.Equal("EDITED-1", field.Text);
+            window.Close();
+        });
     }
 
     private static bool Shows(Window window, string text) =>

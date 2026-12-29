@@ -118,6 +118,31 @@ internal static class Ui
     }
 }
 
+/// <summary>Runs a test scenario on the session's UI thread and waits until it is done.</summary>
+/// <remarks>
+/// <see cref="HeadlessUnitTestSession"/> has no <c>Dispatch(Func&lt;Task&gt;)</c>: an async lambda
+/// without a return value binds to <c>Dispatch&lt;Task&gt;(Func&lt;Task&gt;)</c>, and awaiting that
+/// waits only until the first <c>await</c> inside the scenario, so the rest may never run.
+/// Use <see cref="Run"/> instead of <c>session.Dispatch</c>; a test checks the sources for it.
+/// </remarks>
+internal static class Scenario
+{
+    public static async Task Run(this HeadlessUnitTestSession session, Func<Task> scenario)
+    {
+        // Returning a value selects Dispatch<T>(Func<Task<T>>), which runs the dispatcher until
+        // the whole scenario is done and rethrows its exceptions.
+        var done = await session.Dispatch(
+            async () =>
+            {
+                await scenario();
+                return true;
+            },
+            CancellationToken.None
+        );
+        Assert.True(done);
+    }
+}
+
 /// <summary>Sets the interface language for a test and restores English (the default) afterwards.</summary>
 internal sealed class Lang : IDisposable
 {
