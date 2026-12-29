@@ -321,6 +321,10 @@
     "MatchCombined": "transferencia agrupada",
     "DraftNotForFiling": "Solo un borrador: no lo presente ante la oficina tributaria (Finanzamt).",
     "DraftMapping": "Asignación {0}, versión {1}, estado {2}. Importes en EUR, de modelos entrenados con datos sintéticos; un asesor fiscal (Steuerberater/in) debe comprobar cada cifra.",
+    "DraftMappingReviewed": "revisado",
+    "DraftMappingUnreviewed": "sin revisar",
+    "DraftRateMixed": "mixto",
+    "DraftRateUnknown": "desconocido",
     "DraftNoMapping": "No se encontró ninguna asignación fiscal (mappings/de/euer-2026.json).",
     "BusyDraft": "Preparando el borrador fiscal…",
     "DraftCounted": {

@@ -320,7 +320,11 @@
     "MatchPartial": "kısmi ödemeler",
     "MatchCombined": "toplu havale",
     "DraftNotForFiling": "Yalnızca taslak – vergi dairesine (Finanzamt) verilmez.",
-    "DraftMapping": "EÜR satır tablosu {0}, sürüm {1}, durum {2}. Tutarlar EUR cinsinden ve sentetik verilerle eğitilmiş modellerden; her rakamı bir vergi danışmanı (Steuerberater/in) kontrol etmelidir.",
+    "DraftMapping": "EÜR satır tablosu {0}, sürüm {1}, durum: {2}. Tutarlar EUR cinsinden ve sentetik verilerle eğitilmiş modellerden; her rakamı bir vergi danışmanı (Steuerberater/in) kontrol etmelidir.",
+    "DraftMappingReviewed": "kontrol edildi",
+    "DraftMappingUnreviewed": "kontrol edilmedi",
+    "DraftRateMixed": "karışık",
+    "DraftRateUnknown": "bilinmiyor",
     "DraftNoMapping": "EÜR satır tablosu bulunamadı (mappings/de/euer-2026.json).",
     "BusyDraft": "Vergi taslağı hazırlanıyor…",
     "DraftCounted": {

@@ -22,7 +22,8 @@ public sealed record ExclusionRow(string Document, string Reason);
 /// A tax draft (DESIGN.md §7.11) from the archive: always an unreviewed draft, never for
 /// filing. By default only reviewed documents count, and payments found by reconciliation
 /// date them. The draft itself (heading, positions, VAT table) is German in every interface
-/// language, because it follows the German forms; the texts around it are translated.
+/// language, because it follows the German forms; the texts around it are translated, and so
+/// are the rate words <c>mixed</c> and <c>unknown</c> in the VAT table.
 /// </summary>
 public sealed partial class TaxDraftViewModel(IWorkspace workspace, TaxMapping? mapping)
     : ViewModelBase
@@ -109,19 +110,25 @@ public sealed partial class TaxDraftViewModel(IWorkspace workspace, TaxMapping? 
             return;
         }
 
-        Draft = draft;
-        _shownWith = (include, reconcile);
         Show(draft, include, reconcile);
     }
 
-    private void Show(TaxDraft draft, bool include, bool reconcile)
+    /// <summary>Shows <paramref name="draft"/>, built with or without unreviewed documents and payments.</summary>
+    internal void Show(TaxDraft draft, bool include, bool reconcile)
     {
+        Draft = draft;
+        _shownWith = (include, reconcile);
         Lines.Clear();
         Vat.Clear();
         Warnings.Clear();
         Excluded.Clear();
         Heading = $"ENTWURF – Steuerjahr {draft.TaxYear} – nicht zur Abgabe";
-        MappingText = F(T.DraftMapping, draft.MappingId, draft.MappingVersion, draft.MappingStatus);
+        MappingText = F(
+            T.DraftMapping,
+            draft.MappingId,
+            draft.MappingVersion,
+            Display.MappingStatus(draft.MappingStatus)
+        );
         foreach (var l in draft.Lines)
         {
             Lines.Add(
@@ -140,7 +147,7 @@ public sealed partial class TaxDraftViewModel(IWorkspace workspace, TaxMapping? 
             Vat.Add(
                 new VatLineRow(
                     v.Side == "output" ? "Umsatzsteuer" : "Vorsteuer",
-                    v.Rate,
+                    Display.DraftRate(v.Rate),
                     Display.GermanEur(v.Net),
                     Display.GermanEur(v.Vat)
                 )

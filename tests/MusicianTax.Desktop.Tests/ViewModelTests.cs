@@ -160,6 +160,96 @@ public sealed class ViewModelTests
             }
         ).Level;
 
+    /// <summary>A workspace without an archive, for view models that only show what they are given.</summary>
+    private sealed class NoArchive : IWorkspace
+    {
+        public ArchiveSession? Session => null;
+
+        public Task<bool> RunAsync(string busyText, Func<ArchiveSession, Task> work) =>
+            Task.FromResult(false);
+
+        public Task ReloadAsync(long? select = null) => Task.CompletedTask;
+
+        public void Report(Func<string> message) { }
+
+        public IReadOnlyList<DocumentRow> Documents => [];
+
+        public IDialogService Dialogs { get; } = new FakeDialogs();
+    }
+
+    [Fact]
+    public void The_VAT_table_and_the_mapping_status_show_no_internal_words()
+    {
+        var mapping = Json.Read<TaxMapping>(
+            Path.Combine(Repo.Root, "mappings", "de", "euer-2026.json")
+        );
+        var draft = new TaxDraft
+        {
+            MappingId = mapping.Id,
+            MappingVersion = mapping.Version,
+            MappingStatus = "unreviewed",
+            TaxYear = 2026,
+            Lines = [],
+            Vat =
+            [
+                new VatLine("output", "19%", 100_00, 19_00),
+                new VatLine("input", "mixed", 50_00, 6_00),
+                new VatLine("input", "unknown", 20_00, 0),
+            ],
+            Excluded = [],
+            DatedByDocument = [],
+            Warnings = [],
+        };
+        var vm = new TaxDraftViewModel(new NoArchive(), mapping);
+        vm.Show(draft, include: false, reconcile: false);
+        Assert.Equal(["19%", "mixed", "unknown"], vm.Vat.Select(v => v.Rate));
+        Assert.Contains("status unreviewed.", vm.MappingText, StringComparison.Ordinal);
+
+        // Every language has its own words, and a change of language shows them at once.
+        foreach (var code in UiLanguages.Codes())
+        {
+            using (Lang.Use(UiLanguages.Get(code)!))
+            {
+                vm.Relocalize();
+                var t = Localizer.Current.T;
+                Assert.Equal(
+                    ["Umsatzsteuer", "Vorsteuer", "Vorsteuer"],
+                    vm.Vat.Select(v => v.Side)
+                );
+                Assert.Equal(
+                    ["19%", t.DraftRateMixed, t.DraftRateUnknown],
+                    vm.Vat.Select(v => v.Rate)
+                );
+                Assert.Contains(t.DraftMappingUnreviewed, vm.MappingText, StringComparison.Ordinal);
+                if (code != "en")
+                {
+                    Assert.DoesNotContain(vm.Vat, v => v.Rate is "mixed" or "unknown");
+                    Assert.DoesNotContain("unreviewed", vm.MappingText, StringComparison.Ordinal);
+                }
+            }
+        }
+
+        using (Lang.Use(UiLanguages.German))
+        {
+            vm.Relocalize();
+            Assert.Equal(["19%", "gemischt", "unbekannt"], vm.Vat.Select(v => v.Rate));
+            Assert.Contains("Status ungeprüft.", vm.MappingText, StringComparison.Ordinal);
+        }
+
+        Assert.Equal(
+            "geprüft",
+            Localize(UiLanguages.German, () => Display.MappingStatus("reviewed"))
+        );
+    }
+
+    private static string Localize(UiLanguage language, Func<string> text)
+    {
+        using (Lang.Use(language))
+        {
+            return text();
+        }
+    }
+
     private static readonly string EmptyFields = BuildEmptyFields();
 
     private static string BuildEmptyFields()

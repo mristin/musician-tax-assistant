@@ -862,6 +862,18 @@ public sealed class Texts
     /// <summary>Mapping {0} version {1}, status {2}. Amounts in EUR, from models trained on synthetic data; a tax adviser must check every figure.</summary>
     public string DraftMapping { get; init; } = "";
 
+    /// <summary>reviewed (the status of the tax mapping in <see cref="DraftMapping"/>)</summary>
+    public string DraftMappingReviewed { get; init; } = "";
+
+    /// <summary>unreviewed (the status of the tax mapping in <see cref="DraftMapping"/>)</summary>
+    public string DraftMappingUnreviewed { get; init; } = "";
+
+    /// <summary>mixed (a VAT rate in the tax draft's VAT table: the amounts fit no single rate)</summary>
+    public string DraftRateMixed { get; init; } = "";
+
+    /// <summary>unknown (a VAT rate in the tax draft's VAT table: the document's VAT is unknown)</summary>
+    public string DraftRateUnknown { get; init; } = "";
+
     /// <summary>No tax mapping found (mappings/de/euer-2026.json).</summary>
     public string DraftNoMapping { get; init; } = "";
 

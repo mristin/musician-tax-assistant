@@ -300,9 +300,16 @@ Missing app features (noted as still open under S13):
 
 Found while doing S24–S27 (asked on 2026-12-29; each committed and pushed when done):
 
-- [ ] **S31. VAT rate values untranslated**: the "Satz" column of the tax draft's VAT table
+- [x] **S31. VAT rate values untranslated**: the "Satz" column of the tax draft's VAT table
       shows the raw words "mixed" and "unknown" in every language (`VatLineRow` in
       `TaxDraftViewModel.cs`); translate them in all 14 catalogues, with a review agent.
+      Result: `Display.DraftRate` maps "mixed"/"unknown" to `DraftRateMixed`/`DraftRateUnknown`
+      (numeric rates such as "19%" stay as in the German draft); the search for other raw
+      values found one more, the mapping status ("unreviewed") in the draft's note, now
+      `Display.MappingStatus` (`DraftMappingReviewed`/`DraftMappingUnreviewed`). 4 new texts in
+      all 14 languages and the Arabic `RestoreTargetNotEmpty` in the polite form
+      (docs/translations/s31-vat-rates.md, reviewed in s31-review.md); test in ViewModelTests; tax-draft-de.png rendered
+      again (tax-draft.png unchanged: same English words).
 - [ ] **S32. Desktop tests that may test nothing**: in `WorkflowTests` and
       `MainWindowTests.A_missing_archive_folder_choice_changes_nothing`,
       `session.Dispatch(async () => {...})` returns no value, binds to `Dispatch<Task>` and

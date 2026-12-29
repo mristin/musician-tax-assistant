@@ -321,6 +321,10 @@
     "MatchCombined": "combined transfer",
     "DraftNotForFiling": "Draft only – not for filing with the tax office (Finanzamt).",
     "DraftMapping": "Mapping {0} version {1}, status {2}. Amounts in EUR, from models trained on synthetic data; a tax adviser (Steuerberater/in) must check every figure.",
+    "DraftMappingReviewed": "reviewed",
+    "DraftMappingUnreviewed": "unreviewed",
+    "DraftRateMixed": "mixed",
+    "DraftRateUnknown": "unknown",
     "DraftNoMapping": "No tax mapping found (mappings/de/euer-2026.json).",
     "BusyDraft": "Preparing the tax draft…",
     "DraftCounted": {

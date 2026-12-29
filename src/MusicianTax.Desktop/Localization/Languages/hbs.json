@@ -329,6 +329,10 @@
     "MatchCombined": "zbirna uplata",
     "DraftNotForFiling": "Samo nacrt – ne predaje se poreznoj upravi (Finanzamt).",
     "DraftMapping": "Mapiranje {0}, verzija {1}, status {2}. Iznosi u EUR, iz modela obučenih na sintetičkim podacima; porezni savjetnik (Steuerberater/in) mora provjeriti svaki broj.",
+    "DraftMappingReviewed": "provjereno",
+    "DraftMappingUnreviewed": "neprovjereno",
+    "DraftRateMixed": "mješovita",
+    "DraftRateUnknown": "nepoznata",
     "DraftNoMapping": "Porezno mapiranje nije pronađeno (mappings/de/euer-2026.json).",
     "BusyDraft": "Priprema poreznog nacrta…",
     "DraftCounted": {

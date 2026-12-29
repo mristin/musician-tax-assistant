@@ -320,7 +320,11 @@
     "MatchPartial": "आंशिक भुगतान",
     "MatchCombined": "संयुक्त ट्रांसफ़र",
     "DraftNotForFiling": "केवल ड्राफ़्ट – कर कार्यालय (Finanzamt) में जमा करने के लिए नहीं।",
-    "DraftMapping": "मैपिंग {0} संस्करण {1}, स्थिति {2}। राशियाँ EUR में, सिंथेटिक डेटा पर प्रशिक्षित मॉडलों से; हर आँकड़े की जाँच किसी कर सलाहकार (Steuerberater/in) को करनी होगी।",
+    "DraftMapping": "मैपिंग {0} संस्करण {1}, स्थिति: {2}। राशियाँ EUR में, सिंथेटिक डेटा पर प्रशिक्षित मॉडलों से; हर आँकड़े की जाँच किसी कर सलाहकार (Steuerberater/in) को करनी होगी।",
+    "DraftMappingReviewed": "जाँचा गया",
+    "DraftMappingUnreviewed": "जाँचा नहीं गया",
+    "DraftRateMixed": "मिश्रित",
+    "DraftRateUnknown": "अज्ञात",
     "DraftNoMapping": "कोई टैक्स मैपिंग नहीं मिली (mappings/de/euer-2026.json)।",
     "BusyDraft": "टैक्स ड्राफ़्ट तैयार हो रहा है…",
     "DraftCounted": {

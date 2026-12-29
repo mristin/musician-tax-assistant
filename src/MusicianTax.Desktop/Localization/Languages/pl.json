@@ -329,6 +329,10 @@
     "MatchCombined": "przelew zbiorczy",
     "DraftNotForFiling": "Tylko projekt – nie do złożenia w urzędzie skarbowym (Finanzamt).",
     "DraftMapping": "Mapowanie {0}, wersja {1}, status {2}. Kwoty w EUR, z modeli trenowanych na danych syntetycznych; doradca podatkowy (Steuerberater/in) musi sprawdzić każdą liczbę.",
+    "DraftMappingReviewed": "sprawdzony",
+    "DraftMappingUnreviewed": "niesprawdzony",
+    "DraftRateMixed": "mieszana",
+    "DraftRateUnknown": "nieznana",
     "DraftNoMapping": "Nie znaleziono mapowania podatkowego (mappings/de/euer-2026.json).",
     "BusyDraft": "Przygotowywanie projektu rozliczenia…",
     "DraftCounted": {

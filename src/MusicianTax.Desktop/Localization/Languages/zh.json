@@ -313,6 +313,10 @@
     "MatchCombined": "合并转账",
     "DraftNotForFiling": "仅为草稿 – 不可提交给税务局（Finanzamt）。",
     "DraftMapping": "映射 {0}，版本 {1}，状态 {2}。金额单位为欧元，由基于合成数据训练的模型得出；每个数字都须由税务顾问（Steuerberater/in）核对。",
+    "DraftMappingReviewed": "已审核",
+    "DraftMappingUnreviewed": "未审核",
+    "DraftRateMixed": "混合",
+    "DraftRateUnknown": "未知",
     "DraftNoMapping": "未找到税务映射（mappings/de/euer-2026.json）。",
     "BusyDraft": "正在生成税务草稿…",
     "DraftCounted": {

@@ -321,6 +321,10 @@
     "MatchCombined": "virement groupé",
     "DraftNotForFiling": "Simple brouillon – à ne pas déposer auprès du centre des impôts (Finanzamt).",
     "DraftMapping": "Correspondance {0} version {1}, statut {2}. Montants en EUR, issus de modèles entraînés sur des données synthétiques ; un conseiller fiscal (Steuerberater/in) doit vérifier chaque chiffre.",
+    "DraftMappingReviewed": "vérifié",
+    "DraftMappingUnreviewed": "non vérifié",
+    "DraftRateMixed": "mixte",
+    "DraftRateUnknown": "inconnu",
     "DraftNoMapping": "Aucune correspondance fiscale trouvée (mappings/de/euer-2026.json).",
     "BusyDraft": "Préparation du brouillon fiscal…",
     "DraftCounted": {

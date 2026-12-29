@@ -249,6 +249,27 @@ public static class Display
             _ => treatment.Replace('_', ' '),
         };
 
+    /// <summary>
+    /// A VAT rate of the tax draft (<c>TaxDraftBuilder</c>): <c>19%</c> and the other printed
+    /// or inferred rates as they are, <c>mixed</c> and <c>unknown</c> in the interface language.
+    /// </summary>
+    public static string DraftRate(string rate) =>
+        rate switch
+        {
+            "mixed" => T.DraftRateMixed,
+            "unknown" => T.DraftRateUnknown,
+            _ => rate,
+        };
+
+    /// <summary>The status of a tax mapping (<c>reviewed</c> or <c>unreviewed</c>).</summary>
+    public static string MappingStatus(string status) =>
+        status switch
+        {
+            "reviewed" => T.DraftMappingReviewed,
+            "unreviewed" => T.DraftMappingUnreviewed,
+            _ => status.Replace('_', ' '),
+        };
+
     public static string Direction(string direction) =>
         direction switch
         {

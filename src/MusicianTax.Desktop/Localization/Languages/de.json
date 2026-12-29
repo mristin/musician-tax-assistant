@@ -321,6 +321,10 @@
     "MatchCombined": "Sammelüberweisung",
     "DraftNotForFiling": "Nur ein Entwurf – nicht beim Finanzamt einreichen.",
     "DraftMapping": "EÜR-Schema {0} Version {1}, Status {2}. Beträge in EUR, von Modellen, die mit synthetischen Daten trainiert wurden; eine Steuerberaterin oder ein Steuerberater muss jede Zahl prüfen.",
+    "DraftMappingReviewed": "geprüft",
+    "DraftMappingUnreviewed": "ungeprüft",
+    "DraftRateMixed": "gemischt",
+    "DraftRateUnknown": "unbekannt",
     "DraftNoMapping": "Kein EÜR-Schema gefunden (mappings/de/euer-2026.json).",
     "BusyDraft": "Der Steuerentwurf wird vorbereitet…",
     "DraftCounted": {

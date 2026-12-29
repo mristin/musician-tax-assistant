@@ -313,6 +313,10 @@
     "MatchCombined": "一括振込",
     "DraftNotForFiling": "下書きのみ – 税務署（Finanzamt）への提出用ではありません。",
     "DraftMapping": "マッピング {0} バージョン {1}、ステータス {2}。金額はEUR建てで、合成データで学習したモデルによるものです。すべての数値を税理士（Steuerberater/in）が確認する必要があります。",
+    "DraftMappingReviewed": "確認済み",
+    "DraftMappingUnreviewed": "未確認",
+    "DraftRateMixed": "混在",
+    "DraftRateUnknown": "不明",
     "DraftNoMapping": "税務マッピングが見つかりません（mappings/de/euer-2026.json）。",
     "BusyDraft": "税務下書きを作成しています…",
     "DraftCounted": {

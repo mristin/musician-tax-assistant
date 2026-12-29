@@ -321,6 +321,10 @@
     "MatchCombined": "bonifico cumulativo",
     "DraftNotForFiling": "Solo una bozza – da non presentare all'ufficio delle imposte (Finanzamt).",
     "DraftMapping": "Mappatura {0} versione {1}, stato {2}. Importi in EUR, da modelli addestrati su dati sintetici; un consulente fiscale (Steuerberater/in) deve verificare ogni cifra.",
+    "DraftMappingReviewed": "verificato",
+    "DraftMappingUnreviewed": "non verificato",
+    "DraftRateMixed": "mista",
+    "DraftRateUnknown": "sconosciuta",
     "DraftNoMapping": "Nessuna mappatura fiscale trovata (mappings/de/euer-2026.json).",
     "BusyDraft": "Preparazione della bozza fiscale…",
     "DraftCounted": {
