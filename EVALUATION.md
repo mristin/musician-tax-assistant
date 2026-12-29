@@ -51,6 +51,7 @@ The protocol for each later phase is in DESIGN.md §7.6–§7.11.
 | Constraints (5) | share of documents whose extracted totals satisfy arithmetic; abstention rate |
 | Reconciliation (7) | pair precision/recall of document ↔ payment links; combined transfers and partial payments reported separately |
 | Uncertainty (8) | expected calibration error, coverage and set size of conformal sets at the target level on each test split |
+| Tax drafts (10) | per split, Σ over archives of the absolute difference between the pipeline draft and the annotation draft, divided by the annotation draft's total: gross per EÜR position, output VAT, input VAT; share of exact position totals (DESIGN.md §7.11.3). Errors of two documents of one archive cancel. `dev/training/vat_errors.py` breaks a `--details` file down by document and cause (D38) |
 
 Field values are compared with the annotation's field states
 (`annotations/<doc_id>.json` → `fields`), never with the transaction truth, because a
@@ -82,3 +83,16 @@ instead:
 
 Both are relative checks: they are harsher than the shipped model's situation (fewer
 families remain), and their vocabulary is that of the full train split.
+
+## Re-evaluating a used test split
+
+The corpus-v2, v3 and v4 test splits have each been run once. A change made after that
+(S21, D38: input VAT) is decided on the validation splits, `calibration` and `train`; a
+test number measured after it is reported as "re-evaluated (test already used)" next to
+the first number, never in its place, and is no fresh estimate. A new corpus gives the
+next unbiased test.
+
+S21 (2026-12-29), input VAT error over archives, before → after (before with the corrected
+truth of D38): `validation` 1.08 → 1.08 %, `validation_unseen_template` 4.87 → 1.36 %,
+train 0.50 → 0.19 %; corpus-v4 test, re-evaluated, 19.31 → 2.30 % (first reported 19.38 %).
+Details in [docs/progress/followups-2026-12-29-input-vat.md](docs/progress/followups-2026-12-29-input-vat.md).

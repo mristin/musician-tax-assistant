@@ -114,6 +114,34 @@ public class TaxTests
     }
 
     [Fact]
+    public void Of_two_copies_the_readable_one_is_counted()
+    {
+        // A severely degraded scan sorts first but shows no amount: the original counts (S21).
+        var day = new DateOnly(2026, 3, 22);
+        DraftItem[] items =
+        [
+            new("a-scan", "expense", "sheet_music", null, null, null, null, null, true, "t1"),
+            new(
+                "b-pdf",
+                "expense",
+                "sheet_music",
+                day,
+                null,
+                Eur(10000),
+                Eur(700),
+                Eur(10700),
+                true,
+                "t1"
+            ),
+        ];
+        var d = TaxDraftBuilder.Build(Mapping, items, includeUnreviewed: false);
+        Assert.Equal(["b-pdf"], d.Lines.Single(l => l.Key == "expense.material").Documents);
+        Assert.Contains(d.Excluded, e =>
+            e.Document == "a-scan" && e.Reason == "same transaction as b-pdf"
+        );
+    }
+
+    [Fact]
     public void Shipped_mapping_loads_and_stays_unreviewed_until_signed()
     {
         var m = Json.Read<TaxMapping>(RepoPaths.Combine("mappings", "de", "euer-2026.json"));
@@ -266,6 +294,27 @@ public class TaxDraftSignAndCurrencyTests
             "mtax fx fetch",
             Assert.Single(none.Excluded).Reason,
             StringComparison.Ordinal
+        );
+    }
+
+    [Fact]
+    public void A_found_payment_without_a_read_date_is_not_reported_missing()
+    {
+        var invoice = Fixtures.EmptyFields() with
+        {
+            DocumentDate = new FieldValue<DateOnly>.Present(new DateOnly(2026, 12, 7), "", []),
+        };
+        IReadOnlyList<(DateOnly, DateOnly)> coverage =
+        [
+            (new DateOnly(2026, 1, 1), new DateOnly(2026, 12, 31)),
+        ];
+        Assert.Equal(
+            PaymentStatus.NotFound,
+            StatementCoverage.Status("invoice", invoice, null, coverage, 2026)
+        );
+        Assert.Equal(
+            PaymentStatus.Unknown,
+            StatementCoverage.Status("invoice", invoice, null, coverage, 2026, paymentFound: true)
         );
     }
 

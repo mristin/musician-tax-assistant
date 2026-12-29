@@ -173,6 +173,47 @@ public class SumMatchTests
     }
 
     [Fact]
+    public void Instalments_are_found_among_many_transfers_to_a_namesake()
+    {
+        // Three instalments to "Tonladen Baumann e.K." and, closer in time, many transfers
+        // to "Florian Baumann" that share one name token (S21): the strong links go first.
+        var day = new DateOnly(2026, 6, 14);
+        Evidence[] evidence =
+        [
+            new("inv", "INV-01044", day, Eur(3248696), "Tonladen Baumann e.K.", "Jonas Fischer"),
+        ];
+        var lines = new List<StatementEntry>
+        {
+            new("s#0", day.AddDays(10), Eur(-1082898), "Tonladen Baumann e.K.", null),
+            new("s#1", day.AddDays(33), Eur(-1082898), "Tonladen Baumann e.K.", null),
+            new("s#2", day.AddDays(70), Eur(-1082900), "Tonladen Baumann e.K.", null),
+        };
+        for (var i = 0; i < 14; i++)
+        {
+            lines.Add(
+                new($"t#{i}", day.AddDays(i * 3 - 20), Eur(-1000 - i), "Florian Baumann", null)
+            );
+        }
+
+        var r = Reconciler.Run(Hand, evidence, lines);
+        var paid = r.Matches.SelectMany(m => r.LineGroups[m.LineGroup]).Order().ToList();
+        Assert.Equal(["s#0", "s#1", "s#2"], paid);
+        Assert.All(r.Matches, m => Assert.Equal(MatchKind.Partial, m.Kind));
+    }
+
+    [Fact]
+    public void Evidence_without_a_read_gross_is_matched_by_net_plus_vat()
+    {
+        var f = Fixtures.EmptyFields() with
+        {
+            NetTotal = new FieldValue<Money>.Present(Eur(825491), "", []),
+            VatTotal = new FieldValue<Money>.Present(Eur(156843), "", []),
+        };
+        Assert.Equal(Eur(982334), Evidence.Of("e", f).Gross);
+        Assert.Null(Evidence.Of("e", Fixtures.EmptyFields()).Gross);
+    }
+
+    [Fact]
     public void Payment_facts_date_a_group_by_its_first_transfer()
     {
         var lines = new[]
@@ -212,11 +253,20 @@ public class SumMatchTests
             ]
         );
         var facts = PaymentFacts.Of(rec, lines);
-        Assert.Equal(new EvidencePayment("g0", new DateOnly(2026, 3, 2), Eur(10000)), facts["e1"]);
+        Assert.Equal(
+            new EvidencePayment("g0", new DateOnly(2026, 3, 2), Eur(10000), Matched: true),
+            facts["e1"]
+        );
         Assert.Equal("g0", facts["e2"].Group);
-        Assert.Equal(new EvidencePayment("g1", new DateOnly(2026, 4, 1), null), facts["e3"]);
+        Assert.Equal(
+            new EvidencePayment("g1", new DateOnly(2026, 4, 1), null, Matched: true),
+            facts["e3"]
+        );
         Assert.Equal(new EvidencePayment("g3", null, null), facts["e5"]);
         // A transfer in another currency gives a date but no EUR amount.
-        Assert.Equal(new EvidencePayment("g4", new DateOnly(2026, 4, 1), null), facts["e6"]);
+        Assert.Equal(
+            new EvidencePayment("g4", new DateOnly(2026, 4, 1), null, Matched: true),
+            facts["e6"]
+        );
     }
 }

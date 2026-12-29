@@ -20,10 +20,25 @@ public sealed record Evidence(
             id,
             f.DocumentNumber is FieldValue<string>.Present n ? n.Value : null,
             f.DocumentDate is FieldValue<DateOnly>.Present d ? d.Value : null,
-            f.GrossTotal is FieldValue<Money>.Present g ? g.Value : null,
+            GrossOf(f),
             f.IssuerName is FieldValue<string>.Present i ? i.Value : null,
             f.RecipientName is FieldValue<string>.Present r ? r.Value : null
         );
+
+    /// <summary>
+    /// The gross total; if it was not read, net plus VAT in one currency (what the tax draft
+    /// counts too), so that a payment of the total can still be found.
+    /// </summary>
+    private static Money? GrossOf(DocumentFields f) =>
+        f.GrossTotal is FieldValue<Money>.Present g ? g.Value
+        : f.NetTotal is FieldValue<Money>.Present n
+        && f.VatTotal is FieldValue<Money>.Present v
+        && n.Value.Currency == v.Value.Currency
+            ? new Money(
+                n.Value.Minor + (Math.Sign(n.Value.Minor) * Math.Abs(v.Value.Minor)),
+                n.Value.Currency
+            )
+        : null;
 }
 
 /// <summary>One line of a bank statement.</summary>
@@ -474,6 +489,15 @@ public static class Reconciler
                 && s.Date!.Value.DayNumber - e.Date!.Value.DayNumber is >= MinDays and <= MaxDays;
         }
 
+        // Strong links (the name matches, or the reference holds the number) are tried before
+        // weak ones (one shared name token), so that many transfers to a namesake within a
+        // few weeks cannot push the real parts out of the candidates.
+        int Weak(Evidence e, StatementEntry s)
+        {
+            var c = ComparePayment(e, s);
+            return c[2] == "high" || c[3] == "contains" ? 0 : 1;
+        }
+
         // A one-to-one match found through the number in the reference may be one part of a
         // partial or combined payment: complete it with unmatched parts of the remainder.
         foreach (var m in matches.ToList())
@@ -502,7 +526,8 @@ public static class Reconciler
                         && s.Amount.Value.Minor != 0
                         && Linked(e0, s)
                     )
-                    .OrderBy(x => Math.Abs(x.S!.Date!.Value.DayNumber - e0.Date!.Value.DayNumber))
+                    .OrderBy(x => Weak(e0, x.S!))
+                    .ThenBy(x => Math.Abs(x.S!.Date!.Value.DayNumber - e0.Date!.Value.DayNumber))
                     .ThenBy(x => x.L)
                     .Take(MaxSumCandidates)
                     .ToList();
@@ -545,7 +570,8 @@ public static class Reconciler
                         && e.Gross.Value.Minor != 0
                         && Linked(e, s0)
                     )
-                    .OrderBy(x => Math.Abs(s0.Date!.Value.DayNumber - x.E!.Date!.Value.DayNumber))
+                    .OrderBy(x => Weak(x.E!, s0))
+                    .ThenBy(x => Math.Abs(s0.Date!.Value.DayNumber - x.E!.Date!.Value.DayNumber))
                     .ThenBy(x => x.G)
                     .Take(MaxSumCandidates)
                     .ToList();
@@ -597,7 +623,8 @@ public static class Reconciler
                     && s.Amount.Value.Minor != 0
                     && Linked(e, s)
                 )
-                .OrderBy(x => Math.Abs(x.S!.Date!.Value.DayNumber - e.Date!.Value.DayNumber))
+                .OrderBy(x => Weak(e, x.S!))
+                .ThenBy(x => Math.Abs(x.S!.Date!.Value.DayNumber - e.Date!.Value.DayNumber))
                 .ThenBy(x => x.L)
                 .Take(MaxSumCandidates)
                 .ToList();
@@ -646,7 +673,8 @@ public static class Reconciler
                     && e.Gross.Value.Minor != 0
                     && Linked(e, s)
                 )
-                .OrderBy(x => Math.Abs(s.Date!.Value.DayNumber - x.E!.Date!.Value.DayNumber))
+                .OrderBy(x => Weak(x.E!, s))
+                .ThenBy(x => Math.Abs(s.Date!.Value.DayNumber - x.E!.Date!.Value.DayNumber))
                 .ThenBy(x => x.G)
                 .Take(MaxSumCandidates)
                 .ToList();

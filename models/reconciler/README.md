@@ -3,16 +3,20 @@
 Three Fellegi–Sunter pair models used by `Reconciler` (DESIGN.md §7.8). `mtax reconcile
 train` counts them in C# on the annotation fields of `train`; no Python is involved. After
 the one-to-one assignment, partial and combined payments are matched by unique subset sums
-(D28). Missing values weigh 0 (D31). The previous version (`r1-89bba99d818b`, corpus-v3)
-is in Git history.
+(D28), strong links first (D38). Missing values weigh 0 (D31). The previous versions
+(`r1-ca989f855256`, corpus-v4 before S21; `r1-89bba99d818b`, corpus-v3) are in Git history.
 
-- **Model version**: `r1-ca989f855256`. **Data**: synthetic `corpus-v4` (generator 2.2.0),
-  `train` split (annotation fields). No real document was used. **Date**: 2026-12-28.
+- **Model version**: `r1-566e64585cbe`. **Data**: synthetic `corpus-v4` (generator 2.2.0),
+  `train` split (annotation fields). No real document was used. **Date**: 2026-12-29.
 - **File**: `model.json` (SHA-256
-  `de38843b3bdbfae2e17baef0e7d7c758d6a36027bda0896433b7080119dfe530`). It holds the
+  `cb8e7e210428a8c0e25068a2f1a533b839a2bb5a09624603bc65e0655ba46427`). It holds the
   comparisons, the weight of every level and the thresholds.
-- **Training pairs** (blocked candidates, match/non-match): evidence 1,146/241, lines
-  13,874/0, payment 4,962/823.
+- **Training pairs** (blocked candidates, match/non-match): evidence 1,146/247, lines
+  13,874/0, payment 4,962/831.
+- **Retrained on 2026-12-29 (S21, D38)** with unchanged data: evidence whose gross was not
+  read now takes net + VAT as its gross, which adds a few candidate pairs; the weights moved
+  by at most 0.5. In the same change the subset search tries strongly linked parts first,
+  and a wrapped booking date is read (`Decoder`).
 - **Thresholds** (unchanged, chosen on corpus-v1 validation): evidence 0, lines −1,
   payment 0.
 - **Truth for correcting documents** (since 2026-12-28): a cancellation or a supplier's
@@ -28,7 +32,10 @@ is in Git history.
 | `validation` | annotations | 95.85 / 100.00 / 97.88 |
 | `validation` | pipeline | 95.71 / 97.10 / 96.40 |
 | `validation_unseen_template` | annotations | 100.00 / 95.15 / 97.52 |
-| `validation_unseen_template` | pipeline | 100.00 / 93.92 / 96.86 |
+| `validation_unseen_template` | pipeline | 100.00 / 94.73 / 97.29 (before S21: 93.92 / 96.86) |
+
+On the train split (annotation fields / pipeline fields) line-pays-evidence recall is
+95.94 / 89.55 % (before S21: 95.74 / 88.77 %) at unchanged precision (99.90 / 99.67 %).
 
 ## Benchmark (test splits, run once, 2026-12-28)
 
@@ -45,8 +52,16 @@ is in Git history.
 | … combined payments (recall) | 94.60 | 90.77 |
 | transactions counted twice | 11 of 732 | 34 of 734 (9,436.00 EUR) |
 
-Line pays evidence recall per split (pipeline / annotations): test_iid 91.87 / 95.22,
-test_unseen_supplier 85.48 / 93.36, test_unseen_template 72.94 / 89.23,
+**Re-evaluated on 2026-12-29 after S21 (test already used, so not a fresh estimate):**
+line pays evidence P / R / F1 99.83 / 92.69 / 96.13 with annotation fields and
+99.57 / 85.51 / 92.01 with pipeline fields; partial payments 100.00 / 95.89 % recall
+(annotations / pipeline), combined 95.95 / 92.31 %, single 91.87 / 84.34 %; lines of one
+payment (pipeline) 97.78 % recall. Recall per split, pipeline / annotations: test_iid
+93.20 / 95.38, test_unseen_supplier 85.48 / 93.36, test_unseen_template 74.19 / 90.04,
+test_unseen_joint 89.52 / 91.52.
+
+As run once on 2026-12-28, line pays evidence recall per split (pipeline / annotations):
+test_iid 91.87 / 95.22, test_unseen_supplier 85.48 / 93.36, test_unseen_template 72.94 / 89.23,
 test_unseen_joint 87.62 / 87.28. corpus-v3 (`r1-89bba99d818b`, same held-out families,
 other worlds), pipeline: 75.44 overall, 64.86 and 61.27 on the two unseen-template splits,
 21,961.00 EUR counted twice.
@@ -54,7 +69,8 @@ other worlds), pipeline: 75.44 overall, 64.86 and 61.27 on the two unseen-templa
 ## Limits
 
 - On `test_unseen_template` a quarter of the payments stay unmatched with pipeline fields
-  (recall 72.9 % against 89.2 % with annotation fields). The held-out compact bank statement
+  (recall 72.9 % against 89.2 % with annotation fields; 74.2 / 90.0 % re-evaluated after
+  S21). The held-out compact bank statement
   prints no reference column, so even with annotation fields some lines cannot be linked.
 - Combined payments: 62 % recall with annotation fields on corpus-v3 test, 94.6 % on
   corpus-v4 test; the small counts (70–77 pairs) leave this uncertain.

@@ -276,6 +276,33 @@ public class ExtractionTests
         Assert.IsType<FieldValue<decimal>.Absent>(rows[1].Quantity);
     }
 
+    [Fact]
+    public void A_date_wrapped_in_its_cell_is_read_across_its_lines()
+    {
+        // "15." / "November" / "2026" stacked in a narrow date column (S21).
+        var doc = Doc(
+            ("15.", 0.08, 0.330, 0.02),
+            ("Taktzentrum", 0.19, 0.330, 0.1),
+            ("-12,97", 0.87, 0.330, 0.05),
+            ("November", 0.08, 0.343, 0.06),
+            ("2026", 0.08, 0.356, 0.03)
+        );
+        var g = GraphBuilder.Build(doc, null, "bank_statement");
+        var n = g.Words.Select((w, i) => (w.Text, i)).ToDictionary(x => x.Text, x => x.i);
+        var p = Probabilities(
+            g,
+            (n["15."], "statement_lines[].booking_date", 0.9f),
+            (n["November"], "statement_lines[].booking_date", 0.9f),
+            (n["2026"], "statement_lines[].booking_date", 0.9f),
+            (n["Taktzentrum"], "statement_lines[].counterparty", 0.9f),
+            (n["-12,97"], "statement_lines[].amount", 0.9f)
+        );
+        var line = Assert.Single(Decoder.Decode(g, p, null, doc.Words, null).Fields.StatementLines);
+        var date = Assert.IsType<FieldValue<DateOnly>.Present>(line.BookingDate);
+        Assert.Equal(new DateOnly(2026, 11, 15), date.Value);
+        Assert.Equal("15. November 2026", date.VisibleText);
+    }
+
     [Theory]
     [InlineData("2,10", 0.07)] // 30,00 × 7 % = 2,10: the printed "7 %" is taken
     [InlineData("2,50", null)] // a wrong VAT amount fits no printed rate

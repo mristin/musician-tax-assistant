@@ -66,18 +66,26 @@ public static class StatementCoverage
     /// when issued, and statements of royalties, premiums or contributions are settled by the
     /// issuer. An invoice counts as <see cref="PaymentStatus.NotFound"/> when no payment was
     /// found and the statements cover every day from its date to the end of the tax year.
+    /// A payment that was found but whose booking date was not read leaves the status
+    /// <see cref="PaymentStatus.Unknown"/>: the document date stands in.
     /// </summary>
     public static PaymentStatus Status(
         string documentClass,
         DocumentFields fields,
         DateOnly? paymentDate,
         IReadOnlyList<(DateOnly Start, DateOnly End)> coverage,
-        int taxYear
+        int taxYear,
+        bool paymentFound = false
     )
     {
         if (paymentDate is not null)
         {
             return PaymentStatus.Paid;
+        }
+
+        if (paymentFound)
+        {
+            return PaymentStatus.Unknown;
         }
 
         if (

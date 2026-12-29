@@ -90,8 +90,14 @@ public static class TaxDraftBuilder
                 .OrderBy(g => g.Key, StringComparer.Ordinal)
         )
         {
+            // A degraded copy may be unreadable where the original is not: among equally
+            // reviewed copies, the one that can be counted (amounts, then a date) is counted.
             var ordered = group
                 .OrderByDescending(i => i.Reviewed)
+                .ThenByDescending(i =>
+                    Amounts(i, i.PaymentDate ?? i.DocumentDate, rates) is not null
+                )
+                .ThenByDescending(i => (i.PaymentDate ?? i.DocumentDate) is not null)
                 .ThenBy(i => i.Id, StringComparer.Ordinal)
                 .ToList();
             var item = ordered[0];

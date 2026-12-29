@@ -10,7 +10,15 @@ namespace MusicianTax.Reconciliation;
 /// What was booked in EUR for the group, when every matched transfer pays this group only;
 /// used for foreign-currency documents.
 /// </param>
-public sealed record EvidencePayment(string Group, DateOnly? PaymentDate, Money? PaidEur);
+/// <param name="Matched">
+/// Whether a transfer was matched to the group, even one whose booking date was not read.
+/// </param>
+public sealed record EvidencePayment(
+    string Group,
+    DateOnly? PaymentDate,
+    Money? PaidEur,
+    bool Matched = false
+);
 
 /// <summary>Turns a <see cref="Reconciliation"/> into per-document payment facts (DESIGN.md §7.11.2).</summary>
 public static class PaymentFacts
@@ -52,7 +60,7 @@ public static class PaymentFacts
             var group = "g" + g.ToString(CultureInfo.InvariantCulture);
             foreach (var id in rec.EvidenceGroups[g])
             {
-                facts[id] = new EvidencePayment(group, date, paidEur);
+                facts[id] = new EvidencePayment(group, date, paidEur, rec.LineGroupsOf(g).Any());
             }
         }
 

@@ -134,7 +134,8 @@ public static class ArchivePayments
                                 f,
                                 paid,
                                 reconciliation.Coverage,
-                                taxYear
+                                taxYear,
+                                fact?.Matched ?? false
                             ),
                         Reverses: Subtypes.Reverses(c.Subtype.Value),
                         PaidEur: fact?.PaidEur

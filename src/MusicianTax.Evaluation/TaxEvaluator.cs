@@ -299,7 +299,8 @@ public static class TaxEvaluator
                             r.Fields,
                             paid,
                             coverage,
-                            mapping.TaxYear
+                            mapping.TaxYear,
+                            fact?.Matched ?? false
                         ),
                         Subtypes.Reverses(r.Subtype),
                         fact?.PaidEur

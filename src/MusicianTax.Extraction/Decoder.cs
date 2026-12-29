@@ -524,6 +524,21 @@ public static class Decoder
             }
         }
 
+        if (list.Count > 1)
+        {
+            // A value wrapped inside a narrow cell ("15." / "November" / "2026") is tagged as
+            // several entities, none of which reads alone: read them together, top to bottom.
+            var ordered = list.OrderBy(e => e.Page)
+                .ThenBy(e => e.Box.Y0)
+                .ThenBy(e => e.Box.X0)
+                .ToList();
+            var text = string.Join(' ', ordered.Select(e => e.Text));
+            if (parse(text) is [var value])
+            {
+                return new FieldValue<T>.Present(value, text, [.. ordered.Select(Evidence)]);
+            }
+        }
+
         return new FieldValue<T>.Illegible([Evidence(list[0])], Visibility.Degraded);
     }
 

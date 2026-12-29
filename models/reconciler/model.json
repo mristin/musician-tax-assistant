@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0.0",
-  "model_version": "r1-ca989f855256",
+  "model_version": "r1-566e64585cbe",
   "dataset": "corpus-v4",
   "evidence": {
     "comparisons": [
@@ -11,33 +11,33 @@
     ],
     "weights": {
       "amount": {
-        "currency": -3.334814,
-        "differ": -6.225186,
-        "equal": 0.660473,
+        "currency": -3.310717,
+        "differ": -6.219438,
+        "equal": 0.646769,
         "na": 0,
-        "near": -2.236202
+        "near": -2.212105
       },
       "date": {
-        "far": -5.657133,
-        "month": -5.720646,
+        "far": -5.680947,
+        "month": -5.741572,
         "na": 0,
-        "same": 0.730092
+        "same": 0.754287
       },
       "issuer": {
-        "high": 0.59954,
+        "high": 0.57961,
         "na": 0,
-        "none": -6.180988,
-        "some": -3.155697
+        "none": -6.156793,
+        "some": -3.131502
       },
       "number": {
-        "differ": -6.837746,
-        "equal": 3.142888,
+        "differ": -6.843306,
+        "equal": 3.16718,
         "na": 0
       }
     },
     "threshold": 0,
     "matches": 1146,
-    "non_matches": 241
+    "non_matches": 247
   },
   "lines": {
     "comparisons": [
@@ -60,7 +60,7 @@
         "equal": 0
       }
     },
-    "threshold": 0,
+    "threshold": -1,
     "matches": 13874,
     "non_matches": 0
   },
@@ -73,36 +73,36 @@
     ],
     "weights": {
       "amount": {
-        "currency": 3.020626,
-        "differ": 2.680081,
-        "equal": 1.358325,
+        "currency": 3.030242,
+        "differ": 2.720641,
+        "equal": 1.332193,
         "na": 0,
-        "near": -5.961319
+        "near": -5.4817
       },
       "days": {
-        "before": -6.065211,
-        "four_months": -1.261383,
-        "later": -3.45205,
+        "before": -6.055631,
+        "four_months": -1.257667,
+        "later": -3.44247,
         "na": 0,
-        "same": 2.37812,
-        "six_weeks": -0.769182,
-        "two_weeks": 2.416434,
-        "week_before": -4.09113
+        "same": 2.387701,
+        "six_weeks": -0.801566,
+        "two_weeks": 2.426015,
+        "week_before": -4.08155
       },
       "name": {
-        "high": 2.296343,
+        "high": 2.213951,
         "na": 0,
-        "none": -7.748403,
-        "some": -4.970619
+        "none": -7.738776,
+        "some": -4.960992
       },
       "reference": {
-        "contains": 4.505835,
+        "contains": 4.515474,
         "na": 0,
-        "no": -8.247199
+        "no": -8.25008
       }
     },
     "threshold": 0,
     "matches": 4962,
-    "non_matches": 823
+    "non_matches": 831
   }
 }

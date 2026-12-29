@@ -26,3 +26,4 @@ D1–D15 are in DESIGN.md §10. Later decisions are one file each.
 | D35 | Interface languages are JSON catalogues with fixed formats, not resx and cultures | [0035-interface-languages.md](0035-interface-languages.md) |
 | D36 | Variety worlds for unseen layouts; the out-of-scope threshold from left-out layout families | [0036-variety-worlds-and-ood-threshold.md](0036-variety-worlds-and-ood-threshold.md) |
 | D37 | One self-contained folder per platform with both executables and the models | [0037-packages-per-platform.md](0037-packages-per-platform.md) |
+| D38 | A found payment is never "missing"; strong links first in sums; the readable copy counts | [0038-found-payments-and-readable-copies.md](0038-found-payments-and-readable-copies.md) |

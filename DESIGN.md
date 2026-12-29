@@ -1324,7 +1324,7 @@ which transaction? A transaction is booked once, however many documents evidence
 #### 7.8.1 Inputs
 
 `Evidence` (document number, date, gross, issuer and recipient name) of every document
-classified as invoice or receipt, and `StatementEntry` (booking date, amount,
+classified as invoice or receipt (the gross is net + VAT when only those were read, D38), and `StatementEntry` (booking date, amount,
 counterparty, reference) of every line of every bank statement, all taken from the
 extracted fields (or from the annotations, to measure reconciliation alone).
 
@@ -1347,7 +1347,9 @@ Matched evidence pairs and matched line pairs form connected components: transac
 groups and payment groups. A group pair scores the best evidence ↔ line score among its
 members. Group pairs at or above the threshold are assigned one-to-one, best score first
 (ties by index). Partial payments (several lines for one transaction) and combined
-payments (one line for two transactions) are therefore not matched in full.
+payments (one line for two transactions) are then matched by unique subset sums among the
+parts left over (D28); candidates linked strongly (the name matches, or the reference
+holds the number) are tried before weakly linked ones, then by distance in time (D38).
 
 #### 7.8.4 Evaluation (`mtax reconcile eval`)
 
@@ -1510,13 +1512,16 @@ that its totals must not be used.
 
 #### 7.11.2 Draft (`TaxDraftBuilder`, pure)
 
-Per transaction group (§7.8), one document counts (reviewed first, then by id); the others
-are listed as "same transaction". Exclusions, each listed with its reason: neither income
-nor expense, not reviewed (unless `--include-unreviewed`), no date, dated outside the tax
-year, no amount, a foreign currency (no exchange rates offline), a mixed or unknown
-purpose (to be split by hand), a purpose without a position. The date is the payment
-date where reconciliation found one, else the document date; the latter documents are
-listed. Net and VAT are completed from gross where two of three are known; a gross alone
+Per transaction group (§7.8), one document counts (reviewed first, then the first with
+amounts, then with a date, then by id, so a degraded copy does not hide a readable
+original, D38); the others are listed as "same transaction". Exclusions, each listed with
+its reason: neither income nor expense, not reviewed (unless `--include-unreviewed`), no
+date, dated outside the tax year, no amount, a foreign currency (no exchange rates
+offline), a mixed or unknown purpose (to be split by hand), a purpose without a position,
+an invoice with no payment on statements that cover its date through 31 December (D29; a
+payment matched on a line whose booking date was not read counts as found, D38). The
+date is the payment date where reconciliation found one, else the document date; the
+latter documents are listed. Net and VAT are completed from gross where two of three are known; a gross alone
 counts with VAT unknown (warning). VAT is summed by side (output, input) and inferred
 rate (19 %, 7 %, 0 %, mixed). Amounts are taken as absolute values, so credit notes and
 cancellations are not yet subtracted (open).
@@ -1617,6 +1622,11 @@ mtax tax eval <dataset> --ingested <dir> [--split <s>…]
   corpus-v4 test to 99.10 % (corpus-v3: 93.93 %), cut compact statements rejected as out of
   scope from 66 % to 6 % and raise payment recall with pipeline fields from 75.4 % to
   84.3 %. The output VAT error falls from 25.5 % to 2.0 %.
+- **Resolved on 2026-12-29, S21** (docs/progress/followups-2026-12-29-input-vat.md): the
+  input VAT error came mostly from paid invoices left out as unpaid: wrapped statement
+  dates, instalments hidden behind a namesake in the subset search, a gross not read, and
+  a degraded copy counted instead of its original (D38). Input VAT error on
+  `validation_unseen_template` 4.87 → 1.36 %; on corpus-v4 test, re-evaluated, 19.3 → 2.3 %.
 - **Open after corpus-v4:**
   - The tax mapping (`mappings/de/euer-2026.json`) needs a qualified reviewer. ECB reference
     rates stand in for the monthly BMF rates that VAT in foreign currency requires (D27).

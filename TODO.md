@@ -147,7 +147,18 @@ Each task is committed and pushed when it is done.
 
 Known model weaknesses (from S16, corpus-v4 test):
 
-- [ ] **S21. Input VAT error**: the input VAT still deviates by 19.4 %.
+- [x] **S21. Input VAT error**: the input VAT still deviates by 19.4 %.
+      Result: 6,817 of the 7,750 EUR came from six paid invoices left out as unpaid
+      (two instrument purchases: 6,758 EUR). Fixed (D38): wrapped statement dates are read,
+      a matched payment without a readable date no longer means "unpaid", the subset
+      search tries strong links first (instalments were hidden behind a namesake), a
+      missing gross is net + VAT for matching, and the readable copy of a group counts
+      (this also corrects the truth of the measure). Reconciler retrained, no other model.
+      Input VAT error: `validation` 1.08 % (unchanged), `validation_unseen_template`
+      4.87 → 1.36 %, train 0.50 → 0.19 %; corpus-v4 test re-evaluated (test already used)
+      19.31 → 2.30 %, output VAT 2.01 → 0.73 %. Left: two purpose errors (mixed-use goods,
+      634 EUR on test) and receipts whose amount or date is not read
+      (docs/progress/followups-2026-12-29-input-vat.md).
 - [ ] **S22. Payment matching on unseen layouts**: only 72.9 % of the payments are found
       on test_unseen_template (89.2 % with annotation fields; the compact statement has no
       reference column).

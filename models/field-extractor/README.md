@@ -44,6 +44,13 @@ validation tag F1 of 99.65.
 | `validation` | 97.48 [95.82, 98.89] | 97.99 | 97.33 | 93.26 |
 | `validation_unseen_template` | 97.51 [96.89, 98.03] | 98.90 | 97.04 | 90.28 |
 
+Since S21 (2026-12-29, D38) the decoder reads a table cell whose entities parse only
+together (a date wrapped over three lines: "15." / "November" / "2026"); the model is
+unchanged. Statement booking dates on `validation_unseen_template` rose from 97.80 % to
+99.69 % recall, all values F1 from 97.51 to 97.63 [97.20, 98.03]; `validation` is unchanged.
+Re-evaluated on the used corpus-v4 test: all values F1 96.41 [95.55, 97.17], booking dates
+96.73 → 98.06 % recall.
+
 `validation_unseen_template` holds out one invoice family, so it says little about new
 layouts of other classes. The block features were chosen with a leave-families-out check
 on the train split (`dev/training/lofo_extractor.py`, D33): the train families are split in
