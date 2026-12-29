@@ -327,6 +327,127 @@ public class SumMatchTests
         Assert.All(combined, m => Assert.Equal(["s#2"], r.LineGroups[m.LineGroup]));
     }
 
+    // S34: a customer pays a new invoice together with an old open one (corpus-v5 train,
+    // pay_gsh5zexy78sq0xngfbdd: 228 days between the old invoice and the transfer).
+    private static readonly DateOnly Paid = new(2026, 10, 20);
+
+    private static Evidence[] OldAndNew(int oldAge) =>
+        [
+            new(
+                "new",
+                "RE-2026-0853",
+                Paid.AddDays(-4),
+                Eur(21000),
+                "Laura Meier",
+                "Hahn & Vogel OHG"
+            ),
+            new(
+                "old",
+                "RE-2026-0854",
+                Paid.AddDays(-oldAge),
+                Eur(12250),
+                "Laura Meier",
+                "Hahn & Vogel OHG"
+            ),
+        ];
+
+    [Theory]
+    [InlineData("Rechnung RE-2026-0853 + Rechnung RE-2026-0854")]
+    [InlineData(null)] // a statement without reference column (statement_compact)
+    public void A_combined_transfer_takes_an_invoice_older_than_the_window(string? reference)
+    {
+        StatementEntry[] lines = [new("s#5", Paid, Eur(33250), "Hahn & Vogel OHG", reference)];
+        var r = Reconciler.Run(Hand, OldAndNew(228), lines);
+        Assert.Equal(2, r.Matches.Count);
+        Assert.All(r.Matches, m => Assert.Equal(MatchKind.Combined, m.Kind));
+        Assert.Equal(
+            ["new", "old"],
+            r.Matches.SelectMany(m => r.EvidenceGroups[m.EvidenceGroup]).Order().ToList()
+        );
+    }
+
+    [Theory]
+    [InlineData("Rechnung RE-2026-0853 + Rechnung RE-2026-0854")]
+    [InlineData(null)]
+    public void A_combined_transfer_takes_no_invoice_older_than_a_year(string? reference)
+    {
+        StatementEntry[] lines = [new("s#5", Paid, Eur(33250), "Hahn & Vogel OHG", reference)];
+        var r = Reconciler.Run(Hand, OldAndNew(Reconciler.MaxCombinedDays + 1), lines);
+        Assert.DoesNotContain(r.Matches, m => m.Kind == MatchKind.Combined);
+    }
+
+    [Fact]
+    public void A_combined_transfer_is_found_before_instalments_of_another_invoice()
+    {
+        // S34 compact-statement proxy (no reference column): INV-01109 and the older
+        // INV-01114 are paid in one transfer; the two instalments of INV-01110 (no amount
+        // read) sum to the gross of INV-01109 too, and took it when instalments were searched
+        // first.
+        const string customer = "Taktwerkstatt Schneider e.K.";
+        Evidence[] evidence =
+        [
+            new(
+                "inv-01109",
+                "INV-01109",
+                new DateOnly(2026, 7, 15),
+                Eur(87500),
+                "Luisa Hahn",
+                customer
+            ),
+            new(
+                "inv-01114",
+                "INV-01114",
+                new DateOnly(2026, 3, 9),
+                Eur(93285),
+                "Luisa Hahn",
+                customer
+            ),
+            new("inv-01110", "INV-01110", new DateOnly(2026, 9, 7), null, "Luisa Hahn", customer),
+        ];
+        StatementEntry[] lines =
+        [
+            new("s#20", new DateOnly(2026, 7, 19), Eur(180785), customer, null),
+            new("s#5", new DateOnly(2026, 9, 27), Eur(52500), customer, null),
+            new("s#15", new DateOnly(2026, 11, 9), Eur(35000), customer, null),
+        ];
+        var r = Reconciler.Run(Hand, evidence, lines);
+        Assert.Equal(2, r.Matches.Count);
+        Assert.All(r.Matches, m => Assert.Equal(MatchKind.Combined, m.Kind));
+        Assert.All(r.Matches, m => Assert.Equal(["s#20"], r.LineGroups[m.LineGroup]));
+    }
+
+    [Fact]
+    public void An_undated_invoice_is_one_part_of_a_combined_transfer()
+    {
+        // corpus-v5 calibration, pay_s44t2s5ebkjm76r2e95e: R010229 prints no date; it takes
+        // the transfer by its number, R010230 is the rest of the sum.
+        Evidence[] evidence =
+        [
+            new("undated", "R010229", null, Eur(92820), "Rainer Mayer", "Bogenladen Jung"),
+            new(
+                "dated",
+                "R010230",
+                new DateOnly(2026, 3, 17),
+                Eur(22470),
+                "Rainer Mayer",
+                "Bogenladen Jung"
+            ),
+        ];
+        StatementEntry[] lines =
+        [
+            new(
+                "s#4",
+                new DateOnly(2026, 7, 13),
+                Eur(115290),
+                "Bogenladen Jung",
+                "Rechnung R010229 + Rechnung R010230"
+            ),
+        ];
+        var r = Reconciler.Run(Hand, evidence, lines);
+        Assert.Equal(2, r.Matches.Count);
+        Assert.All(r.Matches, m => Assert.Equal(MatchKind.Combined, m.Kind));
+    }
+
     [Fact]
     public void Instalments_are_found_among_many_transfers_to_a_namesake()
     {

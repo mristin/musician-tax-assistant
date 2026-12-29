@@ -90,6 +90,11 @@ instead:
   counts the true pairs found and gives each miss its first cause. The classifier is the
   shipped one (trained with the family), so statements read as another class are rarer
   than on a truly new layout.
+- `mtax reconcile eval --without-references` (D46): every statement line is read and
+  annotated without its reference, as the held-out compact statement prints it (no train
+  statement family lacks a reference column). Combined with `--ingested` it gives the
+  pipeline fields of the other splits without the reference; the models are the shipped
+  ones.
 
 All are relative checks: they are harsher than the shipped model's situation (fewer
 families remain), and their vocabulary is that of the full train split.
@@ -156,6 +161,31 @@ in two groups on train 88 → 63, no false pair. corpus-v5 test, re-evaluated (t
 670 → 15 EUR), output VAT 8.73 → 7.58 %, gross 6.09 → 6.09 %; grouping unchanged. The VAT
 check changes the truth draft too (generator hard cases that print an impossible VAT now
 count with VAT unknown on both sides): input VAT base of the test 32,977 → 32,894 EUR.
+
+S34 (2026-12-29, D46), combined payments on unseen layouts. Decided on corpus-v5
+`validation`, `validation_unseen_template`, `calibration` and `train` (also read without
+references, `--without-references`), the leave-family-out check of payments on corpus-v4
+train (the S22 extractors, reconcilers retrained per fold) and a fresh proxy corpus of 1,230
+documents whose validation worlds print the held-out compact statement (generator 2.3, seed
+20261340, held-out families seed 20261341; `artifacts/s34/proxy`, never used for
+training); no model retrained. Combined payments found, before → after, annotation /
+pipeline fields: calibration 68.18 / 68.18 → 100 / 100 %, train 90.98 / 86.33 → 97.54 /
+94.87 %, `validation` and `validation_unseen_template` 100 % unchanged; without references
+calibration 54.55 / 54.55 → 100 / 100 %, train 83.61 / 79.49 → 97.54 / 96.58 %;
+leave-family-out 91.63 / 88.79 → 98.68 / 95.52 %; compact proxy 85.71 / 85.71 → 100 /
+100 % (false pairs 17 / 18 → 1 / 2). True pairs found with pipeline fields: calibration
+90.15 → 91.09 %, train 87.80 → 88.27 %, leave-family-out 90.62 → 91.06 %, `validation` and
+`validation_unseen_template` unchanged; no false pair added on any of them. Tax draft
+(pipeline fields), gross / output VAT error: calibration 0.52 / 1.30 → 0.29 / 0.00 %, train
+0.62 / 1.77 → 0.51 / 0.00 %, `validation` and `validation_unseen_template` unchanged. corpus-v5
+test, re-evaluated (test already used): combined payments 66.67 → 98.93 % with annotation
+fields and 55.56 → 61.11 % with pipeline fields (`test_unseen_template` 39.13 → 100 % and
+39.13 → 45.65 %); payment recall 94.86 → 96.61 % (annotation) and 92.14 → 92.43 %
+(pipeline; `test_unseen_template` 83.70 → 84.43 %); tax draft gross 6.09 → 5.79 %, output
+VAT 7.58 → 1.16 %, input VAT 4.97 % unchanged. The gap left with pipeline fields on
+`test_unseen_template` does not show on any non-test split nor on the compact proxy
+(combined payments 21 of 21 there, five of them on the held-out invoice family); it was not
+looked into on test.
 
 ## corpus-v5 test (run once, 2026-12-29)
 

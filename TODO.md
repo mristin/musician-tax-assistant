@@ -347,9 +347,30 @@ Found while doing S24–S27 (asked on 2026-12-29; each committed and pushed when
       output VAT 8.73 → 7.58 %, gross 6.09 % unchanged. The VAT check also applies to the
       truth draft (generator hard cases printing an impossible VAT). Left: copies with two
       misread characters or a misread year, partly read issuer names without a number.
-- [ ] **S34. Combined payments on unseen layouts**: on the corpus-v5 test, combined payments
+- [x] **S34. Combined payments on unseen layouts**: on the corpus-v5 test, combined payments
       are found only 55.6 % (pipeline) / 66.7 % (annotation fields), against about 95 % on
       corpus-v4; 28 of the 31 missed pairs are on test_unseen_template.
+      Result: the sum search (D28), not reading. A combined transfer pays a new invoice with
+      an old one (generator: up to 286 days apart), but parts were linked only within 180
+      days; with a reference the new invoice still took the transfer by its number, on the
+      held-out compact statement (no reference column) both parts were lost. Also:
+      instalments of another invoice of the customer took a part (searched first), and an
+      undated invoice was never a part. Shown on `calibration` (68.2 %), `train`, a new
+      `reconcile eval --without-references` proxy and a fresh 1,230-document proxy corpus
+      with compact statements (`artifacts/s34/proxy`, shipped models). Fixed (D46): parts
+      of a combined transfer up to 366 days old, combined searched before instalments,
+      undated evidence in sums; no model retrained, no new UI text. Combined payments,
+      annotation / pipeline fields: `calibration` 68.18 / 68.18 → 100 / 100 %, train
+      90.98 / 86.33 → 97.54 / 94.87 %, `validation` and `validation_unseen_template` 100 %
+      unchanged; without references calibration 54.55 → 100 %, train 83.61 / 79.49 →
+      97.54 / 96.58 %; corpus-v4 leave-family-out 91.63 / 88.79 → 98.68 / 95.52 %; compact
+      proxy 85.71 → 100 % (false pairs 17 / 18 → 1 / 2); no false pair added elsewhere. Tax
+      draft output VAT calibration 1.30 → 0.00 %, train 1.77 → 0.00 %. corpus-v5 test
+      re-evaluated (test already used): combined 66.67 → 98.93 % (annotation), 55.56 →
+      61.11 % (pipeline; test_unseen_template 39.13 → 45.65 %), payment recall 92.14 →
+      92.43 % (pipeline), output VAT 7.58 → 1.16 %, gross 6.09 → 5.79 %. Left: the pipeline
+      gap on test_unseen_template, which no non-test split or proxy reproduces (needs a new
+      proxy or corpus); anchors whose amount is not read.
 - [ ] **S35. Compact statements rejected**: on the corpus-v5 test, 18.3 % of the compact
       bank statements (`statement_compact`) are rejected as out of scope by the similarity
       (corpus-v4: 6.4 %).

@@ -142,6 +142,14 @@ public static class Reconciler
 
     public const int MaxDays = 180;
 
+    /// <summary>
+    /// The evidence parts of a combined transfer may be up to a year older than the transfer
+    /// (S34): a customer who pays two invoices at once often pays an old open one with a new
+    /// one. The exact sum, the link by name or number and a unique subset make up for the
+    /// wider window.
+    /// </summary>
+    public const int MaxCombinedDays = 366;
+
     internal static string Alnum(string? s)
     {
         if (s is null)
@@ -617,7 +625,10 @@ public static class Reconciler
     /// <summary>
     /// Partial and combined payments among what the one-to-one assignment left over: subsets
     /// of 2–<see cref="MaxSumParts"/> whose amounts sum exactly to the other side, each part
-    /// linked to it by name or by the document number in the reference, inside the date window.
+    /// linked to it by name or by the document number in the reference, inside the date window
+    /// (up to <see cref="MaxCombinedDays"/> for the invoices of a combined transfer). Combined
+    /// transfers are searched before instalments, which could otherwise take one of their
+    /// parts on a statement without references (D46).
     /// </summary>
     private static void SumMatches(
         ReconcilerModel model,
@@ -630,21 +641,36 @@ public static class Reconciler
         List<PaymentMatch> matches
     )
     {
+        // A dated copy speaks for the group; an undated one only if no copy is dated (S34: an
+        // invoice without a date may still be one part of a combined transfer).
         Evidence? Rep(int g) =>
             groups[g]
                 .Select(id => evidenceById[id])
-                .FirstOrDefault(e => e.Gross is not null && e.Date is not null);
+                .Where(e => e.Gross is not null)
+                .OrderBy(e => e.Date is null ? 1 : 0)
+                .FirstOrDefault();
         StatementEntry? Line(int l) =>
             lineGroups[l]
                 .Select(id => lineById[id])
                 .FirstOrDefault(x => x.Amount is not null && x.Date is not null);
 
-        bool Linked(Evidence e, StatementEntry s)
+        // Evidence without a date has no window, as for the candidate pairs.
+        bool Linked(Evidence e, StatementEntry s, int maxDays = MaxDays)
         {
             var c = ComparePayment(e, s);
             return (c[2] is "high" or "some" || c[3] == "contains")
-                && s.Date!.Value.DayNumber - e.Date!.Value.DayNumber is >= MinDays and <= MaxDays;
+                && (
+                    e.Date is not { } d
+                    || (
+                        s.Date!.Value.DayNumber - d.DayNumber >= MinDays
+                        && s.Date.Value.DayNumber - d.DayNumber <= maxDays
+                    )
+                );
         }
+
+        // Days between the document and the transfer; undated documents come last.
+        static int Distance(Evidence e, StatementEntry s) =>
+            e.Date is { } d ? Math.Abs(s.Date!.Value.DayNumber - d.DayNumber) : int.MaxValue;
 
         // Strong links (the name matches, or the reference holds the number) are tried before
         // weak ones (one shared name token), so that many transfers to a namesake within a
@@ -684,7 +710,7 @@ public static class Reconciler
                         && Linked(e0, s)
                     )
                     .OrderBy(x => Weak(e0, x.S!))
-                    .ThenBy(x => Math.Abs(x.S!.Date!.Value.DayNumber - e0.Date!.Value.DayNumber))
+                    .ThenBy(x => Distance(e0, x.S!))
                     .ThenBy(x => x.L)
                     .Take(MaxSumCandidates)
                     .ToList();
@@ -725,10 +751,11 @@ public static class Reconciler
                         x.E is { } e
                         && e.Gross!.Value.Currency == s0.Amount.Value.Currency
                         && e.Gross.Value.Minor != 0
-                        && Linked(e, s0)
+                        && Math.Abs(e.Gross.Value.Minor) <= paid - gross
+                        && Linked(e, s0, MaxCombinedDays)
                     )
                     .OrderBy(x => Weak(x.E!, s0))
-                    .ThenBy(x => Math.Abs(s0.Date!.Value.DayNumber - x.E!.Date!.Value.DayNumber))
+                    .ThenBy(x => Distance(x.E!, s0))
                     .ThenBy(x => x.G)
                     .Take(MaxSumCandidates)
                     .ToList();
@@ -760,56 +787,6 @@ public static class Reconciler
             }
         }
 
-        // Partial: one evidence group, several lines.
-        for (var g = 0; g < groups.Count; g++)
-        {
-            if (usedG.Contains(g) || Rep(g) is not { } e)
-            {
-                continue;
-            }
-
-            var target = Math.Abs(e.Gross!.Value.Minor);
-            var candidates = Enumerable
-                .Range(0, lineGroups.Count)
-                .Where(l => !usedL.Contains(l))
-                .Select(l => (L: l, S: Line(l)))
-                .Where(x =>
-                    x.S is { } s
-                    && s.Amount!.Value.Currency == e.Gross.Value.Currency
-                    && Math.Abs(s.Amount.Value.Minor) < target
-                    && s.Amount.Value.Minor != 0
-                    && Linked(e, s)
-                )
-                .OrderBy(x => Weak(e, x.S!))
-                .ThenBy(x => Math.Abs(x.S!.Date!.Value.DayNumber - e.Date!.Value.DayNumber))
-                .ThenBy(x => x.L)
-                .Take(MaxSumCandidates)
-                .ToList();
-            var subset = FindSubset(
-                candidates.Select(x => x.S!.Amount!.Value.Minor).ToList(),
-                target
-            );
-            if (subset is null)
-            {
-                continue;
-            }
-
-            usedG.Add(g);
-            foreach (var i in subset)
-            {
-                var (l, line) = candidates[i];
-                usedL.Add(l);
-                matches.Add(
-                    new PaymentMatch(
-                        g,
-                        l,
-                        Math.Round(model.Payment.Score(ComparePayment(e, line!)), 6),
-                        MatchKind.Partial
-                    )
-                );
-            }
-        }
-
         // Combined: one line group, several evidence groups.
         for (var l = 0; l < lineGroups.Count; l++)
         {
@@ -828,10 +805,10 @@ public static class Reconciler
                     && e.Gross!.Value.Currency == s.Amount.Value.Currency
                     && Math.Abs(e.Gross.Value.Minor) < target
                     && e.Gross.Value.Minor != 0
-                    && Linked(e, s)
+                    && Linked(e, s, MaxCombinedDays)
                 )
                 .OrderBy(x => Weak(x.E!, s))
-                .ThenBy(x => Math.Abs(s.Date!.Value.DayNumber - x.E!.Date!.Value.DayNumber))
+                .ThenBy(x => Distance(x.E!, s))
                 .ThenBy(x => x.G)
                 .Take(MaxSumCandidates)
                 .ToList();
@@ -855,6 +832,56 @@ public static class Reconciler
                         l,
                         Math.Round(model.Payment.Score(ComparePayment(e!, s)), 6),
                         MatchKind.Combined
+                    )
+                );
+            }
+        }
+
+        // Partial: one evidence group, several lines.
+        for (var g = 0; g < groups.Count; g++)
+        {
+            if (usedG.Contains(g) || Rep(g) is not { } e)
+            {
+                continue;
+            }
+
+            var target = Math.Abs(e.Gross!.Value.Minor);
+            var candidates = Enumerable
+                .Range(0, lineGroups.Count)
+                .Where(l => !usedL.Contains(l))
+                .Select(l => (L: l, S: Line(l)))
+                .Where(x =>
+                    x.S is { } s
+                    && s.Amount!.Value.Currency == e.Gross.Value.Currency
+                    && Math.Abs(s.Amount.Value.Minor) < target
+                    && s.Amount.Value.Minor != 0
+                    && Linked(e, s)
+                )
+                .OrderBy(x => Weak(e, x.S!))
+                .ThenBy(x => Distance(e, x.S!))
+                .ThenBy(x => x.L)
+                .Take(MaxSumCandidates)
+                .ToList();
+            var subset = FindSubset(
+                candidates.Select(x => x.S!.Amount!.Value.Minor).ToList(),
+                target
+            );
+            if (subset is null)
+            {
+                continue;
+            }
+
+            usedG.Add(g);
+            foreach (var i in subset)
+            {
+                var (l, line) = candidates[i];
+                usedL.Add(l);
+                matches.Add(
+                    new PaymentMatch(
+                        g,
+                        l,
+                        Math.Round(model.Payment.Score(ComparePayment(e, line!)), 6),
+                        MatchKind.Partial
                     )
                 );
             }

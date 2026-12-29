@@ -284,6 +284,12 @@ public sealed record ReconciliationRequest
 
     /// <summary>Layout families whose documents are left out (leave-family-out checks).</summary>
     public IReadOnlySet<string> ExcludeFamilies { get; init; } = new HashSet<string>();
+
+    /// <summary>
+    /// Every statement line read and annotated without its reference, as a statement without
+    /// reference column prints it (S34: a proxy for the held-out compact statement).
+    /// </summary>
+    public bool WithoutReferences { get; init; }
 }
 
 /// <summary>Loads archives, fits pair models and scores reconciliation (DESIGN.md §7.8).</summary>
@@ -408,7 +414,13 @@ public static class ReconciliationEvaluator
                     }
                     else if (truthClass == "bank_statement")
                     {
-                        truthLines.AddRange(StatementEntry.Of(d.Id, truth));
+                        truthLines.AddRange(
+                            StatementEntry
+                                .Of(d.Id, truth)
+                                .Select(e =>
+                                    request.WithoutReferences ? e with { Reference = null } : e
+                                )
+                        );
                     }
 
                     if (EvidenceClasses.Contains(cls))
@@ -423,8 +435,14 @@ public static class ReconciliationEvaluator
                     {
                         var printed = truth.StatementLines.ToList();
                         var used = new bool[printed.Count];
-                        foreach (var e in StatementEntry.Of(d.Id, fields))
+                        foreach (var read0 in StatementEntry.Of(d.Id, fields))
                         {
+                            var e = request.WithoutReferences
+                                ? read0 with
+                                {
+                                    Reference = null,
+                                }
+                                : read0;
                             lines.Add(e);
                             var k = Align(e, printed, used);
                             linePayment[e.Id] = k is { } i ? printed[i].PaymentId : null;

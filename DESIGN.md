@@ -1388,6 +1388,11 @@ members. Group pairs at or above the threshold are assigned one-to-one, best sco
 payments (one line for two transactions) are then matched by unique subset sums among the
 parts left over (D28); candidates linked strongly (the name matches, or the reference
 holds the number) are tried before weakly linked ones, then by distance in time (D38).
+The invoices of a combined transfer may be up to a year older than it (a customer pays an
+old open invoice with a new one), against 180 days for every other link; a group's dated
+copy speaks for it, an undated one only if no copy is dated, and an undated part has no
+window. Combined transfers are searched before instalments, which on a statement without
+references could otherwise take one part of a combined transfer (D46).
 Last, evidence whose amount cannot be compared with any transfer (no amount read, or a
 foreign currency against a euro statement) takes the one unmatched transfer strongly
 linked to it inside the window and scored at or above the threshold; with several, or a
@@ -1752,7 +1757,11 @@ mtax tax eval <dataset> --ingested <dir> [--split <s>…]
   - An out-of-scope document that prints amounts and resembles a business document is
     accepted (D41); the synthetic unknown kinds of test print none. Payment recall on
     unseen layouts with pipeline fields is 83.7 % (`test_unseen_template`, corpus-v5)
-    against 95.8 % on known ones; combined payments there are mostly missed (corpus-v5).
+    against 95.8 % on known ones. Combined payments there were mostly missed (corpus-v5):
+    the older invoice lay outside the window, and on a statement without a reference
+    column the newer one was lost with it. Since S34 (D46) all are found with annotation
+    fields, but only 45.7 % with pipeline fields (re-evaluated), a gap that no non-test
+    split or proxy shows.
   - A draft row whose VAT exceeds its gross (a misread degraded copy) is counted (corpus-v5
     `validation`).
   - Partial and combined payments need a readable name or number on every part (D28).

@@ -34,3 +34,4 @@ D1–D15 are in DESIGN.md §10. Later decisions are one file each.
 | D43 | Line items are corrected like header fields; a purpose per line splits a document in the tax draft | [0043-line-item-corrections.md](0043-line-item-corrections.md) |
 | D44 | The profile is edited through the library; saving it decides unreviewed documents again | [0044-profile-editor.md](0044-profile-editor.md) |
 | D45 | A field misread on a copy is no evidence against it; the copy whose amounts agree counts; an impossible VAT is never counted | [0045-misread-copies.md](0045-misread-copies.md) |
+| D46 | A combined transfer may pay an invoice up to a year old and is searched before instalments; an undated invoice can be a part of a sum | [0046-combined-payments-of-old-invoices.md](0046-combined-payments-of-old-invoices.md) |

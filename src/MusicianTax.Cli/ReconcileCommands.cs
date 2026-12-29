@@ -78,6 +78,7 @@ internal static class ReconcileCommands
                 ? int.Parse(t, CultureInfo.InvariantCulture)
                 : null,
             WorldsWithFamily = a.Optional("--worlds-with-family"),
+            WithoutReferences = a.Flag("--without-references"),
         };
         var worlds = ReconciliationEvaluator.Load(request, Progress);
         Console.Error.WriteLine();

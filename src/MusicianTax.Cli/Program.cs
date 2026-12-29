@@ -55,7 +55,7 @@ public static class Program
                                                score template discovery and transfer
           mtax reconcile train <dataset> --out <dir> [--thresholds <evidence>,<lines>,<payment>] [--exclude-family <f>[,<f>…]]
                                                fit the pair models on the train annotations
-          mtax reconcile eval <dataset> [--ingested <dir>] [--split <s>[,<s>…]] [--model <dir>] [--label <l>] [--details <jsonl>] [--worlds-with-family <f>]
+          mtax reconcile eval <dataset> [--ingested <dir>] [--split <s>[,<s>…]] [--model <dir>] [--label <l>] [--details <jsonl>] [--worlds-with-family <f>] [--without-references]
                                                score grouping, duplicates and payment matching
           mtax calibrate fit <dataset> --ingested <dir> [--out <dir>]
                                                fit conformal sets and field calibration on the calibration split
