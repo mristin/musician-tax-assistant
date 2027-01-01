@@ -287,6 +287,45 @@ jobs:
               --entitlements "$entitlements" --sign "$IDENTITY" "$1"
           }
 
+          # NOTE (mristin):
+          # Gatekeeper often says only "rejected", so we log everything that helps to
+          # find the reason. Only the verdict of spctl decides; the rest is informative.
+          assess() {
+            local app="$1" executable start
+            executable="$app/Contents/MacOS/$(plutil -extract CFBundleExecutable raw \
+              "$app/Contents/Info.plist")"
+
+            echo "--- Runner: $(uname -m), macOS $(sw_vers -productVersion)" \
+              "($(sw_vers -buildVersion))"
+            echo "--- Architectures of the app: $(lipo -archs "$executable" || true)"
+            echo "--- Gatekeeper status:"
+            spctl --status --verbose 2>&1 || true
+            echo "--- Signature and entitlements:"
+            codesign --display --verbose=4 --entitlements - "$app" 2>&1 || true
+            echo "--- Verification of the signature after stapling:"
+            codesign --verify --deep --strict --verbose=2 "$app" 2>&1 || true
+            echo "--- Extended attributes of the app:"
+            xattr -l "$app" 2>&1 || true
+            echo "--- syspolicy_check:"
+            syspolicy_check distribution "$app" --verbose 2>&1 || true
+
+            echo "--- spctl:"
+            start="$(date '+%Y-%m-%d %H:%M:%S')"
+            if spctl --assess --type execute -vvvv "$app" 2>&1; then
+              return 0
+            fi
+            echo "--- spctl, raw assessment:"
+            spctl --assess --type execute --raw --ignore-cache "$app" 2>&1 || true
+            echo "--- System log of Gatekeeper since $start:"
+            sleep 5
+            sudo log show --start "$start" --info --debug --style compact --predicate \
+              'process == "syspolicyd" OR process == "spctl" OR subsystem == "com.apple.syspolicy"' \
+              2>&1 | tail -n 400 || true
+            echo "::error::Gatekeeper rejected $(basename "$app")" \
+              "($(lipo -archs "$executable" || true)) on $(uname -m)."
+            return 1
+          }
+
           zips=(unsigned/*osx*.zip)
           if [ ${#zips[@]} -eq 0 ]; then
             echo "::error::The artifact has no macOS zip."
@@ -370,8 +409,12 @@ jobs:
               echo "::error::Apple did not accept $(basename "$app"): $status."
               exit 1
             fi
+            # The log can hold warnings even if Apple accepted the app.
+            xcrun notarytool log "$id" "${auth[@]}" \
+              || echo "::warning::Could not fetch the notarization log of $id."
             xcrun stapler staple "$app"
-            spctl --assess --type execute --verbose=2 "$app"
+            xcrun stapler validate --verbose "$app"
+            assess "$app"
             echo "::endgroup::"
 
             ditto -c -k --sequesterRsrc "$work" "notarized/$name"
