@@ -77,7 +77,34 @@ public sealed class SkiaRenderer
             doc.Close();
         }
 
-        return stream.ToArray();
+        var pdf = stream.ToArray();
+        FixTimeZone(pdf);
+        return pdf;
+    }
+
+    /// <summary>
+    /// Overwrite the UTC offset of the PDF timestamps. SkiaSharp writes the offset of the
+    /// machine's time zone whatever the <see cref="DateTime.Kind"/>, so the bytes would depend on
+    /// where the file is generated. The offset has a fixed width, so no PDF offset moves.
+    /// </summary>
+    private static void FixTimeZone(byte[] pdf)
+    {
+        // Central European Time, as in the checked-in fixture and the published corpora.
+        var offset = "+01'00'"u8;
+        foreach (
+            var key in (string[])["/CreationDate (D:20260101000000", "/ModDate (D:20260101000000"]
+        )
+        {
+            var prefix = System.Text.Encoding.ASCII.GetBytes(key);
+            var at = pdf.AsSpan().LastIndexOf(prefix);
+            var end = at + prefix.Length + offset.Length;
+            if (at < 0 || end >= pdf.Length || pdf[end] != (byte)')')
+            {
+                throw new InvalidOperationException($"Unexpected PDF timestamp: {key}");
+            }
+
+            offset.CopyTo(pdf.AsSpan(at + prefix.Length));
+        }
     }
 
     /// <summary>Render all pages natively.</summary>

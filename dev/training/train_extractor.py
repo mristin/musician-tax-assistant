@@ -131,7 +131,7 @@ def train_lightgbm(
 # ---------------------------------------------------------------- M2: graph network
 
 
-class AttentionLayer(torch.nn.Module):
+class AttentionLayer(torch.nn.Module):  # type: ignore[misc, unused-ignore]
     """
     Multi-head attention over incoming edges, written with ``index_add`` (§7.1).
 
@@ -184,7 +184,7 @@ class AttentionLayer(torch.nn.Module):
         return out
 
 
-class GraphNet(torch.nn.Module):
+class GraphNet(torch.nn.Module):  # type: ignore[misc, unused-ignore]
     """Node and edge heads over attention message passing (DESIGN.md §7.5.4)."""
 
     def __init__(  # noqa: PLR0913, PLR0917 (model dimensions)
@@ -231,8 +231,8 @@ class GraphNet(torch.nn.Module):
         edge_attr: torch.Tensor,
     ) -> tuple[torch.Tensor, torch.Tensor]:
         """Node logits [N, tags] and edge logits [E, 2]."""
-        mean: torch.Tensor = self.mean  # type: ignore[assignment]
-        std: torch.Tensor = self.std  # type: ignore[assignment]
+        mean: torch.Tensor = self.mean  # type: ignore[assignment, unused-ignore]
+        std: torch.Tensor = self.std  # type: ignore[assignment, unused-ignore]
         x = (node_dense - mean) / std
         h = torch.relu(self.inp(x) + self.word(word_ids) + self.shape(shape_ids))
         e = torch.relu(self.edge_inp(edge_attr))
@@ -356,7 +356,7 @@ def train_graph(
                 )
             )
             optimizer.zero_grad()
-            loss.backward()  # type: ignore[no-untyped-call]
+            loss.backward()  # type: ignore[no-untyped-call, unused-ignore]
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             optimizer.step()
             total += float(loss)

@@ -87,13 +87,23 @@ jobs:
         with:
           global-json-file: global.json
 
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
       - name: Restore in locked mode
         run: dotnet restore MusicianTax.slnx --locked-mode
 
       # The integration tests regenerate the fixture dataset, validate it and compare its
       # JSON byte for byte with the checked-in copy (DESIGN.md, sections 4.1 and 6.11).
       - name: Unit and integration tests
-        run: dotnet test MusicianTax.slnx --configuration Release --no-restore
+        run: >
+          dotnet test MusicianTax.slnx --configuration Release --no-restore
+          --logger trx --results-directory artifacts/test-results
+
+      - name: Show the failed tests as annotations
+        if: failure()
+        run: python dev/continuous_integration/annotate_failures.py artifacts/test-results
 
       - name: Generate the fixture dataset with the CLI and validate it
         shell: bash
@@ -108,10 +118,6 @@ jobs:
         run: |
           dotnet run --project src/MusicianTax.Cli --configuration Release --no-restore -- \
             synth compare "$RUNNER_TEMP/fixture" tests/fixtures/synthetic --json-only
-
-      - uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
 
       # The package for this platform, started headless outside the checkout: bundled
       # models, catalogues and native libraries (dev/publish.py, D37).
