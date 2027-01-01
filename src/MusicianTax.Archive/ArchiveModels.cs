@@ -61,7 +61,9 @@ public sealed record ModelPaths
 
     /// <summary>
     /// The first <c>models</c> directory with a classifier at or above one of the start
-    /// directories (the application directory, then the working directory), or null.
+    /// directories (the application directory, then the working directory), or null. On the way
+    /// up, <c>Resources/models</c> counts as well, so that a macOS bundle finds its own models
+    /// (from <c>Contents/MacOS</c>) before any in the folders around it.
     /// </summary>
     public static string? FindModelsDir(params string[] startDirs)
     {
@@ -69,10 +71,17 @@ public sealed record ModelPaths
         {
             for (var dir = new DirectoryInfo(start); dir is not null; dir = dir.Parent)
             {
-                var candidate = Path.Combine(dir.FullName, "models");
-                if (File.Exists(Path.Combine(candidate, "doc-classifier", "model.json")))
+                string[] candidates =
+                [
+                    Path.Combine(dir.FullName, "models"),
+                    Path.Combine(dir.FullName, "Resources", "models"),
+                ];
+                foreach (var candidate in candidates)
                 {
-                    return candidate;
+                    if (File.Exists(Path.Combine(candidate, "doc-classifier", "model.json")))
+                    {
+                        return candidate;
+                    }
                 }
             }
         }

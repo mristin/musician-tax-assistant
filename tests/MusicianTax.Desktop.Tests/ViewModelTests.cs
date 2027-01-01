@@ -101,6 +101,10 @@ public sealed class ViewModelTests
             Directory.CreateDirectory(macos);
             Directory.CreateDirectory(Path.Combine(models, "doc-classifier"));
             File.WriteAllText(Path.Combine(models, "doc-classifier", "model.json"), "{}");
+            // Other models around the bundle (e.g. a checkout) must not win over its own.
+            var outer = Path.Combine(root, "models", "doc-classifier");
+            Directory.CreateDirectory(outer);
+            File.WriteAllText(Path.Combine(outer, "model.json"), "{}");
             var mapping = ModelPaths.MappingNextTo(models);
             Directory.CreateDirectory(Path.GetDirectoryName(mapping)!);
             File.WriteAllText(mapping, "{}");
