@@ -23,6 +23,7 @@ import argparse
 import contextlib
 import dataclasses
 import filecmp
+import io
 import os
 import pathlib
 import platform
@@ -129,8 +130,23 @@ def run_captured(cmd: List[str], cwd: pathlib.Path) -> str:
     print(result.stdout, end="", flush=True)
     print(result.stderr, end="", file=sys.stderr, flush=True)
     if result.returncode != 0:
-        raise RuntimeError(f"{cmd[0]} failed with exit code {result.returncode}")
+        raise RuntimeError(
+            f"{cmd[0]} failed with exit code {result.returncode}\n"
+            f"{result.stdout[-1500:]}\n{result.stderr[-1500:]}"
+        )
     return result.stdout
+
+
+def print_utf8() -> None:
+    """
+    Print UTF-8 whatever the locale is.
+
+    Python on Windows encodes redirected output with the ANSI code page, which lacks
+    characters that the executables print (e.g., arrows).
+    """
+    for stream in (sys.stdout, sys.stderr):
+        if isinstance(stream, io.TextIOWrapper):
+            stream.reconfigure(encoding="utf-8", errors="replace")
 
 
 @contextlib.contextmanager
@@ -578,4 +594,13 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    print_utf8()
+    try:
+        sys.exit(main())
+    except Exception as error:
+        if os.environ.get("GITHUB_ACTIONS") == "true":
+            # Show the reason in the summary of the run, not only in the log.
+            message = f"{type(error).__name__}: {error}".replace("%", "%25")
+            message = message.replace("\r", "%0D").replace("\n", "%0A")
+            print(f"::error title=Packaging failed::{message}", flush=True)
+        raise
