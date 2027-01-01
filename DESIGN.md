@@ -265,9 +265,10 @@ have a number.
   Windows, Linux and macOS, and CI checks this (§4.1). To make that possible,
   annotation geometry comes only from font metrics (bundled fonts, our own
   arithmetic, rounded to a fixed precision), never from rasterized pixels.
-  PDF and PNG bytes are identical on the same platform with the same pinned
-  Skia build. Across platforms, small anti-aliasing differences in rasters
-  are allowed. Raster-derived values, such as visibility after degradation,
+  PDF and PNG bytes are identical on the same platform and CPU type with the
+  same pinned Skia build. Across platforms, small anti-aliasing differences in
+  rasters are allowed; across CPUs, only in simulated scans, because Skia warps
+  and blurs with the CPU's vector instructions. Raster-derived values, such as visibility after degradation,
   are computed with tolerance bands and tested for equality of the resulting
   class, not of the pixels.
 
@@ -512,7 +513,8 @@ few MB) is checked in under `tests/fixtures/synthetic/` together with the
 command that regenerates it. Its PDFs and PNGs are in Git LFS, and its JSON
 and XML are plain Git. A test regenerates the fixture and compares it: JSON
 byte for byte on every platform, and binaries byte for byte on the platform
-that produced the checked-in copy (Linux).
+that produced the checked-in copy (Linux), except simulated scans, whose
+pixels may differ slightly between CPUs.
 
 ### 6.12 Splits
 

@@ -45,6 +45,31 @@ public class RenderingTests
         Assert.Equal(expected, fonts.Measure("Rechnungsbetrag 1.234,56 €", f, 10), 3);
     }
 
+    /// <summary>
+    /// The widths from the font tables equal Skia's with FreeType (Linux) exactly, so the
+    /// fixture and the corpora do not change. Other font engines round differently.
+    /// </summary>
+    [Fact]
+    public void Text_measurement_is_bit_identical_to_skia_on_linux()
+    {
+        if (!OperatingSystem.IsLinux())
+        {
+            return;
+        }
+
+        const string text = "Übungsraum Köln, Nr. 4711: 1.234,56 € (19 % USt.)";
+        var fonts = FontRegistry.Default;
+        foreach (var family in FontRegistry.FamilyKeys)
+        {
+            foreach (var style in Enum.GetValues<FontStyle>())
+            {
+                var f = new FontRef(family, style);
+                using var font = fonts.CreateFont(f, 1000);
+                Assert.Equal((double)font.MeasureText(text), fonts.Measure(text, f, 1000));
+            }
+        }
+    }
+
     [Fact]
     public void Native_pdfs_agree_with_their_annotations()
     {

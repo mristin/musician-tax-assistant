@@ -289,7 +289,8 @@ public sealed class RestoreTests : IDisposable
     [InlineData("Mein Archiv #1 (Ä?%20)")]
     public void An_archive_is_inspected_without_changing_it(string name)
     {
-        var root = Path.Combine(_dir, name);
+        // Windows allows no question mark in names.
+        var root = Path.Combine(_dir, OperatingSystem.IsWindows() ? name.Replace('?', '!') : name);
         MakeArchive(root, 3, "cur");
         var before = Snapshot(root);
         var target = ArchiveStore.InspectTarget(root);

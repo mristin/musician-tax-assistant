@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using MusicianTax.Dataset;
+using MusicianTax.Ingestion.Pdf;
 using MusicianTax.Schema;
 using MusicianTax.Synthesis;
 
@@ -8,7 +9,8 @@ namespace MusicianTax.IntegrationTests;
 /// <summary>
 /// Regenerates the checked-in fixture set (DESIGN.md §6.11) and compares it: JSON and XML
 /// byte for byte on every platform, binaries byte for byte on Linux, which produced the
-/// checked-in copy. Set MTAX_UPDATE_SNAPSHOTS=1 to refresh it after an intended change
+/// checked-in copy. Only the pixels of simulated scans may differ slightly: Skia warps and
+/// blurs with the vector instructions of the CPU, which round differently. Set MTAX_UPDATE_SNAPSHOTS=1 to refresh it after an intended change
 /// (or run <c>mtax synth fixtures --out tests/fixtures/synthetic</c>).
 /// </summary>
 public sealed class FixtureTests : IClassFixture<FixtureTests.Generated>
@@ -40,11 +42,12 @@ public sealed class FixtureTests : IClassFixture<FixtureTests.Generated>
             );
         }
 
-        var differences = DatasetComparer.Compare(
-            checkedIn,
-            _generated.Dir,
-            jsonOnly: !OperatingSystem.IsLinux()
-        );
+        var differences = DatasetComparer.Compare(checkedIn, _generated.Dir, jsonOnly: true);
+        if (OperatingSystem.IsLinux())
+        {
+            differences.AddRange(CompareBinaries(checkedIn, _generated.Dir));
+        }
+
         Assert.True(differences.Count == 0, string.Join("\n", differences.Take(30)));
     }
 
@@ -135,6 +138,71 @@ public sealed class FixtureTests : IClassFixture<FixtureTests.Generated>
             Directory.Delete(copy, recursive: true);
         }
     }
+
+    /// <summary>
+    /// The differences between the PDFs: of the bytes, or of the pixels for simulated scans.
+    /// </summary>
+    private static IEnumerable<string> CompareBinaries(string left, string right)
+    {
+        var scans = Json.ReadJsonLines<DocumentRecord>(Path.Combine(left, "documents.jsonl"))
+            .Where(d => d.Degradation is { Severity: not SeverityTier.None })
+            .Select(d => $"differs: {d.File}")
+            .ToHashSet(StringComparer.Ordinal);
+        foreach (var difference in DatasetComparer.Compare(left, right, jsonOnly: false))
+        {
+            if (difference == "differs: documents.jsonl")
+            {
+                // Only the SHA-256 of the PDFs: the rest is compared with jsonOnly.
+                continue;
+            }
+
+            if (!scans.Contains(difference))
+            {
+                yield return difference;
+                continue;
+            }
+
+            var file = difference["differs: ".Length..];
+            var error = PixelDifference(Path.Combine(left, file), Path.Combine(right, file));
+            if (error > MaxPixelDifference)
+            {
+                yield return $"{difference} (mean pixel difference {error:F3})";
+            }
+        }
+    }
+
+    /// <summary>The largest mean absolute difference over the pages, in levels of 0 to 255.</summary>
+    private static double PixelDifference(string left, string right)
+    {
+        using var a = PdfiumRenderer.Open(File.ReadAllBytes(left));
+        using var b = PdfiumRenderer.Open(File.ReadAllBytes(right));
+        if (a.PageCount != b.PageCount)
+        {
+            return double.PositiveInfinity;
+        }
+
+        var worst = 0.0;
+        for (var page = 1; page <= a.PageCount; page++)
+        {
+            if (a.PageSize(page) != b.PageSize(page))
+            {
+                return double.PositiveInfinity;
+            }
+
+            var (w, h) = a.PageSize(page);
+            var (pw, ph) = ((int)Math.Round(w * 2), (int)Math.Round(h * 2));
+            var x = a.Render(page, pw, ph).Bgra;
+            var y = b.Render(page, pw, ph).Bgra;
+            worst = Math.Max(worst, x.Zip(y, (p, q) => (double)Math.Abs(p - q)).Average());
+        }
+
+        return worst;
+    }
+
+    /// <summary>
+    /// Room for rounding only, in levels of 0 to 255 (geometry and parameters are in the JSON).
+    /// </summary>
+    private const double MaxPixelDifference = 0.25;
 
     private static string Root { get; } = FindRoot();
 

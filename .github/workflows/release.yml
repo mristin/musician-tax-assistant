@@ -86,6 +86,13 @@ jobs:
         shell: bash
         run: git lfs pull
 
+      # The interface takes Chinese, Japanese, Korean, Hindi and Arabic from system fonts.
+      - name: Install the fonts for the interface languages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends fonts-noto-core fonts-noto-cjk
+
       - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json

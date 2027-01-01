@@ -1,3 +1,4 @@
+using System.Buffers.Binary;
 using System.Collections.Concurrent;
 using SkiaSharp;
 
@@ -20,13 +21,16 @@ public readonly record struct FontRef(string Family, FontStyle Style = FontStyle
 }
 
 /// <summary>
-/// The bundled fonts. Text is measured with linear metrics, without hinting or kerning,
-/// so widths are a pure function of the font file and are identical on every platform.
+/// The bundled fonts. Text is measured from the advances in the font file, without hinting or
+/// kerning, so widths are identical on every platform.
 /// </summary>
 public sealed class FontRegistry : IDisposable
 {
     /// <summary>The size at which advances are measured; widths scale linearly.</summary>
     private const float ReferenceSize = 1000f;
+
+    /// <summary>The size at which Skia takes linear advances before it scales them.</summary>
+    private const float CanonicalSize = 64f;
 
     private static readonly Dictionary<
         string,
@@ -50,7 +54,7 @@ public sealed class FontRegistry : IDisposable
 
     private readonly Dictionary<FontRef, SKTypeface> _typefaces = [];
     private readonly ConcurrentDictionary<(FontRef, string), double> _widthCache = new();
-    private readonly ThreadLocal<Dictionary<FontRef, SKFont>> _fonts = new(() => []);
+    private readonly Dictionary<FontRef, float[]> _advances = [];
     private readonly Dictionary<FontRef, (double Ascent, double Descent)> _metrics = [];
 
     public FontRegistry(string directory)
@@ -70,6 +74,7 @@ public sealed class FontRegistry : IDisposable
             using var font = NewFont(_typefaces[f], ReferenceSize);
             var m = font.Metrics;
             _metrics[f] = (-m.Ascent / ReferenceSize, m.Descent / ReferenceSize);
+            _advances[f] = Advances(_typefaces[f]);
         }
     }
 
@@ -108,7 +113,14 @@ public sealed class FontRegistry : IDisposable
                 );
             }
 
-            return Font(key.Item1).MeasureText(key.Item2);
+            var advances = _advances[key.Item1];
+            var sum = 0f;
+            foreach (var glyph in typeface.GetGlyphs(key.Item2))
+            {
+                sum += advances[glyph];
+            }
+
+            return sum * (ReferenceSize / CanonicalSize);
         });
         return w * size / ReferenceSize;
     }
@@ -121,7 +133,6 @@ public sealed class FontRegistry : IDisposable
 
     public void Dispose()
     {
-        _fonts.Dispose();
         foreach (var t in _typefaces.Values)
         {
             t.Dispose();
@@ -131,16 +142,30 @@ public sealed class FontRegistry : IDisposable
     private FontRef Resolve(FontRef f) =>
         _typefaces.ContainsKey(f) ? f : f with { Style = FontStyle.Regular };
 
-    private SKFont Font(FontRef f)
+    /// <summary>
+    /// The advance of every glyph at <see cref="CanonicalSize"/>, from the tables of the font.
+    /// Skia would ask the platform's font engine (FreeType, DirectWrite, CoreText), which round
+    /// differently for fonts whose units per em are no power of two (Noto). This is the
+    /// fixed-point arithmetic of Skia with FreeType, so the widths equal Skia's on Linux.
+    /// </summary>
+    private static float[] Advances(SKTypeface typeface)
     {
-        var dict = _fonts.Value!;
-        if (!dict.TryGetValue(f, out var font))
+        var hhea = typeface.GetTableData(0x68686561); // "hhea"
+        var hmtx = typeface.GetTableData(0x686D7478); // "hmtx"
+        var metricCount = BinaryPrimitives.ReadUInt16BigEndian(hhea.AsSpan(34));
+        var unitsPerEm = typeface.UnitsPerEm;
+        // Pixels (26.6) per font unit as 16.16 fixed point, rounded.
+        var scale = (((long)CanonicalSize * 64 << 16) + (unitsPerEm / 2)) / unitsPerEm;
+        var advances = new float[typeface.GlyphCount];
+        for (var glyph = 0; glyph < advances.Length; glyph++)
         {
-            font = NewFont(_typefaces[f], ReferenceSize);
-            dict[f] = font;
+            // The glyphs after the last metric share its advance.
+            var at = 4 * Math.Min(glyph, metricCount - 1);
+            long units = BinaryPrimitives.ReadUInt16BigEndian(hmtx.AsSpan(at));
+            advances[glyph] = ((units * scale) + 32) / 64 / 65536f;
         }
 
-        return font;
+        return advances;
     }
 
     private static SKFont NewFont(SKTypeface typeface, float size) =>
