@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.1.0",
+  "id": "de-euer-2026",
+  "version": "0.2.0",
+  "tax_year": 2026,
+  "status": "unreviewed",
+  "reviewed_by": null,
+  "note": "Neutral positions for a draft only. Not checked against the official Anlage EÜR 2026, its line numbers or its instructions; a qualified reviewer must check and sign this mapping (status 'reviewed', reviewed_by) before any total may be used. Contains no thresholds.",
+  "positions": [
+    { "key": "income.services", "label": "Betriebseinnahmen: Honorare und Gagen", "direction": "income", "purposes": ["performance_fee", "teaching_income"] },
+    { "key": "income.royalties", "label": "Betriebseinnahmen: Lizenz- und Urheberrechtsvergütungen", "direction": "income", "purposes": ["royalties"] },
+    { "key": "expense.instruments_equipment", "label": "Betriebsausgaben: Instrumente und Ausrüstung (Abschreibungsregeln prüfen)", "direction": "expense", "purposes": ["instrument", "accessories"] },
+    { "key": "expense.material", "label": "Betriebsausgaben: Noten und Material", "direction": "expense", "purposes": ["sheet_music"] },
+    { "key": "expense.repairs", "label": "Betriebsausgaben: Reparaturen und Wartung", "direction": "expense", "purposes": ["repair"] },
+    { "key": "expense.rent", "label": "Betriebsausgaben: Miete für Proben- und Studioräume", "direction": "expense", "purposes": ["rehearsal_rental", "studio_rental"] },
+    { "key": "expense.travel", "label": "Betriebsausgaben: Reisekosten (Fahrten)", "direction": "expense", "purposes": ["travel"] },
+    { "key": "expense.accommodation", "label": "Betriebsausgaben: Reisekosten (Übernachtung)", "direction": "expense", "purposes": ["accommodation"] },
+    { "key": "expense.software", "label": "Betriebsausgaben: Software und Lizenzen", "direction": "expense", "purposes": ["software"] },
+    { "key": "expense.office", "label": "Betriebsausgaben: Telekommunikation und Bürobedarf", "direction": "expense", "purposes": ["office"] },
+    { "key": "expense.advertising", "label": "Betriebsausgaben: Werbung", "direction": "expense", "purposes": ["advertising"] },
+    { "key": "expense.insurance", "label": "Betriebsausgaben: Versicherungen (betrieblicher Anteil prüfen)", "direction": "expense", "purposes": ["insurance"] },
+    { "key": "review.social_insurance", "label": "Zu prüfen: Sozialversicherung (oft keine Betriebsausgabe)", "direction": "expense", "purposes": ["social_insurance"] }
+  ]
+}

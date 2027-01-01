@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>MusicianTax.Extraction</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MusicianTax.Schema\MusicianTax.Schema.csproj" />
+    <ProjectReference Include="..\MusicianTax.Features\MusicianTax.Features.csproj" />
+    <ProjectReference Include="..\MusicianTax.Classification\MusicianTax.Classification.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.ML.OnnxRuntime" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="MusicianTax.UnitTests" />
+    <InternalsVisibleTo Include="MusicianTax.IntegrationTests" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,285 @@
+<Window
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:vm="using:MusicianTax.Desktop.ViewModels"
+  xmlns:views="using:MusicianTax.Desktop.Views"
+  xmlns:l="using:MusicianTax.Desktop.Localization"
+  x:Class="MusicianTax.Desktop.Views.MainWindow"
+  x:DataType="vm:MainWindowViewModel"
+  Title="{Binding Title}"
+  FlowDirection="{Binding FlowDirection}"
+  Icon="avares://mtax-desktop/Assets/icon.ico"
+  Width="1440"
+  Height="900"
+  MinWidth="1000"
+  MinHeight="640"
+  Background="#F4F6F9"
+  WindowStartupLocation="CenterScreen"
+>
+  <Panel>
+    <DockPanel IsEnabled="{Binding IsUsable}">
+      <!-- Toolbar -->
+      <Border DockPanel.Dock="Top" Classes="toolbar" Background="#1E2A3A" Padding="16,10">
+        <Grid ColumnDefinitions="Auto,*">
+          <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+            <!-- The logo and the product name are not mirrored in a right-to-left language. -->
+            <Image
+              FlowDirection="LeftToRight"
+              Source="avares://mtax-desktop/Assets/icon.png"
+              Width="30"
+              Height="30"
+              VerticalAlignment="Center"
+            />
+            <TextBlock
+              Text="Musician Tax Assistant"
+              Foreground="White"
+              FontSize="18"
+              FontWeight="SemiBold"
+              VerticalAlignment="Center"
+            />
+            <Border Background="#2E7D4F" CornerRadius="9" Padding="8,2" VerticalAlignment="Center">
+              <TextBlock Text="{l:Tr OfflineBadge}" Foreground="White" FontSize="12" />
+            </Border>
+          </StackPanel>
+          <!-- The actions keep their full texts: they wrap to a second row when the window is
+               too narrow for them in a long language; the archive name takes what is left. -->
+          <DockPanel Grid.Column="1">
+            <WrapPanel
+              DockPanel.Dock="Right"
+              ItemSpacing="8"
+              LineSpacing="6"
+              ItemsAlignment="End"
+              VerticalAlignment="Center"
+            >
+              <Button
+                Name="OpenButton"
+                Content="{l:Tr OpenArchive}"
+                ToolTip.Tip="{l:Tr OpenArchiveTip}"
+                Command="{Binding OpenArchiveCommand}"
+                Classes="bar"
+              />
+              <Button
+                Name="ImportButton"
+                Content="{l:Tr Import}"
+                ToolTip.Tip="{l:Tr ImportTip}"
+                Command="{Binding ImportCommand}"
+                Classes="accent"
+              />
+              <Button
+                Content="{l:Tr Export}"
+                ToolTip.Tip="{l:Tr ExportTip}"
+                Command="{Binding ExportCommand}"
+                Classes="bar"
+              />
+              <Button
+                Content="{l:Tr Backup}"
+                ToolTip.Tip="{l:Tr BackupTip}"
+                Command="{Binding BackupCommand}"
+                Classes="bar"
+              />
+              <Button
+                Name="RestoreButton"
+                Content="{l:Tr Restore}"
+                ToolTip.Tip="{l:Tr RestoreTip}"
+                Command="{Binding RestoreCommand}"
+                Classes="bar"
+              />
+              <!-- Interface language: a globe and the languages by their own names. -->
+              <StackPanel
+                Orientation="Horizontal"
+                Spacing="6"
+                Margin="10,0,0,0"
+                VerticalAlignment="Center"
+                ToolTip.Tip="{l:Tr LanguageTip}"
+              >
+                <Path
+                  Name="Globe"
+                  Data="{StaticResource GlobeGeometry}"
+                  Stroke="White"
+                  StrokeThickness="1.6"
+                  Width="20"
+                  Height="20"
+                  Stretch="Uniform"
+                  VerticalAlignment="Center"
+                />
+                <ComboBox
+                  Name="LanguageBox"
+                  ItemsSource="{Binding Languages}"
+                  SelectedItem="{Binding SelectedLanguage}"
+                  MinWidth="110"
+                  VerticalAlignment="Center"
+                >
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="l:UiLanguage">
+                      <TextBlock Text="{Binding Name}" />
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </StackPanel>
+            </WrapPanel>
+            <TextBlock
+              Margin="24,0"
+              Foreground="#B8C4D3"
+              VerticalAlignment="Center"
+              TextTrimming="CharacterEllipsis"
+              Text="{Binding ArchiveName}"
+              ToolTip.Tip="{Binding ArchiveTip}"
+            />
+          </DockPanel>
+        </Grid>
+      </Border>
+
+      <!-- Status line -->
+      <Border
+        DockPanel.Dock="Bottom"
+        Background="White"
+        BorderBrush="#DDE3EA"
+        BorderThickness="0,1,0,0"
+        Padding="16,6"
+      >
+        <Grid ColumnDefinitions="*,Auto,Auto">
+          <TextBlock
+            Name="StatusText"
+            Text="{Binding Status}"
+            TextTrimming="CharacterEllipsis"
+            ToolTip.Tip="{Binding Status}"
+            VerticalAlignment="Center"
+          />
+          <StackPanel
+            Grid.Column="1"
+            Orientation="Horizontal"
+            Spacing="8"
+            IsVisible="{Binding IsBusy}"
+            Margin="12,0"
+          >
+            <TextBlock Text="{Binding BusyText}" Classes="hint" VerticalAlignment="Center" />
+            <ProgressBar IsIndeterminate="True" Width="120" VerticalAlignment="Center" />
+          </StackPanel>
+          <TextBlock
+            Grid.Column="2"
+            Text="{Binding CountsText}"
+            Classes="hint"
+            VerticalAlignment="Center"
+          />
+        </Grid>
+      </Border>
+
+      <Panel>
+        <!-- Welcome: no archive yet -->
+        <Border
+          Classes="card"
+          IsVisible="{Binding !IsArchiveOpen}"
+          MaxWidth="720"
+          VerticalAlignment="Center"
+          HorizontalAlignment="Center"
+          Padding="32"
+        >
+          <StackPanel Spacing="14">
+            <TextBlock Classes="h1" Text="{l:Tr WelcomeTitle}" />
+            <TextBlock Classes="hint" Text="{l:Tr WelcomeText}" />
+            <TextBlock Classes="hint" Text="{l:Tr WelcomeArchive}" />
+            <Button
+              Content="{l:Tr OpenArchive}"
+              Command="{Binding OpenArchiveCommand}"
+              Classes="accent"
+              HorizontalAlignment="Left"
+            />
+            <TextBlock Classes="hint small" Text="{Binding ModelsText}" />
+            <TextBlock Classes="hint small" Text="{l:Tr WelcomeWarning}" />
+          </StackPanel>
+        </Border>
+
+        <TabControl
+          Name="Tabs"
+          IsVisible="{Binding IsArchiveOpen}"
+          SelectedIndex="{Binding SelectedTab}"
+          Padding="0"
+          Margin="8,4,8,0"
+        >
+          <TabItem Header="{Binding Review.QueueTitle}">
+            <views:ReviewView DataContext="{Binding Review}" />
+          </TabItem>
+          <TabItem Header="{l:Tr TabPayments}">
+            <views:PaymentsView DataContext="{Binding Payments}" />
+          </TabItem>
+          <TabItem Header="{l:Tr TabTaxDraft}">
+            <views:TaxDraftView DataContext="{Binding TaxDraft}" />
+          </TabItem>
+          <TabItem Header="{l:Tr TabAudit}">
+            <views:AuditView DataContext="{Binding Audit}" />
+          </TabItem>
+          <TabItem Name="ProfileTab" Header="{l:Tr TabProfile}">
+            <views:ProfileView DataContext="{Binding Profile}" />
+          </TabItem>
+        </TabControl>
+      </Panel>
+    </DockPanel>
+
+    <!-- First start: choose the interface language before anything else. -->
+    <Border Name="LanguageChooser" IsVisible="{Binding IsChoosingLanguage}" Background="#991E2A3A">
+      <Border
+        Classes="card"
+        Width="500"
+        Padding="28"
+        HorizontalAlignment="Center"
+        VerticalAlignment="Center"
+      >
+        <StackPanel Spacing="14">
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Path
+              Data="{StaticResource GlobeGeometry}"
+              Stroke="#1F6FEB"
+              StrokeThickness="1.8"
+              Width="28"
+              Height="28"
+              Stretch="Uniform"
+              VerticalAlignment="Center"
+            />
+            <TextBlock
+              Classes="h1"
+              Text="{l:Tr ChooserTitle}"
+              VerticalAlignment="Center"
+              TextWrapping="Wrap"
+              MaxWidth="400"
+            />
+          </StackPanel>
+          <ListBox
+            Name="LanguageList"
+            ItemsSource="{Binding Languages}"
+            SelectedItem="{Binding SelectedLanguage}"
+            Background="Transparent"
+            MaxHeight="360"
+          >
+            <!-- Two per row: room for every language without scrolling, also for the longest
+                 name (Bosanski/Hrvatski/Srpski). -->
+            <ListBox.ItemsPanel>
+              <ItemsPanelTemplate>
+                <UniformGrid Columns="2" />
+              </ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="l:UiLanguage">
+                <TextBlock
+                  Text="{Binding Name}"
+                  FontSize="16"
+                  Margin="2,2"
+                  TextTrimming="CharacterEllipsis"
+                  ToolTip.Tip="{Binding Name}"
+                />
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <TextBlock Classes="hint" Text="{l:Tr ChooserText}" />
+          <Button
+            Name="ChooserContinue"
+            Content="{l:Tr ChooserContinue}"
+            Command="{Binding ConfirmLanguageCommand}"
+            Classes="accent"
+            IsDefault="True"
+            HorizontalAlignment="Right"
+          />
+        </StackPanel>
+      </Border>
+    </Border>
+  </Panel>
+</Window>

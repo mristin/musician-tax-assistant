@@ -1,0 +1,235 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Party",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "musician",
+        "supplier",
+        "organizer",
+        "venue",
+        "booking_agency",
+        "student",
+        "school",
+        "royalty_society",
+        "insurer",
+        "social_insurance_office",
+        "tax_office",
+        "bank",
+        "subcontractor",
+        "private_payee",
+        "streaming_platform"
+      ]
+    },
+    "name": {
+      "type": "string"
+    },
+    "world_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "category": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "address": {
+      "type": "object",
+      "properties": {
+        "street": {
+          "type": "string"
+        },
+        "house_number": {
+          "type": "string"
+        },
+        "postal_code": {
+          "type": "string"
+        },
+        "city": {
+          "type": "string"
+        },
+        "country_code": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "street",
+        "house_number",
+        "postal_code",
+        "city",
+        "country_code"
+      ],
+      "additionalProperties": false
+    },
+    "email": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "phone": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "website": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "vat_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tax_number": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "account": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "iban": {
+          "type": "string"
+        },
+        "bic": {
+          "type": "string"
+        },
+        "bank_name": {
+          "type": "string"
+        },
+        "holder_name": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "iban",
+        "bic",
+        "bank_name",
+        "holder_name"
+      ],
+      "additionalProperties": false
+    },
+    "small_business": {
+      "type": "boolean"
+    },
+    "style": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "font_family": {
+          "type": "string"
+        },
+        "accent_color": {
+          "type": "string"
+        },
+        "logo_kind": {
+          "type": "string"
+        },
+        "logo_seed": {
+          "type": "integer"
+        },
+        "locale": {
+          "type": "object",
+          "properties": {
+            "language": {
+              "type": "string"
+            },
+            "date_style": {
+              "enum": [
+                "german_numeric",
+                "german_short",
+                "german_long",
+                "iso",
+                "english_long",
+                "british_numeric",
+                "us_numeric"
+              ]
+            },
+            "number_style": {
+              "enum": [
+                "german",
+                "german_no_grouping",
+                "english",
+                "space_grouped"
+              ]
+            },
+            "currency_style": {
+              "enum": [
+                "symbol_after",
+                "symbol_before",
+                "code_before",
+                "code_after",
+                "none"
+              ]
+            },
+            "negative_style": {
+              "enum": [
+                "leading_minus",
+                "trailing_minus",
+                "parentheses"
+              ]
+            },
+            "label_variant": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "language",
+            "date_style",
+            "number_style",
+            "currency_style",
+            "negative_style",
+            "label_variant"
+          ],
+          "additionalProperties": false
+        },
+        "families": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "font_family",
+        "accent_color",
+        "logo_kind",
+        "logo_seed",
+        "locale",
+        "families"
+      ],
+      "additionalProperties": false
+    },
+    "held_out": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "id",
+    "kind",
+    "name",
+    "address"
+  ],
+  "additionalProperties": false
+}

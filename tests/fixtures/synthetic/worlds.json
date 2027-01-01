@@ -1,0 +1,16 @@
+[
+  {
+    "id": "wld_dt4wnmjy6dch6x2jbh85",
+    "index": 0,
+    "split": "train",
+    "musician_id": "pty_entkmznh3m7yv4bpyam0",
+    "unknown_only": false
+  },
+  {
+    "id": "wld_zms59af9dw7gnd1c1ef3",
+    "index": 1,
+    "split": "test_unknown",
+    "musician_id": "pty_cy573n4kvqmp4a1xgtbv",
+    "unknown_only": true
+  }
+]

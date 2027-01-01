@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0.0",
+  "name": "fixture",
+  "generator_version": "2.3.0",
+  "seed": 20261226,
+  "config_sha256": "8e4bbae08b5b50989f1135b929c75502ac1b645304131bb9fbc02c40a37698fa",
+  "config": {
+    "name": "fixture",
+    "seed": 20261226,
+    "tax_year": 2026,
+    "split_document_targets": {
+      "train": 24,
+      "test_unknown": 4
+    },
+    "documents_per_world_min": 24,
+    "documents_per_world_max": 24,
+    "unknown_documents_per_world": 4,
+    "ensure_coverage": true,
+    "dpi": 100,
+    "write_page_pngs": false,
+    "supplier_credit_note_weight": 2.5,
+    "rent_exempt_share": 0.6
+  },
+  "world_count": 2,
+  "document_count": 29,
+  "documents_per_split": {
+    "test_unknown": 5,
+    "train": 24
+  },
+  "documents_per_class": {
+    "administrative": 2,
+    "bank_statement": 2,
+    "contract": 1,
+    "insurance": 1,
+    "invoice": 12,
+    "receipt": 4,
+    "royalty_statement": 2,
+    "unknown": 5
+  },
+  "held_out_suppliers": [
+    "pty_1nzbjcb9apsc0t2ea0wv",
+    "pty_2s8wx9ggbf958xvrfj8x",
+    "pty_539v63ckr00pph8t7rd6",
+    "pty_707ebdr5wse3ehy7zvw4",
+    "pty_7x4tvq8b6wcqantp5cjy",
+    "pty_8thhjeew1xs3x940zgry",
+    "pty_cjrc080h6n3mpdf4fw36",
+    "pty_e8gs04svqkmbr9b2snxb",
+    "pty_g9dfwyp1qee6vatn8s3y",
+    "pty_gxr35g9rkqymkbsgamb3",
+    "pty_h1npp195ph5y9dstzytk",
+    "pty_h4cpsra8gyraajaa509k",
+    "pty_meb5z1ep1w4jtxhpc8zm",
+    "pty_my7dfxrnc7960dvhqqz7",
+    "pty_nk8q5vwcc0gvdjt82r8h",
+    "pty_nsn02vbacmrgdbjd2czm",
+    "pty_p9cybc7qbsywxyqyye88",
+    "pty_pcsdxfs3j58d84z2383e",
+    "pty_rqd5f2gva10yzqnpm8k9",
+    "pty_sh0q766x7jy18k5c6h9z",
+    "pty_t4ak4t4mc84w88x664mx",
+    "pty_tgkhj3hn04q7za4jm83k",
+    "pty_v364grhyage18qjetag0",
+    "pty_vaz3kq729g2p6s6ayx6t",
+    "pty_vczs5qxgm2t7km246m64",
+    "pty_vrs3krc3ksts8m4fvxke",
+    "pty_wnhqkat265r2h1m7qmfr",
+    "pty_zrqcbp4srzd2zwf837bf"
+  ],
+  "held_out_families": [
+    "admin_contribution",
+    "contract_prose",
+    "insurance_letter",
+    "invoice_table_heavy",
+    "receipt_thermal",
+    "royalty_portrait",
+    "statement_boxed"
+  ],
+  "validation_families": [
+    "invoice_minimal"
+  ]
+}

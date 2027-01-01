@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DocumentRecord",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "class": {
+      "enum": [
+        "invoice",
+        "receipt",
+        "bank_statement",
+        "contract",
+        "royalty_statement",
+        "insurance",
+        "administrative",
+        "unknown"
+      ]
+    },
+    "subtype": {
+      "type": "string"
+    },
+    "family": {
+      "type": "string"
+    },
+    "supplier_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "issuer_id": {
+      "type": "string"
+    },
+    "world_id": {
+      "type": "string"
+    },
+    "transaction_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "clean_parent_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "degradation": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "severity": {
+          "enum": [
+            "none",
+            "light",
+            "medium",
+            "severe"
+          ]
+        },
+        "operations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "parameters": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "name",
+              "parameters"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "page_transforms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "m": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "m"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "severity",
+        "operations",
+        "page_transforms"
+      ],
+      "additionalProperties": false
+    },
+    "kind": {
+      "enum": [
+        "native",
+        "raster",
+        "mixed",
+        "xml"
+      ]
+    },
+    "language": {
+      "type": "string"
+    },
+    "page_count": {
+      "type": "integer"
+    },
+    "file": {
+      "type": "string"
+    },
+    "sha256": {
+      "type": "string"
+    },
+    "xml_file": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "conformance": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "split": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "class",
+    "subtype",
+    "family",
+    "issuer_id",
+    "world_id",
+    "transaction_ids",
+    "kind",
+    "language",
+    "page_count",
+    "file",
+    "sha256",
+    "split"
+  ],
+  "additionalProperties": false
+}

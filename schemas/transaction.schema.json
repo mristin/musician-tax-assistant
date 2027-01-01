@@ -1,0 +1,381 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EconomicTransaction",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "world_id": {
+      "type": "string"
+    },
+    "direction": {
+      "enum": [
+        "income",
+        "expense",
+        "neutral"
+      ]
+    },
+    "counterparty_id": {
+      "type": "string"
+    },
+    "purpose": {
+      "enum": [
+        "instrument",
+        "accessories",
+        "repair",
+        "sheet_music",
+        "studio_rental",
+        "rehearsal_rental",
+        "travel",
+        "accommodation",
+        "teaching_income",
+        "performance_fee",
+        "royalties",
+        "booking_commission",
+        "software",
+        "advertising",
+        "office",
+        "subcontractor",
+        "insurance",
+        "social_insurance",
+        "tax_office",
+        "private",
+        "mixed",
+        "unknown"
+      ]
+    },
+    "currency": {
+      "type": "string",
+      "enum": [
+        "CHF",
+        "EUR",
+        "GBP",
+        "JPY",
+        "USD"
+      ]
+    },
+    "pricing_mode": {
+      "enum": [
+        "net",
+        "gross"
+      ]
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "position": {
+            "type": "integer"
+          },
+          "description": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "unit_price": {
+            "type": "number"
+          },
+          "vat_rate": {
+            "type": "number"
+          },
+          "discount_rate": {
+            "type": "number"
+          },
+          "line_total": {
+            "type": "object",
+            "properties": {
+              "minor": {
+                "type": "integer"
+              },
+              "currency": {
+                "type": "string",
+                "enum": [
+                  "CHF",
+                  "EUR",
+                  "GBP",
+                  "JPY",
+                  "USD"
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "position",
+          "description",
+          "quantity",
+          "unit",
+          "unit_price",
+          "vat_rate",
+          "discount_rate",
+          "line_total"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "document_discount_rate": {
+      "type": "number"
+    },
+    "vat_groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "rate": {
+            "type": "number"
+          },
+          "net": {
+            "type": "object",
+            "properties": {
+              "minor": {
+                "type": "integer"
+              },
+              "currency": {
+                "type": "string",
+                "enum": [
+                  "CHF",
+                  "EUR",
+                  "GBP",
+                  "JPY",
+                  "USD"
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          "vat": {
+            "type": "object",
+            "properties": {
+              "minor": {
+                "type": "integer"
+              },
+              "currency": {
+                "type": "string",
+                "enum": [
+                  "CHF",
+                  "EUR",
+                  "GBP",
+                  "JPY",
+                  "USD"
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          "gross": {
+            "type": "object",
+            "properties": {
+              "minor": {
+                "type": "integer"
+              },
+              "currency": {
+                "type": "string",
+                "enum": [
+                  "CHF",
+                  "EUR",
+                  "GBP",
+                  "JPY",
+                  "USD"
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "rate",
+          "net",
+          "vat",
+          "gross"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "net_total": {
+      "type": "object",
+      "properties": {
+        "minor": {
+          "type": "integer"
+        },
+        "currency": {
+          "type": "string",
+          "enum": [
+            "CHF",
+            "EUR",
+            "GBP",
+            "JPY",
+            "USD"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "vat_total": {
+      "type": "object",
+      "properties": {
+        "minor": {
+          "type": "integer"
+        },
+        "currency": {
+          "type": "string",
+          "enum": [
+            "CHF",
+            "EUR",
+            "GBP",
+            "JPY",
+            "USD"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "gross_total": {
+      "type": "object",
+      "properties": {
+        "minor": {
+          "type": "integer"
+        },
+        "currency": {
+          "type": "string",
+          "enum": [
+            "CHF",
+            "EUR",
+            "GBP",
+            "JPY",
+            "USD"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "document_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "service_start": {
+      "type": "string",
+      "format": "date"
+    },
+    "service_end": {
+      "type": "string",
+      "format": "date"
+    },
+    "due_date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "rounding": {
+      "type": "object",
+      "properties": {
+        "mode": {
+          "enum": [
+            "half_up",
+            "half_even"
+          ]
+        },
+        "level": {
+          "enum": [
+            "per_line",
+            "per_vat_group",
+            "per_document"
+          ]
+        }
+      },
+      "required": [
+        "mode",
+        "level"
+      ],
+      "additionalProperties": false
+    },
+    "printed_vat_treatment": {
+      "enum": [
+        "standard",
+        "small_business_no_vat",
+        "exempt_teaching",
+        "exempt_cultural",
+        "exempt_rent",
+        "reverse_charge",
+        "not_stated",
+        "insurance_tax"
+      ]
+    },
+    "tax_treatment": {
+      "type": "string"
+    },
+    "scenario_assumption": {
+      "type": "boolean"
+    },
+    "number": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "private_share": {
+      "type": "number"
+    },
+    "review_required": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "corrects_transaction_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "expected_documents": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "generated_documents": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "note": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "required": [
+    "id",
+    "world_id",
+    "direction",
+    "counterparty_id",
+    "purpose",
+    "currency",
+    "pricing_mode",
+    "lines",
+    "vat_groups",
+    "net_total",
+    "vat_total",
+    "gross_total",
+    "document_date",
+    "service_start",
+    "service_end",
+    "rounding",
+    "printed_vat_treatment"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DocumentTemplate",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "version": {
+      "type": "integer"
+    },
+    "fingerprint": {
+      "type": "string"
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "left",
+              "above",
+              "position"
+            ]
+          },
+          "anchor": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer"
+          },
+          "anchor_box": {
+            "type": "object",
+            "properties": {
+              "x0": {
+                "type": "number"
+              },
+              "y0": {
+                "type": "number"
+              },
+              "x1": {
+                "type": "number"
+              },
+              "y1": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": false
+          },
+          "value_box": {
+            "type": "object",
+            "properties": {
+              "x0": {
+                "type": "number"
+              },
+              "y0": {
+                "type": "number"
+              },
+              "x1": {
+                "type": "number"
+              },
+              "y1": {
+                "type": "number"
+              }
+            },
+            "additionalProperties": false
+          },
+          "value_words": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "field",
+          "kind",
+          "anchor",
+          "page",
+          "anchor_box",
+          "value_box",
+          "value_words"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "learned_from": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "override_fields": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "id",
+    "version",
+    "fingerprint",
+    "rules",
+    "learned_from"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,312 @@
+{
+  "model_version": "m2-684ba254e987",
+  "kind": "linear_svm",
+  "dataset": "corpus-v5",
+  "vocabulary_hash": "fd3f213d66fd3568fd6dd27f08795a51d4a6cc604bf58e2af69ca4e1ec56c3b5",
+  "dense_names": [
+    "pages",
+    "landscape_share",
+    "log_words",
+    "words_per_page",
+    "ocr_page_share",
+    "mean_ocr_confidence",
+    "numeric_share",
+    "amount_share",
+    "date_share",
+    "percent_share",
+    "currency_share",
+    "table_line_share",
+    "log_table_lines",
+    "valid_iban_count",
+    "valid_vat_id_count",
+    "bold_share",
+    "top_fifth_share",
+    "bottom_fifth_share",
+    "lines_per_page",
+    "words_per_line",
+    "english_share",
+    "german_share",
+    "einvoice",
+    "einvoice_380",
+    "einvoice_381",
+    "einvoice_384",
+    "has_profile",
+    "self_name",
+    "self_first_y",
+    "self_first_x",
+    "self_letterhead",
+    "self_address_window",
+    "self_footer",
+    "log_self_mentions",
+    "self_iban",
+    "self_tax_id"
+  ],
+  "heads": {
+    "class": {
+      "labels": [
+        "administrative",
+        "bank_statement",
+        "contract",
+        "insurance",
+        "invoice",
+        "receipt",
+        "royalty_statement"
+      ],
+      "c": 0.3,
+      "validation_macro_f1_by_c": {
+        "0.03": 0.99573,
+        "0.1": 0.99573,
+        "0.3": 1.0,
+        "1.0": 1.0,
+        "3.0": 1.0,
+        "10.0": 0.99857
+      },
+      "weights": "svm_class.npy",
+      "weights_sha256": "5f5d11be971f18e6be872ea71ffc9da1bad3a5dbb20b76fbc7ad8f0d4640bf4e",
+      "bias": [
+        -0.9233440772663748,
+        -0.8056526953920561,
+        -0.8998428287784037,
+        -0.8859636829409862,
+        -0.30612407076695486,
+        -0.4167881081516166,
+        -0.855536104829699
+      ]
+    },
+    "subtype": {
+      "labels": [
+        "account_statement",
+        "cancellation",
+        "contribution_notice",
+        "credit_note",
+        "credit_note_incoming",
+        "distribution_statement",
+        "hotel_folio",
+        "invoice_incoming",
+        "invoice_outgoing",
+        "performance_contract",
+        "policy_schedule",
+        "premium_notice",
+        "taxi_receipt",
+        "teaching_agreement",
+        "till_receipt",
+        "travel_ticket"
+      ],
+      "c": 1.0,
+      "validation_macro_f1_by_c": {
+        "0.03": 0.99064,
+        "0.1": 0.99278,
+        "0.3": 0.99278,
+        "1.0": 0.99522,
+        "3.0": 0.99392,
+        "10.0": 0.99505
+      },
+      "weights": "svm_subtype.npy",
+      "weights_sha256": "d1c8648f970f9af24de4697e87ab31287da58afd83510d69bb8270e24da37b56",
+      "bias": [
+        -0.8904474522127582,
+        -0.9361212880565764,
+        -0.9407162438026191,
+        -0.9042737297365275,
+        -0.9062181707610018,
+        -0.8867729592579042,
+        -0.9864389460897813,
+        -0.7978452342184473,
+        -0.7139838645287645,
+        -0.9505713318931247,
+        -0.9673064652909855,
+        -1.014459409131473,
+        -0.9552195987841886,
+        -0.9627472538380124,
+        -0.6782823551699406,
+        -0.9604215645849
+      ]
+    },
+    "purpose": {
+      "labels": [
+        "accessories",
+        "accommodation",
+        "advertising",
+        "instrument",
+        "insurance",
+        "mixed",
+        "office",
+        "performance_fee",
+        "rehearsal_rental",
+        "repair",
+        "royalties",
+        "sheet_music",
+        "social_insurance",
+        "software",
+        "studio_rental",
+        "teaching_income",
+        "travel"
+      ],
+      "c": 0.3,
+      "validation_macro_f1_by_c": {
+        "0.03": 0.97417,
+        "0.1": 0.97957,
+        "0.3": 0.99787,
+        "1.0": 0.99787,
+        "3.0": 0.99787,
+        "10.0": 0.99577
+      },
+      "weights": "svm_purpose.npy",
+      "weights_sha256": "1c4c9ff53358cc1a64f1ea0c29feafe3b2ca7a002d087e6e395ff2b1391f3249",
+      "bias": [
+        -0.8151692283480726,
+        -0.8535118834023002,
+        -0.9620672697649176,
+        -0.9578237918933493,
+        -0.8851125166442076,
+        -0.9329779160854321,
+        -0.8427676701779055,
+        -0.7233940560123643,
+        -0.9303074902045532,
+        -0.9158464181993715,
+        -0.8271064982477131,
+        -0.9585933219227764,
+        -0.9180110701202067,
+        -0.8934555843190464,
+        -1.0552957067600164,
+        -0.8114765050518521,
+        -0.8103907732440508
+      ]
+    }
+  },
+  "fusion": {
+    "subtype": {
+      "labels": [
+        "account_statement",
+        "cancellation",
+        "contribution_notice",
+        "credit_note",
+        "credit_note_incoming",
+        "distribution_statement",
+        "hotel_folio",
+        "invoice_incoming",
+        "invoice_outgoing",
+        "performance_contract",
+        "policy_schedule",
+        "premium_notice",
+        "taxi_receipt",
+        "teaching_agreement",
+        "till_receipt",
+        "travel_ticket"
+      ],
+      "onnx": "fusion_subtype.onnx",
+      "onnx_sha256": "6c47dcd122a94d172c331b14feb380db50a522b6f52453ed2f8aec05a57b426f"
+    },
+    "purpose": {
+      "labels": [
+        "accessories",
+        "accommodation",
+        "advertising",
+        "instrument",
+        "insurance",
+        "mixed",
+        "office",
+        "performance_fee",
+        "rehearsal_rental",
+        "repair",
+        "royalties",
+        "sheet_music",
+        "social_insurance",
+        "software",
+        "studio_rental",
+        "teaching_income",
+        "travel"
+      ],
+      "onnx": "fusion_purpose.onnx",
+      "onnx_sha256": "fd18ff0647d45a51fdfffb33ebdedf86c1fb0b0cd15457eb5c05b63c962c3f93"
+    }
+  },
+  "subtypes_of_class": {
+    "receipt": [
+      "hotel_folio",
+      "till_receipt",
+      "taxi_receipt",
+      "travel_ticket"
+    ],
+    "invoice": [
+      "invoice_incoming",
+      "invoice_outgoing",
+      "credit_note_incoming",
+      "cancellation",
+      "credit_note"
+    ],
+    "bank_statement": [
+      "account_statement"
+    ],
+    "administrative": [
+      "contribution_notice"
+    ],
+    "contract": [
+      "performance_contract",
+      "teaching_agreement"
+    ],
+    "royalty_statement": [
+      "distribution_statement"
+    ],
+    "insurance": [
+      "policy_schedule",
+      "premium_notice"
+    ]
+  },
+  "out_of_scope": {
+    "k": 5,
+    "in_scope_accept": 0.95,
+    "threshold": 0.29668308496017437,
+    "class_thresholds": {
+      "administrative": 0.29668308496017437,
+      "bank_statement": 0.2807308614266628,
+      "contract": 0.29668308496017437,
+      "insurance": 0.29668308496017437,
+      "invoice": 0.29668308496017437,
+      "receipt": 0.27265005067265285,
+      "royalty_statement": 0.2966019941927939
+    },
+    "min_amounts": 1,
+    "data": "ood_data.npy",
+    "indices": "ood_indices.npy",
+    "indptr": "ood_indptr.npy",
+    "sha256": {
+      "data": "5d5402d9386732cdfabaf65e4d0c07efdd0cbdb0b107884d08a5d50688132fca",
+      "indices": "4ae678359bad37a60dc9aec88f91071a951ea19052ab1f90329f6cdbc0e3cc3b",
+      "indptr": "4e327beafdfdc6e55a8c0f02f7692045be27e2d7ce94ef43b50c35c46b0476ee"
+    }
+  },
+  "training": {
+    "documents": {
+      "train": 4122,
+      "validation": 319,
+      "calibration": 937
+    },
+    "commit": "06f5bade72b7ddae0e595abb0884533150464b65-dirty",
+    "out_of_scope_threshold": {
+      "rule": "leave_family_out_train",
+      "calibration_rule_would_give": 0.3548962566194688
+    },
+    "min_amounts_rule": {
+      "max_in_scope_loss": 0.005,
+      "train_in_scope_below": 0.00439
+    },
+    "fusion_selection": {
+      "class": {
+        "validation_macro_f1_svm": 1.0,
+        "validation_macro_f1_fusion": 0.99857,
+        "shipped": false
+      },
+      "subtype": {
+        "validation_macro_f1_svm": 0.99522,
+        "validation_macro_f1_fusion": 0.99524,
+        "shipped": true
+      },
+      "purpose": {
+        "validation_macro_f1_svm": 0.99787,
+        "validation_macro_f1_fusion": 0.99865,
+        "shipped": true
+      }
+    }
+  }
+}

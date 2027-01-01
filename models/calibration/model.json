@@ -1,0 +1,72 @@
+{
+  "schema_version": "1.0.0",
+  "classifier_version": "m2-684ba254e987",
+  "extractor_version": "m1-dc172e8a9020",
+  "dataset": "corpus-v5",
+  "conformal": [
+    {
+      "head": "class",
+      "alpha": 0.1,
+      "quantile": 0,
+      "calibration": 625
+    },
+    {
+      "head": "class",
+      "alpha": 0.05,
+      "quantile": 0,
+      "calibration": 625
+    },
+    {
+      "head": "subtype",
+      "alpha": 0.1,
+      "quantile": 0,
+      "calibration": 625
+    },
+    {
+      "head": "subtype",
+      "alpha": 0.05,
+      "quantile": 0,
+      "calibration": 625
+    },
+    {
+      "head": "purpose",
+      "alpha": 0.1,
+      "quantile": 0,
+      "calibration": 516
+    },
+    {
+      "head": "purpose",
+      "alpha": 0.05,
+      "quantile": 0,
+      "calibration": 516
+    }
+  ],
+  "fields": {
+    "thresholds": [
+      0.447819,
+      0.500979,
+      0.8655,
+      0.960116,
+      0.982942,
+      0.990269,
+      0.996415,
+      0.999154,
+      1.7976931348623157E+308
+    ],
+    "values": [
+      0,
+      0.5,
+      0.655172,
+      0.717949,
+      0.90411,
+      0.957746,
+      0.986957,
+      0.990182,
+      0.994482
+    ]
+  },
+  "accept_threshold": 0.90411,
+  "target_precision": 0.99,
+  "calibration_documents": 625,
+  "calibration_values": 4964
+}

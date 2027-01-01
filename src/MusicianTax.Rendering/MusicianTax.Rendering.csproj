@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>MusicianTax.Rendering</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MusicianTax.Schema\MusicianTax.Schema.csproj" />
+    <ProjectReference Include="..\MusicianTax.Synthesis\MusicianTax.Synthesis.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- SkiaSharp (MIT, Skia BSD-3): one drawing path for PDF and raster output. -->
+    <PackageReference Include="SkiaSharp" />
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" />
+    <!-- PdfPig (Apache-2.0): verification of the native PDFs against the annotations. -->
+    <PackageReference Include="PdfPig" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Bundled fonts (Git LFS); system fonts are never used. -->
+    <None
+      Include="..\..\assets\fonts\*.ttf"
+      Link="fonts\%(Filename)%(Extension)"
+      CopyToOutputDirectory="PreserveNewest"
+    />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="MusicianTax.UnitTests" />
+  </ItemGroup>
+</Project>

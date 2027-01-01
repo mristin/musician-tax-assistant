@@ -1,0 +1,167 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:vm="using:MusicianTax.Desktop.ViewModels"
+  xmlns:l="using:MusicianTax.Desktop.Localization"
+  x:Class="MusicianTax.Desktop.Views.ProfileView"
+  x:DataType="vm:ProfileViewModel"
+>
+  <!-- The user profile (S30, D44): one card per list, errors under it, doubts and the
+       buttons below. Texts wrap; the page scrolls when a long language needs more room. -->
+  <Border Classes="card" Padding="0" Margin="0,8,0,8">
+    <ScrollViewer Name="ProfileScroll" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Margin="16,12,16,16" Spacing="10" MaxWidth="860" HorizontalAlignment="Left">
+        <StackPanel Spacing="4">
+          <TextBlock Classes="h2" Text="{l:Tr ProfileTitle}" TextWrapping="Wrap" />
+          <TextBlock Classes="hint small" Text="{l:Tr ProfileHint}" />
+          <TextBlock Classes="hint small" Text="{l:Tr ProfileApplyHint}" />
+        </StackPanel>
+        <Border
+          Name="ProfileMissing"
+          IsVisible="{Binding IsMissing}"
+          Background="#E8F0FE"
+          CornerRadius="4"
+          Padding="10,6"
+        >
+          <TextBlock Text="{l:Tr ProfileMissing}" TextWrapping="Wrap" FontSize="13" />
+        </Border>
+        <!-- Two cards per row; each takes half the width and its texts wrap. -->
+        <Grid ColumnDefinitions="*,10,*" RowDefinitions="Auto,10,Auto">
+          <Border Grid.Row="0" Grid.Column="0" Classes="card" Padding="12,10">
+            <StackPanel Spacing="4">
+              <TextBlock Text="{l:Tr ProfileNames}" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <TextBlock Classes="hint small" Text="{l:Tr ProfileOnePerLine}" />
+              <!-- Entries as printed on documents: left to right in every language. -->
+              <TextBox
+                Name="ProfileNamesBox"
+                FlowDirection="LeftToRight"
+                Text="{Binding Names}"
+                AcceptsReturn="True"
+                TextWrapping="Wrap"
+                MinHeight="64"
+                FontSize="13"
+                Padding="6,4"
+              />
+              <TextBlock
+                Text="{Binding NamesError}"
+                IsVisible="{Binding NamesError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                Foreground="#B3261E"
+                FontSize="12"
+                TextWrapping="Wrap"
+              />
+            </StackPanel>
+          </Border>
+          <Border Grid.Row="0" Grid.Column="2" Classes="card" Padding="12,10">
+            <StackPanel Spacing="4">
+              <TextBlock Text="{l:Tr ProfileIbans}" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <TextBlock Classes="hint small" Text="{l:Tr ProfileOnePerLine}" />
+              <!-- Entries as printed on documents: left to right in every language. -->
+              <TextBox
+                Name="ProfileIbansBox"
+                FlowDirection="LeftToRight"
+                Text="{Binding Ibans}"
+                AcceptsReturn="True"
+                TextWrapping="Wrap"
+                MinHeight="64"
+                FontSize="13"
+                Padding="6,4"
+              />
+              <TextBlock
+                Text="{Binding IbansError}"
+                IsVisible="{Binding IbansError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                Foreground="#B3261E"
+                FontSize="12"
+                TextWrapping="Wrap"
+              />
+            </StackPanel>
+          </Border>
+          <Border Grid.Row="2" Grid.Column="0" Classes="card" Padding="12,10">
+            <StackPanel Spacing="4">
+              <TextBlock Text="{l:Tr ProfileVatIds}" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <TextBlock Classes="hint small" Text="{l:Tr ProfileOnePerLine}" />
+              <!-- Entries as printed on documents: left to right in every language. -->
+              <TextBox
+                Name="ProfileVatIdsBox"
+                FlowDirection="LeftToRight"
+                Text="{Binding VatIds}"
+                AcceptsReturn="True"
+                TextWrapping="Wrap"
+                MinHeight="64"
+                FontSize="13"
+                Padding="6,4"
+              />
+              <TextBlock
+                Text="{Binding VatIdsError}"
+                IsVisible="{Binding VatIdsError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                Foreground="#B3261E"
+                FontSize="12"
+                TextWrapping="Wrap"
+              />
+            </StackPanel>
+          </Border>
+          <Border Grid.Row="2" Grid.Column="2" Classes="card" Padding="12,10">
+            <StackPanel Spacing="4">
+              <TextBlock
+                Text="{l:Tr ProfileTaxNumbers}"
+                FontWeight="SemiBold"
+                TextWrapping="Wrap"
+              />
+              <TextBlock Classes="hint small" Text="{l:Tr ProfileOnePerLine}" />
+              <!-- Entries as printed on documents: left to right in every language. -->
+              <TextBox
+                Name="ProfileTaxNumbersBox"
+                FlowDirection="LeftToRight"
+                Text="{Binding TaxNumbers}"
+                AcceptsReturn="True"
+                TextWrapping="Wrap"
+                MinHeight="64"
+                FontSize="13"
+                Padding="6,4"
+              />
+              <TextBlock
+                Text="{Binding TaxNumbersError}"
+                IsVisible="{Binding TaxNumbersError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                Foreground="#B3261E"
+                FontSize="12"
+                TextWrapping="Wrap"
+              />
+            </StackPanel>
+          </Border>
+        </Grid>
+        <ItemsControl ItemsSource="{Binding Warnings}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="x:String">
+              <TextBlock
+                Text="{Binding StringFormat='• {0}'}"
+                Foreground="#9A5B00"
+                FontSize="12"
+                TextWrapping="Wrap"
+              />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock
+          Text="{Binding ErrorText}"
+          IsVisible="{Binding HasErrors}"
+          Foreground="#B3261E"
+          FontSize="12"
+          TextWrapping="Wrap"
+        />
+        <TextBlock
+          Classes="hint small"
+          Text="{l:Tr ProfileUnsaved}"
+          IsVisible="{Binding IsChanged}"
+        />
+        <WrapPanel ItemSpacing="8" LineSpacing="6">
+          <Button
+            Name="ProfileSaveButton"
+            Content="{l:Tr ProfileSave}"
+            Classes="accent"
+            Command="{Binding SaveCommand}"
+          />
+          <Button Content="{l:Tr UndoEdits}" Command="{Binding RevertCommand}" />
+        </WrapPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </Border>
+</UserControl>

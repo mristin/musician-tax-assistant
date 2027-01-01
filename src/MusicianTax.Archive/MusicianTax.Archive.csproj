@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>MusicianTax.Archive</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Migrations\*.sql" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\MusicianTax.Schema\MusicianTax.Schema.csproj" />
+    <ProjectReference Include="..\MusicianTax.Ingestion\MusicianTax.Ingestion.csproj" />
+    <ProjectReference Include="..\MusicianTax.Classification\MusicianTax.Classification.csproj" />
+    <ProjectReference Include="..\MusicianTax.Extraction\MusicianTax.Extraction.csproj" />
+    <ProjectReference Include="..\MusicianTax.Constraints\MusicianTax.Constraints.csproj" />
+    <ProjectReference Include="..\MusicianTax.Templates\MusicianTax.Templates.csproj" />
+    <ProjectReference Include="..\MusicianTax.Uncertainty\MusicianTax.Uncertainty.csproj" />
+    <ProjectReference Include="..\MusicianTax.Tax\MusicianTax.Tax.csproj" />
+    <ProjectReference Include="..\MusicianTax.Reconciliation\MusicianTax.Reconciliation.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="MusicianTax.UnitTests" />
+    <InternalsVisibleTo Include="MusicianTax.IntegrationTests" />
+    <InternalsVisibleTo Include="MusicianTax.Desktop.Tests" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,32 @@
+{
+  "name": "corpus-v4",
+  "seed": 20261229,
+  "held_out_families_seed": 20261228,
+  "tax_year": 2026,
+  "split_document_targets": {
+    "train": 3100,
+    "validation": 300,
+    "validation_unseen_template": 300,
+    "calibration": 600,
+    "test_iid": 600,
+    "test_unseen_supplier": 200,
+    "test_unseen_template": 400,
+    "test_unseen_joint": 350,
+    "test_unknown": 150
+  },
+  "documents_per_world_min": 30,
+  "documents_per_world_max": 50,
+  "unknown_documents_per_world": 10,
+  "degraded_share": 0.25,
+  "raster_share": 0.1,
+  "mixed_share": 0.05,
+  "xml_share": 0.08,
+  "hard_case_share": 0.1,
+  "vat_despite_exemption_share": 0.03,
+  "vat_mismatch_share": 0.06,
+  "mixed_layout_train_share": 0.2,
+  "dpi": 150,
+  "supplier_credit_note_weight": 6,
+  "rent_exempt_share": 0.6,
+  "variety_train_documents": 1000
+}

@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DatasetManifest",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "generator_version": {
+      "type": "string"
+    },
+    "seed": {
+      "type": "integer"
+    },
+    "config_sha256": {
+      "type": "string"
+    },
+    "config": true,
+    "world_count": {
+      "type": "integer"
+    },
+    "document_count": {
+      "type": "integer"
+    },
+    "documents_per_split": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
+    "documents_per_class": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
+    "held_out_suppliers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "held_out_families": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "validation_families": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "name",
+    "generator_version",
+    "seed",
+    "config_sha256",
+    "config",
+    "world_count",
+    "document_count",
+    "documents_per_split",
+    "documents_per_class",
+    "held_out_suppliers",
+    "held_out_families"
+  ],
+  "additionalProperties": false
+}

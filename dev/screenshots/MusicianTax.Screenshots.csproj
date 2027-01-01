@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Renders the desktop application headlessly on synthetic fixture documents for the README screenshots. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>MusicianTax.Screenshots</RootNamespace>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless" />
+    <PackageReference Include="Avalonia.Skia" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\MusicianTax.Desktop\MusicianTax.Desktop.csproj" />
+    <ProjectReference Include="..\..\src\MusicianTax.Features\MusicianTax.Features.csproj" />
+  </ItemGroup>
+</Project>

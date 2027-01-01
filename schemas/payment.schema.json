@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "PaymentEvent",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "world_id": {
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "on_time",
+        "delayed",
+        "partial",
+        "combined",
+        "overpayment",
+        "refund",
+        "cancellation",
+        "unpaid",
+        "written_off",
+        "cash"
+      ]
+    },
+    "date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date"
+    },
+    "amount": {
+      "type": "object",
+      "properties": {
+        "minor": {
+          "type": "integer"
+        },
+        "currency": {
+          "type": "string",
+          "enum": [
+            "CHF",
+            "EUR",
+            "GBP",
+            "JPY",
+            "USD"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "allocations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "transaction_id": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "object",
+            "properties": {
+              "minor": {
+                "type": "integer"
+              },
+              "currency": {
+                "type": "string",
+                "enum": [
+                  "CHF",
+                  "EUR",
+                  "GBP",
+                  "JPY",
+                  "USD"
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "transaction_id",
+          "amount"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "booked_amount": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "minor": {
+          "type": "integer"
+        },
+        "currency": {
+          "type": "string",
+          "enum": [
+            "CHF",
+            "EUR",
+            "GBP",
+            "JPY",
+            "USD"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "account_iban": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "counterparty_id": {
+      "type": "string"
+    },
+    "reference": {
+      "type": "string"
+    },
+    "private": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "id",
+    "world_id",
+    "kind",
+    "amount",
+    "allocations",
+    "counterparty_id"
+  ],
+  "additionalProperties": false
+}

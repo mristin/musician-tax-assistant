@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\MusicianTax.Schema\MusicianTax.Schema.csproj" />
+    <ProjectReference Include="..\..\src\MusicianTax.Synthesis\MusicianTax.Synthesis.csproj" />
+    <ProjectReference Include="..\..\src\MusicianTax.Dataset\MusicianTax.Dataset.csproj" />
+    <ProjectReference Include="..\..\src\MusicianTax.Ingestion\MusicianTax.Ingestion.csproj" />
+    <ProjectReference Include="..\..\src\MusicianTax.Evaluation\MusicianTax.Evaluation.csproj" />
+    <ProjectReference Include="..\..\src\MusicianTax.Features\MusicianTax.Features.csproj" />
+    <ProjectReference Include="..\..\src\MusicianTax.Classification\MusicianTax.Classification.csproj" />
+    <ProjectReference Include="..\..\src\MusicianTax.Extraction\MusicianTax.Extraction.csproj" />
+    <ProjectReference Include="..\..\src\MusicianTax.Archive\MusicianTax.Archive.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

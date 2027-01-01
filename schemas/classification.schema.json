@@ -1,0 +1,226 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DocumentClassification",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "model_version": {
+      "type": "string"
+    },
+    "source_sha256": {
+      "type": "string"
+    },
+    "class": {
+      "type": "string"
+    },
+    "class_head": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string"
+        },
+        "scores": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "string"
+              },
+              "score": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "value",
+              "score"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "margin": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "value",
+        "scores",
+        "margin"
+      ],
+      "additionalProperties": false
+    },
+    "subtype": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string"
+        },
+        "scores": {
+          "$ref": "#/properties/class_head/properties/scores"
+        },
+        "margin": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "value",
+        "scores",
+        "margin"
+      ],
+      "additionalProperties": false
+    },
+    "direction": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string"
+        },
+        "basis": {
+          "enum": [
+            "subtype",
+            "profile",
+            "none"
+          ]
+        }
+      },
+      "required": [
+        "value",
+        "basis"
+      ],
+      "additionalProperties": false
+    },
+    "purpose": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "value": {
+          "type": "string"
+        },
+        "scores": {
+          "$ref": "#/properties/class_head/properties/scores"
+        },
+        "margin": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "value",
+        "scores",
+        "margin"
+      ],
+      "additionalProperties": false
+    },
+    "printed_vat_treatment": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "value",
+        "evidence"
+      ],
+      "additionalProperties": false
+    },
+    "out_of_scope": {
+      "type": "object",
+      "properties": {
+        "similarity": {
+          "type": "number"
+        },
+        "threshold": {
+          "type": "number"
+        },
+        "is_out_of_scope": {
+          "type": "boolean"
+        },
+        "amounts": {
+          "type": "integer",
+          "default": 0
+        },
+        "min_amounts": {
+          "type": "integer",
+          "default": 0
+        }
+      },
+      "required": [
+        "similarity",
+        "threshold",
+        "is_out_of_scope"
+      ],
+      "additionalProperties": false
+    },
+    "from_e_invoice": {
+      "type": "boolean"
+    },
+    "explanations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "head": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "top": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "feature": {
+                  "type": "string"
+                },
+                "weight": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "feature",
+                "weight"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "head",
+          "value",
+          "top"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "review": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "model_version",
+    "source_sha256",
+    "class",
+    "class_head",
+    "subtype",
+    "direction",
+    "printed_vat_treatment",
+    "out_of_scope",
+    "explanations",
+    "review"
+  ],
+  "additionalProperties": false
+}

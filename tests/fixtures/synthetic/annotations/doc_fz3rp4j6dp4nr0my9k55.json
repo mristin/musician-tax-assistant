@@ -1,0 +1,3343 @@
+{
+  "schema_version": "1.0.0",
+  "document_id": "doc_fz3rp4j6dp4nr0my9k55",
+  "class": "invoice",
+  "subtype": "credit_note_incoming",
+  "family": "invoice_two_column",
+  "language": "de",
+  "transaction_ids": [
+    "txn_4fe70as3ykzdg7wakg4h",
+    "txn_pd4fspfbfvrxs7n9gdn9"
+  ],
+  "pages": [
+    {
+      "index": 1,
+      "width_pt": 595.276,
+      "height_pt": 841.89,
+      "width_px": 827,
+      "height_px": 1169,
+      "dpi": 100,
+      "kind": "raster",
+      "transform_from_parent": {
+        "m": [
+          1.007958761,
+          -0.134284098,
+          0.076266556,
+          0.086088719,
+          1.036695644,
+          -0.044675598,
+          0.01921822,
+          -0.053865726,
+          1
+        ]
+      }
+    }
+  ],
+  "tokens": [
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t0",
+      "page": 1,
+      "text": "Notenschlüsselzentrum",
+      "box": {
+        "x0": 0.151947,
+        "y0": 0.019225,
+        "x1": 0.388104,
+        "y1": 0.054394
+      },
+      "quad": {
+        "p0": {
+          "x": 0.153797,
+          "y": 0.019225
+        },
+        "p1": {
+          "x": 0.388104,
+          "y": 0.03921
+        },
+        "p2": {
+          "x": 0.386446,
+          "y": 0.054394
+        },
+        "p3": {
+          "x": 0.151947,
+          "y": 0.034462
+        }
+      },
+      "role": "value",
+      "entity_id": "doc_fz3rp4j6dp4nr0my9k55:e0",
+      "field_path": "issuer_name",
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t1",
+      "page": 1,
+      "text": "Roth",
+      "box": {
+        "x0": 0.392575,
+        "y0": 0.039732,
+        "x1": 0.441444,
+        "y1": 0.058932
+      },
+      "quad": {
+        "p0": {
+          "x": 0.394228,
+          "y": 0.039732
+        },
+        "p1": {
+          "x": 0.441444,
+          "y": 0.043759
+        },
+        "p2": {
+          "x": 0.43983,
+          "y": 0.058932
+        },
+        "p3": {
+          "x": 0.392575,
+          "y": 0.054915
+        }
+      },
+      "role": "value",
+      "entity_id": "doc_fz3rp4j6dp4nr0my9k55:e0",
+      "field_path": "issuer_name",
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t2",
+      "page": 1,
+      "text": "Kirchstraße",
+      "box": {
+        "x0": 0.150232,
+        "y0": 0.036347,
+        "x1": 0.237845,
+        "y1": 0.055891
+      },
+      "quad": {
+        "p0": {
+          "x": 0.151718,
+          "y": 0.036347
+        },
+        "p1": {
+          "x": 0.237845,
+          "y": 0.043665
+        },
+        "p2": {
+          "x": 0.236416,
+          "y": 0.055891
+        },
+        "p3": {
+          "x": 0.150232,
+          "y": 0.048589
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t3",
+      "page": 1,
+      "text": "107",
+      "box": {
+        "x0": 0.240976,
+        "y0": 0.044052,
+        "x1": 0.269746,
+        "y1": 0.058596
+      },
+      "quad": {
+        "p0": {
+          "x": 0.242402,
+          "y": 0.044052
+        },
+        "p1": {
+          "x": 0.269746,
+          "y": 0.046375
+        },
+        "p2": {
+          "x": 0.268337,
+          "y": 0.058596
+        },
+        "p3": {
+          "x": 0.240976,
+          "y": 0.056278
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t4",
+      "page": 1,
+      "text": "81667",
+      "box": {
+        "x0": 0.148544,
+        "y0": 0.05023,
+        "x1": 0.195782,
+        "y1": 0.066356
+      },
+      "quad": {
+        "p0": {
+          "x": 0.150033,
+          "y": 0.05023
+        },
+        "p1": {
+          "x": 0.195782,
+          "y": 0.054105
+        },
+        "p2": {
+          "x": 0.194323,
+          "y": 0.066356
+        },
+        "p3": {
+          "x": 0.148544,
+          "y": 0.06249
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t5",
+      "page": 1,
+      "text": "München",
+      "box": {
+        "x0": 0.198893,
+        "y0": 0.054491,
+        "x1": 0.268526,
+        "y1": 0.072504
+      },
+      "quad": {
+        "p0": {
+          "x": 0.200349,
+          "y": 0.054491
+        },
+        "p1": {
+          "x": 0.268526,
+          "y": 0.060266
+        },
+        "p2": {
+          "x": 0.267116,
+          "y": 0.072504
+        },
+        "p3": {
+          "x": 0.198893,
+          "y": 0.066742
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t6",
+      "page": 1,
+      "text": "Tel.",
+      "box": {
+        "x0": 0.146854,
+        "y0": 0.064133,
+        "x1": 0.175648,
+        "y1": 0.07871
+      },
+      "quad": {
+        "p0": {
+          "x": 0.148345,
+          "y": 0.064133
+        },
+        "p1": {
+          "x": 0.175648,
+          "y": 0.066438
+        },
+        "p2": {
+          "x": 0.174176,
+          "y": 0.07871
+        },
+        "p3": {
+          "x": 0.146854,
+          "y": 0.07641
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t7",
+      "page": 1,
+      "text": "030",
+      "box": {
+        "x0": 0.178753,
+        "y0": 0.066824,
+        "x1": 0.207668,
+        "y1": 0.081408
+      },
+      "quad": {
+        "p0": {
+          "x": 0.180222,
+          "y": 0.066824
+        },
+        "p1": {
+          "x": 0.207668,
+          "y": 0.069141
+        },
+        "p2": {
+          "x": 0.206217,
+          "y": 0.081408
+        },
+        "p3": {
+          "x": 0.178753,
+          "y": 0.079096
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t8",
+      "page": 1,
+      "text": "23125",
+      "box": {
+        "x0": 0.210788,
+        "y0": 0.069527,
+        "x1": 0.257907,
+        "y1": 0.08564
+      },
+      "quad": {
+        "p0": {
+          "x": 0.212236,
+          "y": 0.069527
+        },
+        "p1": {
+          "x": 0.257907,
+          "y": 0.073383
+        },
+        "p2": {
+          "x": 0.256489,
+          "y": 0.08564
+        },
+        "p3": {
+          "x": 0.210788,
+          "y": 0.081793
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t9",
+      "page": 1,
+      "text": "034",
+      "box": {
+        "x0": 0.261052,
+        "y0": 0.073768,
+        "x1": 0.289826,
+        "y1": 0.088329
+      },
+      "quad": {
+        "p0": {
+          "x": 0.262467,
+          "y": 0.073768
+        },
+        "p1": {
+          "x": 0.289826,
+          "y": 0.076077
+        },
+        "p2": {
+          "x": 0.288429,
+          "y": 0.088329
+        },
+        "p3": {
+          "x": 0.261052,
+          "y": 0.086024
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t10",
+      "page": 1,
+      "text": "buchhaltung@notenschluesselzentrum-roth.example",
+      "box": {
+        "x0": 0.145161,
+        "y0": 0.078056,
+        "x1": 0.529328,
+        "y1": 0.122486
+      },
+      "quad": {
+        "p0": {
+          "x": 0.146654,
+          "y": 0.078056
+        },
+        "p1": {
+          "x": 0.529328,
+          "y": 0.11026
+        },
+        "p2": {
+          "x": 0.528088,
+          "y": 0.122486
+        },
+        "p3": {
+          "x": 0.145161,
+          "y": 0.090351
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t11",
+      "page": 1,
+      "text": "GUTSCHRIFT",
+      "box": {
+        "x0": 0.747978,
+        "y0": 0.070103,
+        "x1": 0.977888,
+        "y1": 0.115331
+      },
+      "quad": {
+        "p0": {
+          "x": 0.750315,
+          "y": 0.070103
+        },
+        "p1": {
+          "x": 0.977888,
+          "y": 0.089514
+        },
+        "p2": {
+          "x": 0.975865,
+          "y": 0.115331
+        },
+        "p3": {
+          "x": 0.747978,
+          "y": 0.096009
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t12",
+      "page": 1,
+      "text": "Rechnung",
+      "box": {
+        "x0": 0.660158,
+        "y0": 0.099218,
+        "x1": 0.746209,
+        "y1": 0.119385
+      },
+      "quad": {
+        "p0": {
+          "x": 0.66139,
+          "y": 0.099218
+        },
+        "p1": {
+          "x": 0.746209,
+          "y": 0.106392
+        },
+        "p2": {
+          "x": 0.745036,
+          "y": 0.119385
+        },
+        "p3": {
+          "x": 0.660158,
+          "y": 0.112227
+        }
+      },
+      "role": "label",
+      "entity_id": "doc_fz3rp4j6dp4nr0my9k55:e1",
+      "field_path": "label:document_number",
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t13",
+      "page": 1,
+      "text": "Nr.",
+      "box": {
+        "x0": 0.750227,
+        "y0": 0.106831,
+        "x1": 0.778033,
+        "y1": 0.122071
+      },
+      "quad": {
+        "p0": {
+          "x": 0.751396,
+          "y": 0.106831
+        },
+        "p1": {
+          "x": 0.778033,
+          "y": 0.109084
+        },
+        "p2": {
+          "x": 0.776882,
+          "y": 0.122071
+        },
+        "p3": {
+          "x": 0.750227,
+          "y": 0.119823
+        }
+      },
+      "role": "label",
+      "entity_id": "doc_fz3rp4j6dp4nr0my9k55:e1",
+      "field_path": "label:document_number",
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t14",
+      "page": 1,
+      "text": "RK-202600614",
+      "box": {
+        "x0": 0.862013,
+        "y0": 0.116398,
+        "x1": 0.97504,
+        "y1": 0.138697
+      },
+      "quad": {
+        "p0": {
+          "x": 0.863094,
+          "y": 0.116398
+        },
+        "p1": {
+          "x": 0.97504,
+          "y": 0.125867
+        },
+        "p2": {
+          "x": 0.974034,
+          "y": 0.138697
+        },
+        "p3": {
+          "x": 0.862013,
+          "y": 0.12925
+        }
+      },
+      "role": "value",
+      "entity_id": "doc_fz3rp4j6dp4nr0my9k55:e2",
+      "field_path": "document_number",
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t15",
+      "page": 1,
+      "text": "Ausstellungsdatum",
+      "box": {
+        "x0": 0.658772,
+        "y0": 0.113836,
+        "x1": 0.821029,
+        "y1": 0.140408
+      },
+      "quad": {
+        "p0": {
+          "x": 0.660006,
+          "y": 0.113836
+        },
+        "p1": {
+          "x": 0.821029,
+          "y": 0.12741
+        },
+        "p2": {
+          "x": 0.819907,
+          "y": 0.140408
+        },
+        "p3": {
+          "x": 0.658772,
+          "y": 0.126865
+        }
+      },
+      "role": "label",
+      "entity_id": "doc_fz3rp4j6dp4nr0my9k55:e3",
+      "field_path": "label:document_date",
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t16",
+      "page": 1,
+      "text": "2026-04-19",
+      "box": {
+        "x0": 0.887483,
+        "y0": 0.133222,
+        "x1": 0.973899,
+        "y1": 0.153266
+      },
+      "quad": {
+        "p0": {
+          "x": 0.888548,
+          "y": 0.133222
+        },
+        "p1": {
+          "x": 0.973899,
+          "y": 0.140417
+        },
+        "p2": {
+          "x": 0.972893,
+          "y": 0.153266
+        },
+        "p3": {
+          "x": 0.887483,
+          "y": 0.146087
+        }
+      },
+      "role": "value",
+      "entity_id": "doc_fz3rp4j6dp4nr0my9k55:e4",
+      "field_path": "document_date",
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t17",
+      "page": 1,
+      "text": "Zeitraum",
+      "box": {
+        "x0": 0.657384,
+        "y0": 0.128477,
+        "x1": 0.735876,
+        "y1": 0.148001
+      },
+      "quad": {
+        "p0": {
+          "x": 0.65862,
+          "y": 0.128477
+        },
+        "p1": {
+          "x": 0.735876,
+          "y": 0.134967
+        },
+        "p2": {
+          "x": 0.734694,
+          "y": 0.148001
+        },
+        "p3": {
+          "x": 0.657384,
+          "y": 0.141526
+        }
+      },
+      "role": "label",
+      "entity_id": "doc_fz3rp4j6dp4nr0my9k55:e5",
+      "field_path": "label:service_period_start",
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t18",
+      "page": 1,
+      "text": "2026-03-20",
+      "box": {
+        "x0": 0.886273,
+        "y0": 0.147812,
+        "x1": 0.972758,
+        "y1": 0.167857
+      },
+      "quad": {
+        "p0": {
+          "x": 0.88734,
+          "y": 0.147812
+        },
+        "p1": {
+          "x": 0.972758,
+          "y": 0.154988
+        },
+        "p2": {
+          "x": 0.971749,
+          "y": 0.167857
+        },
+        "p3": {
+          "x": 0.886273,
+          "y": 0.160697
+        }
+      },
+      "role": "value",
+      "entity_id": "doc_fz3rp4j6dp4nr0my9k55:e6",
+      "field_path": "service_period_start",
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t19",
+      "page": 1,
+      "text": "USt.-IdNr.",
+      "box": {
+        "x0": 0.65613,
+        "y0": 0.143259,
+        "x1": 0.727599,
+        "y1": 0.16065
+      },
+      "quad": {
+        "p0": {
+          "x": 0.65722,
+          "y": 0.143259
+        },
+        "p1": {
+          "x": 0.727599,
+          "y": 0.149152
+        },
+        "p2": {
+          "x": 0.726552,
+          "y": 0.16065
+        },
+        "p3": {
+          "x": 0.65613,
+          "y": 0.154769
+        }
+      },
+      "role": "label",
+      "entity_id": "doc_fz3rp4j6dp4nr0my9k55:e7",
+      "field_path": "label:issuer_vat_id",
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t20",
+      "page": 1,
+      "text": "DE700206938",
+      "box": {
+        "x0": 0.874988,
+        "y0": 0.161572,
+        "x1": 0.971614,
+        "y1": 0.181038
+      },
+      "quad": {
+        "p0": {
+          "x": 0.875944,
+          "y": 0.161572
+        },
+        "p1": {
+          "x": 0.971614,
+          "y": 0.169582
+        },
+        "p2": {
+          "x": 0.970717,
+          "y": 0.181038
+        },
+        "p3": {
+          "x": 0.874988,
+          "y": 0.173044
+        }
+      },
+      "role": "value",
+      "entity_id": "doc_fz3rp4j6dp4nr0my9k55:e8",
+      "field_path": "issuer_vat_id",
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t21",
+      "page": 1,
+      "text": "Empfänger:",
+      "box": {
+        "x0": 0.137114,
+        "y0": 0.143397,
+        "x1": 0.23895,
+        "y1": 0.164914
+      },
+      "quad": {
+        "p0": {
+          "x": 0.138721,
+          "y": 0.143397
+        },
+        "p1": {
+          "x": 0.23895,
+          "y": 0.151706
+        },
+        "p2": {
+          "x": 0.237416,
+          "y": 0.164914
+        },
+        "p3": {
+          "x": 0.137114,
+          "y": 0.156625
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t22",
+      "page": 1,
+      "text": "Greta",
+      "box": {
+        "x0": 0.135322,
+        "y0": 0.158261,
+        "x1": 0.180824,
+        "y1": 0.175006
+      },
+      "quad": {
+        "p0": {
+          "x": 0.136916,
+          "y": 0.158261
+        },
+        "p1": {
+          "x": 0.180824,
+          "y": 0.161888
+        },
+        "p2": {
+          "x": 0.179261,
+          "y": 0.175006
+        },
+        "p3": {
+          "x": 0.135322,
+          "y": 0.171388
+        }
+      },
+      "role": "value",
+      "entity_id": "doc_fz3rp4j6dp4nr0my9k55:e9",
+      "field_path": "recipient_name",
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t23",
+      "page": 1,
+      "text": "Engel",
+      "box": {
+        "x0": 0.184129,
+        "y0": 0.16229,
+        "x1": 0.230417,
+        "y1": 0.179094
+      },
+      "quad": {
+        "p0": {
+          "x": 0.185688,
+          "y": 0.16229
+        },
+        "p1": {
+          "x": 0.230417,
+          "y": 0.165985
+        },
+        "p2": {
+          "x": 0.228889,
+          "y": 0.179094
+        },
+        "p3": {
+          "x": 0.184129,
+          "y": 0.175407
+        }
+      },
+      "role": "value",
+      "entity_id": "doc_fz3rp4j6dp4nr0my9k55:e9",
+      "field_path": "recipient_name",
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t24",
+      "page": 1,
+      "text": "Hauptstraße",
+      "box": {
+        "x0": 0.133512,
+        "y0": 0.173148,
+        "x1": 0.233163,
+        "y1": 0.194347
+      },
+      "quad": {
+        "p0": {
+          "x": 0.135108,
+          "y": 0.173148
+        },
+        "p1": {
+          "x": 0.233163,
+          "y": 0.18122
+        },
+        "p2": {
+          "x": 0.231636,
+          "y": 0.194347
+        },
+        "p3": {
+          "x": 0.133512,
+          "y": 0.186295
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t25",
+      "page": 1,
+      "text": "33",
+      "box": {
+        "x0": 0.236498,
+        "y0": 0.18162,
+        "x1": 0.257459,
+        "y1": 0.196343
+      },
+      "quad": {
+        "p0": {
+          "x": 0.238022,
+          "y": 0.18162
+        },
+        "p1": {
+          "x": 0.257459,
+          "y": 0.18322
+        },
+        "p2": {
+          "x": 0.255949,
+          "y": 0.196343
+        },
+        "p3": {
+          "x": 0.236498,
+          "y": 0.194746
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t26",
+      "page": 1,
+      "text": "18055",
+      "box": {
+        "x0": 0.131699,
+        "y0": 0.188057,
+        "x1": 0.182097,
+        "y1": 0.205218
+      },
+      "quad": {
+        "p0": {
+          "x": 0.133298,
+          "y": 0.188057
+        },
+        "p1": {
+          "x": 0.182097,
+          "y": 0.19206
+        },
+        "p2": {
+          "x": 0.180532,
+          "y": 0.205218
+        },
+        "p3": {
+          "x": 0.131699,
+          "y": 0.201225
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t27",
+      "page": 1,
+      "text": "Rostock",
+      "box": {
+        "x0": 0.185407,
+        "y0": 0.19246,
+        "x1": 0.248768,
+        "y1": 0.210674
+      },
+      "quad": {
+        "p0": {
+          "x": 0.186968,
+          "y": 0.19246
+        },
+        "p1": {
+          "x": 0.248768,
+          "y": 0.19753
+        },
+        "p2": {
+          "x": 0.247251,
+          "y": 0.210674
+        },
+        "p3": {
+          "x": 0.185407,
+          "y": 0.205617
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t28",
+      "page": 1,
+      "text": "#",
+      "box": {
+        "x0": 0.132396,
+        "y0": 0.224815,
+        "x1": 0.146897,
+        "y1": 0.239198
+      },
+      "quad": {
+        "p0": {
+          "x": 0.134012,
+          "y": 0.224815
+        },
+        "p1": {
+          "x": 0.146897,
+          "y": 0.225863
+        },
+        "p2": {
+          "x": 0.14529,
+          "y": 0.239198
+        },
+        "p3": {
+          "x": 0.132396,
+          "y": 0.238153
+        }
+      },
+      "role": "header",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t29",
+      "page": 1,
+      "text": "Artikel",
+      "box": {
+        "x0": 0.18024,
+        "y0": 0.228704,
+        "x1": 0.240919,
+        "y1": 0.246827
+      },
+      "quad": {
+        "p0": {
+          "x": 0.181821,
+          "y": 0.228704
+        },
+        "p1": {
+          "x": 0.240919,
+          "y": 0.23351
+        },
+        "p2": {
+          "x": 0.239379,
+          "y": 0.246827
+        },
+        "p3": {
+          "x": 0.18024,
+          "y": 0.242032
+        }
+      },
+      "role": "header",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t30",
+      "page": 1,
+      "text": "Menge",
+      "box": {
+        "x0": 0.655621,
+        "y0": 0.267339,
+        "x1": 0.714174,
+        "y1": 0.285222
+      },
+      "quad": {
+        "p0": {
+          "x": 0.656866,
+          "y": 0.267339
+        },
+        "p1": {
+          "x": 0.714174,
+          "y": 0.272
+        },
+        "p2": {
+          "x": 0.712969,
+          "y": 0.285222
+        },
+        "p3": {
+          "x": 0.655621,
+          "y": 0.280572
+        }
+      },
+      "role": "header",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t31",
+      "page": 1,
+      "text": "Einzelpr.",
+      "box": {
+        "x0": 0.754337,
+        "y0": 0.275362,
+        "x1": 0.830904,
+        "y1": 0.294692
+      },
+      "quad": {
+        "p0": {
+          "x": 0.755513,
+          "y": 0.275362
+        },
+        "p1": {
+          "x": 0.830904,
+          "y": 0.281494
+        },
+        "p2": {
+          "x": 0.829781,
+          "y": 0.294692
+        },
+        "p3": {
+          "x": 0.754337,
+          "y": 0.288576
+        }
+      },
+      "role": "header",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t32",
+      "page": 1,
+      "text": "Preis",
+      "box": {
+        "x0": 0.913357,
+        "y0": 0.288286,
+        "x1": 0.957044,
+        "y1": 0.304926
+      },
+      "quad": {
+        "p0": {
+          "x": 0.914422,
+          "y": 0.288286
+        },
+        "p1": {
+          "x": 0.957044,
+          "y": 0.291753
+        },
+        "p2": {
+          "x": 0.956008,
+          "y": 0.304926
+        },
+        "p3": {
+          "x": 0.913357,
+          "y": 0.301468
+        }
+      },
+      "role": "header",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t33",
+      "page": 1,
+      "text": "1",
+      "box": {
+        "x0": 0.129674,
+        "y0": 0.247381,
+        "x1": 0.141075,
+        "y1": 0.261418
+      },
+      "quad": {
+        "p0": {
+          "x": 0.131278,
+          "y": 0.247381
+        },
+        "p1": {
+          "x": 0.141075,
+          "y": 0.248173
+        },
+        "p2": {
+          "x": 0.139477,
+          "y": 0.261418
+        },
+        "p3": {
+          "x": 0.129674,
+          "y": 0.260627
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t34",
+      "page": 1,
+      "text": "Bonus",
+      "box": {
+        "x0": 0.177575,
+        "y0": 0.251253,
+        "x1": 0.227341,
+        "y1": 0.268379
+      },
+      "quad": {
+        "p0": {
+          "x": 0.179145,
+          "y": 0.251253
+        },
+        "p1": {
+          "x": 0.227341,
+          "y": 0.255152
+        },
+        "p2": {
+          "x": 0.225804,
+          "y": 0.268379
+        },
+        "p3": {
+          "x": 0.177575,
+          "y": 0.26449
+        }
+      },
+      "role": "value",
+      "entity_id": "doc_fz3rp4j6dp4nr0my9k55:e10",
+      "field_path": "line_items[0].description",
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t35",
+      "page": 1,
+      "text": "/",
+      "box": {
+        "x0": 0.230684,
+        "y0": 0.255546,
+        "x1": 0.237385,
+        "y1": 0.26919
+      },
+      "quad": {
+        "p0": {
+          "x": 0.232218,
+          "y": 0.255546
+        },
+        "p1": {
+          "x": 0.237385,
+          "y": 0.255964
+        },
+        "p2": {
+          "x": 0.235855,
+          "y": 0.26919
+        },
+        "p3": {
+          "x": 0.230684,
+          "y": 0.268773
+        }
+      },
+      "role": "value",
+      "entity_id": "doc_fz3rp4j6dp4nr0my9k55:e10",
+      "field_path": "line_items[0].description",
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t36",
+      "page": 1,
+      "text": "Rückvergütung",
+      "box": {
+        "x0": 0.240734,
+        "y0": 0.256359,
+        "x1": 0.36178,
+        "y1": 0.279228
+      },
+      "quad": {
+        "p0": {
+          "x": 0.24226,
+          "y": 0.256359
+        },
+        "p1": {
+          "x": 0.36178,
+          "y": 0.266027
+        },
+        "p2": {
+          "x": 0.360338,
+          "y": 0.279228
+        },
+        "p3": {
+          "x": 0.240734,
+          "y": 0.269583
+        }
+      },
+      "role": "value",
+      "entity_id": "doc_fz3rp4j6dp4nr0my9k55:e10",
+      "field_path": "line_items[0].description",
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t37",
+      "page": 1,
+      "text": "2026",
+      "box": {
+        "x0": 0.365193,
+        "y0": 0.26642,
+        "x1": 0.405442,
+        "y1": 0.282751
+      },
+      "quad": {
+        "p0": {
+          "x": 0.366631,
+          "y": 0.26642
+        },
+        "p1": {
+          "x": 0.405442,
+          "y": 0.269559
+        },
+        "p2": {
+          "x": 0.404031,
+          "y": 0.282751
+        },
+        "p3": {
+          "x": 0.365193,
+          "y": 0.279619
+        }
+      },
+      "role": "value",
+      "entity_id": "doc_fz3rp4j6dp4nr0my9k55:e10",
+      "field_path": "line_items[0].description",
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t38",
+      "page": 1,
+      "text": "1",
+      "box": {
+        "x0": 0.701349,
+        "y0": 0.293594,
+        "x1": 0.712136,
+        "y1": 0.3075
+      },
+      "quad": {
+        "p0": {
+          "x": 0.702553,
+          "y": 0.293594
+        },
+        "p1": {
+          "x": 0.712136,
+          "y": 0.294369
+        },
+        "p2": {
+          "x": 0.710939,
+          "y": 0.3075
+        },
+        "p3": {
+          "x": 0.701349,
+          "y": 0.306727
+        }
+      },
+      "role": "value",
+      "entity_id": "doc_fz3rp4j6dp4nr0my9k55:e11",
+      "field_path": "line_items[0].quantity",
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t39",
+      "page": 1,
+      "text": "-1,50",
+      "box": {
+        "x0": 0.789387,
+        "y0": 0.300711,
+        "x1": 0.829004,
+        "y1": 0.316931
+      },
+      "quad": {
+        "p0": {
+          "x": 0.790529,
+          "y": 0.300711
+        },
+        "p1": {
+          "x": 0.829004,
+          "y": 0.303823
+        },
+        "p2": {
+          "x": 0.827888,
+          "y": 0.316931
+        },
+        "p3": {
+          "x": 0.789387,
+          "y": 0.313826
+        }
+      },
+      "role": "value",
+      "entity_id": "doc_fz3rp4j6dp4nr0my9k55:e12",
+      "field_path": "line_items[0].unit_price",
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t40",
+      "page": 1,
+      "text": "-1,50",
+      "box": {
+        "x0": 0.915951,
+        "y0": 0.310942,
+        "x1": 0.955292,
+        "y1": 0.327121
+      },
+      "quad": {
+        "p0": {
+          "x": 0.917005,
+          "y": 0.310942
+        },
+        "p1": {
+          "x": 0.955292,
+          "y": 0.314039
+        },
+        "p2": {
+          "x": 0.954263,
+          "y": 0.327121
+        },
+        "p3": {
+          "x": 0.915951,
+          "y": 0.324032
+        }
+      },
+      "role": "value",
+      "entity_id": "doc_fz3rp4j6dp4nr0my9k55:e13",
+      "field_path": "line_items[0].line_total",
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t41",
+      "page": 1,
+      "text": "Zwischensumme",
+      "box": {
+        "x0": 0.62234,
+        "y0": 0.318706,
+        "x1": 0.758618,
+        "y1": 0.343436
+      },
+      "quad": {
+        "p0": {
+          "x": 0.62367,
+          "y": 0.318706
+        },
+        "p1": {
+          "x": 0.758618,
+          "y": 0.329541
+        },
+        "p2": {
+          "x": 0.757387,
+          "y": 0.343436
+        },
+        "p3": {
+          "x": 0.62234,
+          "y": 0.33263
+        }
+      },
+      "role": "label",
+      "entity_id": "doc_fz3rp4j6dp4nr0my9k55:e14",
+      "field_path": "label:net_total",
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t42",
+      "page": 1,
+      "text": "-EUR",
+      "box": {
+        "x0": 0.864418,
+        "y0": 0.338128,
+        "x1": 0.907692,
+        "y1": 0.355373
+      },
+      "quad": {
+        "p0": {
+          "x": 0.865571,
+          "y": 0.338128
+        },
+        "p1": {
+          "x": 0.907692,
+          "y": 0.34151
+        },
+        "p2": {
+          "x": 0.90657,
+          "y": 0.355373
+        },
+        "p3": {
+          "x": 0.864418,
+          "y": 0.352
+        }
+      },
+      "role": "value",
+      "entity_id": "doc_fz3rp4j6dp4nr0my9k55:e15",
+      "field_path": "net_total",
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t43",
+      "page": 1,
+      "text": "1,50",
+      "box": {
+        "x0": 0.911596,
+        "y0": 0.341913,
+        "x1": 0.947866,
+        "y1": 0.35859
+      },
+      "quad": {
+        "p0": {
+          "x": 0.912714,
+          "y": 0.341913
+        },
+        "p1": {
+          "x": 0.947866,
+          "y": 0.344735
+        },
+        "p2": {
+          "x": 0.946773,
+          "y": 0.35859
+        },
+        "p3": {
+          "x": 0.911596,
+          "y": 0.355775
+        }
+      },
+      "role": "value",
+      "entity_id": "doc_fz3rp4j6dp4nr0my9k55:e15",
+      "field_path": "net_total",
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t44",
+      "page": 1,
+      "text": "zzgl.",
+      "box": {
+        "x0": 0.620829,
+        "y0": 0.334496,
+        "x1": 0.659414,
+        "y1": 0.351414
+      },
+      "quad": {
+        "p0": {
+          "x": 0.622162,
+          "y": 0.334496
+        },
+        "p1": {
+          "x": 0.659414,
+          "y": 0.337476
+        },
+        "p2": {
+          "x": 0.658109,
+          "y": 0.351414
+        },
+        "p3": {
+          "x": 0.620829,
+          "y": 0.348443
+        }
+      },
+      "role": "label",
+      "entity_id": "doc_fz3rp4j6dp4nr0my9k55:e16",
+      "field_path": "label:vat_total",
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t45",
+      "page": 1,
+      "text": "MwSt.",
+      "box": {
+        "x0": 0.663187,
+        "y0": 0.337882,
+        "x1": 0.716868,
+        "y1": 0.355997
+      },
+      "quad": {
+        "p0": {
+          "x": 0.664488,
+          "y": 0.337882
+        },
+        "p1": {
+          "x": 0.716868,
+          "y": 0.342071
+        },
+        "p2": {
+          "x": 0.715605,
+          "y": 0.355997
+        },
+        "p3": {
+          "x": 0.663187,
+          "y": 0.351819
+        }
+      },
+      "role": "label",
+      "entity_id": "doc_fz3rp4j6dp4nr0my9k55:e16",
+      "field_path": "label:vat_total",
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t46",
+      "page": 1,
+      "text": "19",
+      "box": {
+        "x0": 0.720672,
+        "y0": 0.342476,
+        "x1": 0.74219,
+        "y1": 0.358017
+      },
+      "quad": {
+        "p0": {
+          "x": 0.721931,
+          "y": 0.342476
+        },
+        "p1": {
+          "x": 0.74219,
+          "y": 0.344096
+        },
+        "p2": {
+          "x": 0.740946,
+          "y": 0.358017
+        },
+        "p3": {
+          "x": 0.720672,
+          "y": 0.356401
+        }
+      },
+      "role": "label",
+      "entity_id": "doc_fz3rp4j6dp4nr0my9k55:e16",
+      "field_path": "label:vat_total",
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t47",
+      "page": 1,
+      "text": "%",
+      "box": {
+        "x0": 0.746008,
+        "y0": 0.344501,
+        "x1": 0.762363,
+        "y1": 0.359626
+      },
+      "quad": {
+        "p0": {
+          "x": 0.747248,
+          "y": 0.344501
+        },
+        "p1": {
+          "x": 0.762363,
+          "y": 0.34571
+        },
+        "p2": {
+          "x": 0.761134,
+          "y": 0.359626
+        },
+        "p3": {
+          "x": 0.746008,
+          "y": 0.35842
+        }
+      },
+      "role": "label",
+      "entity_id": "doc_fz3rp4j6dp4nr0my9k55:e16",
+      "field_path": "label:vat_total",
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t48",
+      "page": 1,
+      "text": "-EUR",
+      "box": {
+        "x0": 0.863109,
+        "y0": 0.35386,
+        "x1": 0.90642,
+        "y1": 0.371117
+      },
+      "quad": {
+        "p0": {
+          "x": 0.864264,
+          "y": 0.35386
+        },
+        "p1": {
+          "x": 0.90642,
+          "y": 0.357231
+        },
+        "p2": {
+          "x": 0.905296,
+          "y": 0.371117
+        },
+        "p3": {
+          "x": 0.863109,
+          "y": 0.367754
+        }
+      },
+      "role": "value",
+      "entity_id": "doc_fz3rp4j6dp4nr0my9k55:e17",
+      "field_path": "vat_total",
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t49",
+      "page": 1,
+      "text": "0,29",
+      "box": {
+        "x0": 0.910326,
+        "y0": 0.357633,
+        "x1": 0.946626,
+        "y1": 0.374324
+      },
+      "quad": {
+        "p0": {
+          "x": 0.911446,
+          "y": 0.357633
+        },
+        "p1": {
+          "x": 0.946626,
+          "y": 0.360447
+        },
+        "p2": {
+          "x": 0.945532,
+          "y": 0.374324
+        },
+        "p3": {
+          "x": 0.910326,
+          "y": 0.371518
+        }
+      },
+      "role": "value",
+      "entity_id": "doc_fz3rp4j6dp4nr0my9k55:e17",
+      "field_path": "vat_total",
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t50",
+      "page": 1,
+      "text": "Endbetrag",
+      "box": {
+        "x0": 0.619316,
+        "y0": 0.350183,
+        "x1": 0.714263,
+        "y1": 0.371718
+      },
+      "quad": {
+        "p0": {
+          "x": 0.620663,
+          "y": 0.350183
+        },
+        "p1": {
+          "x": 0.714263,
+          "y": 0.357641
+        },
+        "p2": {
+          "x": 0.712986,
+          "y": 0.371718
+        },
+        "p3": {
+          "x": 0.619316,
+          "y": 0.36428
+        }
+      },
+      "role": "label",
+      "entity_id": "doc_fz3rp4j6dp4nr0my9k55:e18",
+      "field_path": "label:gross_total",
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t51",
+      "page": 1,
+      "text": "-EUR",
+      "box": {
+        "x0": 0.854562,
+        "y0": 0.368912,
+        "x1": 0.901369,
+        "y1": 0.386585
+      },
+      "quad": {
+        "p0": {
+          "x": 0.855734,
+          "y": 0.368912
+        },
+        "p1": {
+          "x": 0.901369,
+          "y": 0.372548
+        },
+        "p2": {
+          "x": 0.90023,
+          "y": 0.386585
+        },
+        "p3": {
+          "x": 0.854562,
+          "y": 0.382959
+        }
+      },
+      "role": "value",
+      "entity_id": "doc_fz3rp4j6dp4nr0my9k55:e19",
+      "field_path": "gross_total",
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t52",
+      "page": 1,
+      "text": "1,79",
+      "box": {
+        "x0": 0.905745,
+        "y0": 0.372987,
+        "x1": 0.945395,
+        "y1": 0.390084
+      },
+      "quad": {
+        "p0": {
+          "x": 0.906879,
+          "y": 0.372987
+        },
+        "p1": {
+          "x": 0.945395,
+          "y": 0.376056
+        },
+        "p2": {
+          "x": 0.944289,
+          "y": 0.390084
+        },
+        "p3": {
+          "x": 0.905745,
+          "y": 0.387023
+        }
+      },
+      "role": "value",
+      "entity_id": "doc_fz3rp4j6dp4nr0my9k55:e19",
+      "field_path": "gross_total",
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t53",
+      "page": 1,
+      "text": "Zahlbetrag",
+      "box": {
+        "x0": 0.6178,
+        "y0": 0.366153,
+        "x1": 0.708717,
+        "y1": 0.387234
+      },
+      "quad": {
+        "p0": {
+          "x": 0.619137,
+          "y": 0.366153
+        },
+        "p1": {
+          "x": 0.708717,
+          "y": 0.373263
+        },
+        "p2": {
+          "x": 0.707447,
+          "y": 0.387234
+        },
+        "p3": {
+          "x": 0.6178,
+          "y": 0.380144
+        }
+      },
+      "role": "label",
+      "entity_id": "doc_fz3rp4j6dp4nr0my9k55:e20",
+      "field_path": "label:gross_total",
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t54",
+      "page": 1,
+      "text": "-EUR",
+      "box": {
+        "x0": 0.860485,
+        "y0": 0.3854,
+        "x1": 0.903869,
+        "y1": 0.402681
+      },
+      "quad": {
+        "p0": {
+          "x": 0.861643,
+          "y": 0.3854
+        },
+        "p1": {
+          "x": 0.903869,
+          "y": 0.388751
+        },
+        "p2": {
+          "x": 0.902742,
+          "y": 0.402681
+        },
+        "p3": {
+          "x": 0.860485,
+          "y": 0.399338
+        }
+      },
+      "role": "value",
+      "entity_id": "doc_fz3rp4j6dp4nr0my9k55:e21",
+      "field_path": "gross_total#alt",
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t55",
+      "page": 1,
+      "text": "1,50",
+      "box": {
+        "x0": 0.90778,
+        "y0": 0.389151,
+        "x1": 0.944142,
+        "y1": 0.405868
+      },
+      "quad": {
+        "p0": {
+          "x": 0.908904,
+          "y": 0.389151
+        },
+        "p1": {
+          "x": 0.944142,
+          "y": 0.391947
+        },
+        "p2": {
+          "x": 0.943044,
+          "y": 0.405868
+        },
+        "p3": {
+          "x": 0.90778,
+          "y": 0.403079
+        }
+      },
+      "role": "value",
+      "entity_id": "doc_fz3rp4j6dp4nr0my9k55:e21",
+      "field_path": "gross_total#alt",
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t56",
+      "page": 1,
+      "text": "Diese",
+      "box": {
+        "x0": 0.110868,
+        "y0": 0.360131,
+        "x1": 0.15362,
+        "y1": 0.376024
+      },
+      "quad": {
+        "p0": {
+          "x": 0.112405,
+          "y": 0.360131
+        },
+        "p1": {
+          "x": 0.15362,
+          "y": 0.363375
+        },
+        "p2": {
+          "x": 0.152111,
+          "y": 0.376024
+        },
+        "p3": {
+          "x": 0.110868,
+          "y": 0.372788
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t57",
+      "page": 1,
+      "text": "Gutschrift",
+      "box": {
+        "x0": 0.156759,
+        "y0": 0.363741,
+        "x1": 0.233132,
+        "y1": 0.382268
+      },
+      "quad": {
+        "p0": {
+          "x": 0.158264,
+          "y": 0.363741
+        },
+        "p1": {
+          "x": 0.233132,
+          "y": 0.369634
+        },
+        "p2": {
+          "x": 0.231677,
+          "y": 0.382268
+        },
+        "p3": {
+          "x": 0.156759,
+          "y": 0.376389
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t58",
+      "page": 1,
+      "text": "bezieht",
+      "box": {
+        "x0": 0.236311,
+        "y0": 0.369998,
+        "x1": 0.291837,
+        "y1": 0.386877
+      },
+      "quad": {
+        "p0": {
+          "x": 0.237763,
+          "y": 0.369998
+        },
+        "p1": {
+          "x": 0.291837,
+          "y": 0.374254
+        },
+        "p2": {
+          "x": 0.290421,
+          "y": 0.386877
+        },
+        "p3": {
+          "x": 0.236311,
+          "y": 0.382631
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t59",
+      "page": 1,
+      "text": "sich",
+      "box": {
+        "x0": 0.295043,
+        "y0": 0.374618,
+        "x1": 0.326045,
+        "y1": 0.389563
+      },
+      "quad": {
+        "p0": {
+          "x": 0.296456,
+          "y": 0.374618
+        },
+        "p1": {
+          "x": 0.326045,
+          "y": 0.376947
+        },
+        "p2": {
+          "x": 0.324652,
+          "y": 0.389563
+        },
+        "p3": {
+          "x": 0.295043,
+          "y": 0.38724
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t60",
+      "page": 1,
+      "text": "auf",
+      "box": {
+        "x0": 0.329268,
+        "y0": 0.37731,
+        "x1": 0.35402,
+        "y1": 0.39176
+      },
+      "quad": {
+        "p0": {
+          "x": 0.330658,
+          "y": 0.37731
+        },
+        "p1": {
+          "x": 0.35402,
+          "y": 0.379149
+        },
+        "p2": {
+          "x": 0.352646,
+          "y": 0.39176
+        },
+        "p3": {
+          "x": 0.329268,
+          "y": 0.389925
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t61",
+      "page": 1,
+      "text": "die",
+      "box": {
+        "x0": 0.357258,
+        "y0": 0.379512,
+        "x1": 0.381116,
+        "y1": 0.393887
+      },
+      "quad": {
+        "p0": {
+          "x": 0.358629,
+          "y": 0.379512
+        },
+        "p1": {
+          "x": 0.381116,
+          "y": 0.381282
+        },
+        "p2": {
+          "x": 0.37976,
+          "y": 0.393887
+        },
+        "p3": {
+          "x": 0.357258,
+          "y": 0.392122
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t62",
+      "page": 1,
+      "text": "Rechnung",
+      "box": {
+        "x0": 0.384367,
+        "y0": 0.381644,
+        "x1": 0.459784,
+        "y1": 0.400064
+      },
+      "quad": {
+        "p0": {
+          "x": 0.385721,
+          "y": 0.381644
+        },
+        "p1": {
+          "x": 0.459784,
+          "y": 0.387474
+        },
+        "p2": {
+          "x": 0.458481,
+          "y": 0.400064
+        },
+        "p3": {
+          "x": 0.384367,
+          "y": 0.394249
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t63",
+      "page": 1,
+      "text": "202600613.",
+      "box": {
+        "x0": 0.463074,
+        "y0": 0.387835,
+        "x1": 0.551499,
+        "y1": 0.407266
+      },
+      "quad": {
+        "p0": {
+          "x": 0.464375,
+          "y": 0.387835
+        },
+        "p1": {
+          "x": 0.551499,
+          "y": 0.394693
+        },
+        "p2": {
+          "x": 0.550256,
+          "y": 0.407266
+        },
+        "p3": {
+          "x": 0.463074,
+          "y": 0.400425
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t64",
+      "page": 1,
+      "text": "Den",
+      "box": {
+        "x0": 0.554833,
+        "y0": 0.395053,
+        "x1": 0.585374,
+        "y1": 0.409925
+      },
+      "quad": {
+        "p0": {
+          "x": 0.556073,
+          "y": 0.395053
+        },
+        "p1": {
+          "x": 0.585374,
+          "y": 0.397359
+        },
+        "p2": {
+          "x": 0.584154,
+          "y": 0.409925
+        },
+        "p3": {
+          "x": 0.554833,
+          "y": 0.407625
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t65",
+      "page": 1,
+      "text": "Betrag",
+      "box": {
+        "x0": 0.588725,
+        "y0": 0.397719,
+        "x1": 0.639368,
+        "y1": 0.414165
+      },
+      "quad": {
+        "p0": {
+          "x": 0.589942,
+          "y": 0.397719
+        },
+        "p1": {
+          "x": 0.639368,
+          "y": 0.401609
+        },
+        "p2": {
+          "x": 0.638183,
+          "y": 0.414165
+        },
+        "p3": {
+          "x": 0.588725,
+          "y": 0.410284
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t66",
+      "page": 1,
+      "text": "erstatten",
+      "box": {
+        "x0": 0.642745,
+        "y0": 0.401968,
+        "x1": 0.7101,
+        "y1": 0.419719
+      },
+      "quad": {
+        "p0": {
+          "x": 0.643926,
+          "y": 0.401968
+        },
+        "p1": {
+          "x": 0.7101,
+          "y": 0.407176
+        },
+        "p2": {
+          "x": 0.708962,
+          "y": 0.419719
+        },
+        "p3": {
+          "x": 0.642745,
+          "y": 0.414523
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t67",
+      "page": 1,
+      "text": "wir",
+      "box": {
+        "x0": 0.713511,
+        "y0": 0.407534,
+        "x1": 0.738285,
+        "y1": 0.421932
+      },
+      "quad": {
+        "p0": {
+          "x": 0.714646,
+          "y": 0.407534
+        },
+        "p1": {
+          "x": 0.738285,
+          "y": 0.409395
+        },
+        "p2": {
+          "x": 0.737166,
+          "y": 0.421932
+        },
+        "p3": {
+          "x": 0.713511,
+          "y": 0.420076
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t68",
+      "page": 1,
+      "text": "auf",
+      "box": {
+        "x0": 0.74171,
+        "y0": 0.409752,
+        "x1": 0.76582,
+        "y1": 0.424094
+      },
+      "quad": {
+        "p0": {
+          "x": 0.742826,
+          "y": 0.409752
+        },
+        "p1": {
+          "x": 0.76582,
+          "y": 0.411562
+        },
+        "p2": {
+          "x": 0.764719,
+          "y": 0.424094
+        },
+        "p3": {
+          "x": 0.74171,
+          "y": 0.422288
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t69",
+      "page": 1,
+      "text": "Ihr",
+      "box": {
+        "x0": 0.769259,
+        "y0": 0.411919,
+        "x1": 0.791996,
+        "y1": 0.426149
+      },
+      "quad": {
+        "p0": {
+          "x": 0.770357,
+          "y": 0.411919
+        },
+        "p1": {
+          "x": 0.791996,
+          "y": 0.413623
+        },
+        "p2": {
+          "x": 0.790912,
+          "y": 0.426149
+        },
+        "p3": {
+          "x": 0.769259,
+          "y": 0.42445
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t70",
+      "page": 1,
+      "text": "Konto.",
+      "box": {
+        "x0": 0.795447,
+        "y0": 0.413979,
+        "x1": 0.843741,
+        "y1": 0.430212
+      },
+      "quad": {
+        "p0": {
+          "x": 0.796528,
+          "y": 0.413979
+        },
+        "p1": {
+          "x": 0.843741,
+          "y": 0.417695
+        },
+        "p2": {
+          "x": 0.842691,
+          "y": 0.430212
+        },
+        "p3": {
+          "x": 0.795447,
+          "y": 0.426505
+        }
+      },
+      "role": "static",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": false,
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t71",
+      "page": 1,
+      "text": "MUSTER",
+      "box": {
+        "x0": 0.82697,
+        "y0": 1,
+        "x1": 0.8745,
+        "y1": 1
+      },
+      "quad": {
+        "p0": {
+          "x": 0.827805,
+          "y": 1.09226
+        },
+        "p1": {
+          "x": 0.8745,
+          "y": 1.095324
+        },
+        "p2": {
+          "x": 0.873689,
+          "y": 1.105517
+        },
+        "p3": {
+          "x": 0.82697,
+          "y": 1.102461
+        }
+      },
+      "role": "marker",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": true,
+      "visibility": "clipped"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t72",
+      "page": 1,
+      "text": "·",
+      "box": {
+        "x0": 0.877249,
+        "y0": 1,
+        "x1": 0.881616,
+        "y1": 1
+      },
+      "quad": {
+        "p0": {
+          "x": 0.878059,
+          "y": 1.095558
+        },
+        "p1": {
+          "x": 0.881616,
+          "y": 1.095791
+        },
+        "p2": {
+          "x": 0.880809,
+          "y": 1.105983
+        },
+        "p3": {
+          "x": 0.877249,
+          "y": 1.10575
+        }
+      },
+      "role": "marker",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": true,
+      "visibility": "clipped"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:p1:t73",
+      "page": 1,
+      "text": "SYNTHETISCH",
+      "box": {
+        "x0": 0.884369,
+        "y0": 1,
+        "x1": 0.963159,
+        "y1": 1
+      },
+      "quad": {
+        "p0": {
+          "x": 0.885175,
+          "y": 1.096025
+        },
+        "p1": {
+          "x": 0.963159,
+          "y": 1.101142
+        },
+        "p2": {
+          "x": 0.962394,
+          "y": 1.11132
+        },
+        "p3": {
+          "x": 0.884369,
+          "y": 1.106216
+        }
+      },
+      "role": "marker",
+      "entity_id": null,
+      "field_path": null,
+      "is_synthetic_marker": true,
+      "visibility": "clipped"
+    }
+  ],
+  "entities": [
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:e0",
+      "field_path": "issuer_name",
+      "role": "value",
+      "page": 1,
+      "token_ids": [
+        "doc_fz3rp4j6dp4nr0my9k55:p1:t0",
+        "doc_fz3rp4j6dp4nr0my9k55:p1:t1"
+      ],
+      "visible_text": "Notenschlüsselzentrum Roth",
+      "box": {
+        "x0": 0.151947,
+        "y0": 0.019225,
+        "x1": 0.441444,
+        "y1": 0.058932
+      },
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:e1",
+      "field_path": "label:document_number",
+      "role": "label",
+      "page": 1,
+      "token_ids": [
+        "doc_fz3rp4j6dp4nr0my9k55:p1:t12",
+        "doc_fz3rp4j6dp4nr0my9k55:p1:t13"
+      ],
+      "visible_text": "Rechnung Nr.",
+      "box": {
+        "x0": 0.660158,
+        "y0": 0.099218,
+        "x1": 0.778033,
+        "y1": 0.122071
+      },
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:e2",
+      "field_path": "document_number",
+      "role": "value",
+      "page": 1,
+      "token_ids": [
+        "doc_fz3rp4j6dp4nr0my9k55:p1:t14"
+      ],
+      "visible_text": "RK-202600614",
+      "box": {
+        "x0": 0.862013,
+        "y0": 0.116398,
+        "x1": 0.97504,
+        "y1": 0.138697
+      },
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:e3",
+      "field_path": "label:document_date",
+      "role": "label",
+      "page": 1,
+      "token_ids": [
+        "doc_fz3rp4j6dp4nr0my9k55:p1:t15"
+      ],
+      "visible_text": "Ausstellungsdatum",
+      "box": {
+        "x0": 0.658772,
+        "y0": 0.113836,
+        "x1": 0.821029,
+        "y1": 0.140408
+      },
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:e4",
+      "field_path": "document_date",
+      "role": "value",
+      "page": 1,
+      "token_ids": [
+        "doc_fz3rp4j6dp4nr0my9k55:p1:t16"
+      ],
+      "visible_text": "2026-04-19",
+      "box": {
+        "x0": 0.887483,
+        "y0": 0.133222,
+        "x1": 0.973899,
+        "y1": 0.153266
+      },
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:e5",
+      "field_path": "label:service_period_start",
+      "role": "label",
+      "page": 1,
+      "token_ids": [
+        "doc_fz3rp4j6dp4nr0my9k55:p1:t17"
+      ],
+      "visible_text": "Zeitraum",
+      "box": {
+        "x0": 0.657384,
+        "y0": 0.128477,
+        "x1": 0.735876,
+        "y1": 0.148001
+      },
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:e6",
+      "field_path": "service_period_start",
+      "role": "value",
+      "page": 1,
+      "token_ids": [
+        "doc_fz3rp4j6dp4nr0my9k55:p1:t18"
+      ],
+      "visible_text": "2026-03-20",
+      "box": {
+        "x0": 0.886273,
+        "y0": 0.147812,
+        "x1": 0.972758,
+        "y1": 0.167857
+      },
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:e7",
+      "field_path": "label:issuer_vat_id",
+      "role": "label",
+      "page": 1,
+      "token_ids": [
+        "doc_fz3rp4j6dp4nr0my9k55:p1:t19"
+      ],
+      "visible_text": "USt.-IdNr.",
+      "box": {
+        "x0": 0.65613,
+        "y0": 0.143259,
+        "x1": 0.727599,
+        "y1": 0.16065
+      },
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:e8",
+      "field_path": "issuer_vat_id",
+      "role": "value",
+      "page": 1,
+      "token_ids": [
+        "doc_fz3rp4j6dp4nr0my9k55:p1:t20"
+      ],
+      "visible_text": "DE700206938",
+      "box": {
+        "x0": 0.874988,
+        "y0": 0.161572,
+        "x1": 0.971614,
+        "y1": 0.181038
+      },
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:e9",
+      "field_path": "recipient_name",
+      "role": "value",
+      "page": 1,
+      "token_ids": [
+        "doc_fz3rp4j6dp4nr0my9k55:p1:t22",
+        "doc_fz3rp4j6dp4nr0my9k55:p1:t23"
+      ],
+      "visible_text": "Greta Engel",
+      "box": {
+        "x0": 0.135322,
+        "y0": 0.158261,
+        "x1": 0.230417,
+        "y1": 0.179094
+      },
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:e10",
+      "field_path": "line_items[0].description",
+      "role": "value",
+      "page": 1,
+      "token_ids": [
+        "doc_fz3rp4j6dp4nr0my9k55:p1:t34",
+        "doc_fz3rp4j6dp4nr0my9k55:p1:t35",
+        "doc_fz3rp4j6dp4nr0my9k55:p1:t36",
+        "doc_fz3rp4j6dp4nr0my9k55:p1:t37"
+      ],
+      "visible_text": "Bonus / Rückvergütung 2026",
+      "box": {
+        "x0": 0.177575,
+        "y0": 0.251253,
+        "x1": 0.405442,
+        "y1": 0.282751
+      },
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:e11",
+      "field_path": "line_items[0].quantity",
+      "role": "value",
+      "page": 1,
+      "token_ids": [
+        "doc_fz3rp4j6dp4nr0my9k55:p1:t38"
+      ],
+      "visible_text": "1",
+      "box": {
+        "x0": 0.701349,
+        "y0": 0.293594,
+        "x1": 0.712136,
+        "y1": 0.3075
+      },
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:e12",
+      "field_path": "line_items[0].unit_price",
+      "role": "value",
+      "page": 1,
+      "token_ids": [
+        "doc_fz3rp4j6dp4nr0my9k55:p1:t39"
+      ],
+      "visible_text": "-1,50",
+      "box": {
+        "x0": 0.789387,
+        "y0": 0.300711,
+        "x1": 0.829004,
+        "y1": 0.316931
+      },
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:e13",
+      "field_path": "line_items[0].line_total",
+      "role": "value",
+      "page": 1,
+      "token_ids": [
+        "doc_fz3rp4j6dp4nr0my9k55:p1:t40"
+      ],
+      "visible_text": "-1,50",
+      "box": {
+        "x0": 0.915951,
+        "y0": 0.310942,
+        "x1": 0.955292,
+        "y1": 0.327121
+      },
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:e14",
+      "field_path": "label:net_total",
+      "role": "label",
+      "page": 1,
+      "token_ids": [
+        "doc_fz3rp4j6dp4nr0my9k55:p1:t41"
+      ],
+      "visible_text": "Zwischensumme",
+      "box": {
+        "x0": 0.62234,
+        "y0": 0.318706,
+        "x1": 0.758618,
+        "y1": 0.343436
+      },
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:e15",
+      "field_path": "net_total",
+      "role": "value",
+      "page": 1,
+      "token_ids": [
+        "doc_fz3rp4j6dp4nr0my9k55:p1:t42",
+        "doc_fz3rp4j6dp4nr0my9k55:p1:t43"
+      ],
+      "visible_text": "-EUR 1,50",
+      "box": {
+        "x0": 0.864418,
+        "y0": 0.338128,
+        "x1": 0.947866,
+        "y1": 0.35859
+      },
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:e16",
+      "field_path": "label:vat_total",
+      "role": "label",
+      "page": 1,
+      "token_ids": [
+        "doc_fz3rp4j6dp4nr0my9k55:p1:t44",
+        "doc_fz3rp4j6dp4nr0my9k55:p1:t45",
+        "doc_fz3rp4j6dp4nr0my9k55:p1:t46",
+        "doc_fz3rp4j6dp4nr0my9k55:p1:t47"
+      ],
+      "visible_text": "zzgl. MwSt. 19 %",
+      "box": {
+        "x0": 0.620829,
+        "y0": 0.334496,
+        "x1": 0.762363,
+        "y1": 0.359626
+      },
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:e17",
+      "field_path": "vat_total",
+      "role": "value",
+      "page": 1,
+      "token_ids": [
+        "doc_fz3rp4j6dp4nr0my9k55:p1:t48",
+        "doc_fz3rp4j6dp4nr0my9k55:p1:t49"
+      ],
+      "visible_text": "-EUR 0,29",
+      "box": {
+        "x0": 0.863109,
+        "y0": 0.35386,
+        "x1": 0.946626,
+        "y1": 0.374324
+      },
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:e18",
+      "field_path": "label:gross_total",
+      "role": "label",
+      "page": 1,
+      "token_ids": [
+        "doc_fz3rp4j6dp4nr0my9k55:p1:t50"
+      ],
+      "visible_text": "Endbetrag",
+      "box": {
+        "x0": 0.619316,
+        "y0": 0.350183,
+        "x1": 0.714263,
+        "y1": 0.371718
+      },
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:e19",
+      "field_path": "gross_total",
+      "role": "value",
+      "page": 1,
+      "token_ids": [
+        "doc_fz3rp4j6dp4nr0my9k55:p1:t51",
+        "doc_fz3rp4j6dp4nr0my9k55:p1:t52"
+      ],
+      "visible_text": "-EUR 1,79",
+      "box": {
+        "x0": 0.854562,
+        "y0": 0.368912,
+        "x1": 0.945395,
+        "y1": 0.390084
+      },
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:e20",
+      "field_path": "label:gross_total",
+      "role": "label",
+      "page": 1,
+      "token_ids": [
+        "doc_fz3rp4j6dp4nr0my9k55:p1:t53"
+      ],
+      "visible_text": "Zahlbetrag",
+      "box": {
+        "x0": 0.6178,
+        "y0": 0.366153,
+        "x1": 0.708717,
+        "y1": 0.387234
+      },
+      "visibility": "visible"
+    },
+    {
+      "id": "doc_fz3rp4j6dp4nr0my9k55:e21",
+      "field_path": "gross_total#alt",
+      "role": "value",
+      "page": 1,
+      "token_ids": [
+        "doc_fz3rp4j6dp4nr0my9k55:p1:t54",
+        "doc_fz3rp4j6dp4nr0my9k55:p1:t55"
+      ],
+      "visible_text": "-EUR 1,50",
+      "box": {
+        "x0": 0.860485,
+        "y0": 0.3854,
+        "x1": 0.944142,
+        "y1": 0.405868
+      },
+      "visibility": "visible"
+    }
+  ],
+  "relations": [
+    {
+      "type": "label_of",
+      "from": "doc_fz3rp4j6dp4nr0my9k55:e1",
+      "to": "doc_fz3rp4j6dp4nr0my9k55:e2"
+    },
+    {
+      "type": "label_of",
+      "from": "doc_fz3rp4j6dp4nr0my9k55:e3",
+      "to": "doc_fz3rp4j6dp4nr0my9k55:e4"
+    },
+    {
+      "type": "label_of",
+      "from": "doc_fz3rp4j6dp4nr0my9k55:e5",
+      "to": "doc_fz3rp4j6dp4nr0my9k55:e6"
+    },
+    {
+      "type": "label_of",
+      "from": "doc_fz3rp4j6dp4nr0my9k55:e7",
+      "to": "doc_fz3rp4j6dp4nr0my9k55:e8"
+    },
+    {
+      "type": "label_of",
+      "from": "doc_fz3rp4j6dp4nr0my9k55:e14",
+      "to": "doc_fz3rp4j6dp4nr0my9k55:e15"
+    },
+    {
+      "type": "label_of",
+      "from": "doc_fz3rp4j6dp4nr0my9k55:e16",
+      "to": "doc_fz3rp4j6dp4nr0my9k55:e17"
+    },
+    {
+      "type": "label_of",
+      "from": "doc_fz3rp4j6dp4nr0my9k55:e18",
+      "to": "doc_fz3rp4j6dp4nr0my9k55:e19"
+    },
+    {
+      "type": "label_of",
+      "from": "doc_fz3rp4j6dp4nr0my9k55:e20",
+      "to": "doc_fz3rp4j6dp4nr0my9k55:e19"
+    }
+  ],
+  "fields": {
+    "document_number": {
+      "state": "present",
+      "value": "RK-202600614",
+      "visible_text": "RK-202600614",
+      "evidence": [
+        {
+          "page": 1,
+          "box": {
+            "x0": 0.862013,
+            "y0": 0.116398,
+            "x1": 0.97504,
+            "y1": 0.138697
+          },
+          "token_ids": [
+            "doc_fz3rp4j6dp4nr0my9k55:p1:t14"
+          ]
+        }
+      ]
+    },
+    "document_date": {
+      "state": "present",
+      "value": "2026-04-19",
+      "visible_text": "2026-04-19",
+      "evidence": [
+        {
+          "page": 1,
+          "box": {
+            "x0": 0.887483,
+            "y0": 0.133222,
+            "x1": 0.973899,
+            "y1": 0.153266
+          },
+          "token_ids": [
+            "doc_fz3rp4j6dp4nr0my9k55:p1:t16"
+          ]
+        }
+      ]
+    },
+    "service_period_start": {
+      "state": "present",
+      "value": "2026-03-20",
+      "visible_text": "2026-03-20",
+      "evidence": [
+        {
+          "page": 1,
+          "box": {
+            "x0": 0.886273,
+            "y0": 0.147812,
+            "x1": 0.972758,
+            "y1": 0.167857
+          },
+          "token_ids": [
+            "doc_fz3rp4j6dp4nr0my9k55:p1:t18"
+          ]
+        }
+      ]
+    },
+    "service_period_end": {
+      "state": "absent"
+    },
+    "due_date": {
+      "state": "absent"
+    },
+    "issuer_name": {
+      "state": "present",
+      "value": "Notenschlüsselzentrum Roth",
+      "visible_text": "Notenschlüsselzentrum Roth",
+      "evidence": [
+        {
+          "page": 1,
+          "box": {
+            "x0": 0.151947,
+            "y0": 0.019225,
+            "x1": 0.441444,
+            "y1": 0.058932
+          },
+          "token_ids": [
+            "doc_fz3rp4j6dp4nr0my9k55:p1:t0",
+            "doc_fz3rp4j6dp4nr0my9k55:p1:t1"
+          ]
+        }
+      ]
+    },
+    "issuer_vat_id": {
+      "state": "present",
+      "value": "DE700206938",
+      "visible_text": "DE700206938",
+      "evidence": [
+        {
+          "page": 1,
+          "box": {
+            "x0": 0.874988,
+            "y0": 0.161572,
+            "x1": 0.971614,
+            "y1": 0.181038
+          },
+          "token_ids": [
+            "doc_fz3rp4j6dp4nr0my9k55:p1:t20"
+          ]
+        }
+      ]
+    },
+    "issuer_tax_number": {
+      "state": "absent"
+    },
+    "issuer_iban": {
+      "state": "absent"
+    },
+    "recipient_name": {
+      "state": "present",
+      "value": "Greta Engel",
+      "visible_text": "Greta Engel",
+      "evidence": [
+        {
+          "page": 1,
+          "box": {
+            "x0": 0.135322,
+            "y0": 0.158261,
+            "x1": 0.230417,
+            "y1": 0.179094
+          },
+          "token_ids": [
+            "doc_fz3rp4j6dp4nr0my9k55:p1:t22",
+            "doc_fz3rp4j6dp4nr0my9k55:p1:t23"
+          ]
+        }
+      ]
+    },
+    "currency": {
+      "state": "absent"
+    },
+    "net_total": {
+      "state": "present",
+      "value": {
+        "minor": -150,
+        "currency": "EUR"
+      },
+      "visible_text": "-EUR 1,50",
+      "evidence": [
+        {
+          "page": 1,
+          "box": {
+            "x0": 0.864418,
+            "y0": 0.338128,
+            "x1": 0.947866,
+            "y1": 0.35859
+          },
+          "token_ids": [
+            "doc_fz3rp4j6dp4nr0my9k55:p1:t42",
+            "doc_fz3rp4j6dp4nr0my9k55:p1:t43"
+          ]
+        }
+      ]
+    },
+    "vat_total": {
+      "state": "present",
+      "value": {
+        "minor": -29,
+        "currency": "EUR"
+      },
+      "visible_text": "-EUR 0,29",
+      "evidence": [
+        {
+          "page": 1,
+          "box": {
+            "x0": 0.863109,
+            "y0": 0.35386,
+            "x1": 0.946626,
+            "y1": 0.374324
+          },
+          "token_ids": [
+            "doc_fz3rp4j6dp4nr0my9k55:p1:t48",
+            "doc_fz3rp4j6dp4nr0my9k55:p1:t49"
+          ]
+        }
+      ]
+    },
+    "gross_total": {
+      "state": "ambiguous",
+      "candidates": [
+        {
+          "value": {
+            "minor": -179,
+            "currency": "EUR"
+          },
+          "visible_text": "-EUR 1,79",
+          "evidence": [
+            {
+              "page": 1,
+              "box": {
+                "x0": 0.854562,
+                "y0": 0.368912,
+                "x1": 0.945395,
+                "y1": 0.390084
+              },
+              "token_ids": [
+                "doc_fz3rp4j6dp4nr0my9k55:p1:t51",
+                "doc_fz3rp4j6dp4nr0my9k55:p1:t52"
+              ]
+            }
+          ]
+        },
+        {
+          "value": {
+            "minor": -150,
+            "currency": "EUR"
+          },
+          "visible_text": "-EUR 1,50",
+          "evidence": [
+            {
+              "page": 1,
+              "box": {
+                "x0": 0.860485,
+                "y0": 0.3854,
+                "x1": 0.944142,
+                "y1": 0.405868
+              },
+              "token_ids": [
+                "doc_fz3rp4j6dp4nr0my9k55:p1:t54",
+                "doc_fz3rp4j6dp4nr0my9k55:p1:t55"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "printed_vat_treatment": {
+      "state": "absent"
+    },
+    "payment_reference": {
+      "state": "absent"
+    },
+    "line_items": [
+      {
+        "description": {
+          "state": "present",
+          "value": "Bonus / Rückvergütung 2026",
+          "visible_text": "Bonus / Rückvergütung 2026",
+          "evidence": [
+            {
+              "page": 1,
+              "box": {
+                "x0": 0.177575,
+                "y0": 0.251253,
+                "x1": 0.405442,
+                "y1": 0.282751
+              },
+              "token_ids": [
+                "doc_fz3rp4j6dp4nr0my9k55:p1:t34",
+                "doc_fz3rp4j6dp4nr0my9k55:p1:t35",
+                "doc_fz3rp4j6dp4nr0my9k55:p1:t36",
+                "doc_fz3rp4j6dp4nr0my9k55:p1:t37"
+              ]
+            }
+          ]
+        },
+        "quantity": {
+          "state": "present",
+          "value": 1,
+          "visible_text": "1",
+          "evidence": [
+            {
+              "page": 1,
+              "box": {
+                "x0": 0.701349,
+                "y0": 0.293594,
+                "x1": 0.712136,
+                "y1": 0.3075
+              },
+              "token_ids": [
+                "doc_fz3rp4j6dp4nr0my9k55:p1:t38"
+              ]
+            }
+          ]
+        },
+        "unit_price": {
+          "state": "present",
+          "value": -1.50,
+          "visible_text": "-1,50",
+          "evidence": [
+            {
+              "page": 1,
+              "box": {
+                "x0": 0.789387,
+                "y0": 0.300711,
+                "x1": 0.829004,
+                "y1": 0.316931
+              },
+              "token_ids": [
+                "doc_fz3rp4j6dp4nr0my9k55:p1:t39"
+              ]
+            }
+          ]
+        },
+        "vat_rate": {
+          "state": "absent"
+        },
+        "line_total": {
+          "state": "present",
+          "value": {
+            "minor": -150,
+            "currency": "EUR"
+          },
+          "visible_text": "-1,50",
+          "evidence": [
+            {
+              "page": 1,
+              "box": {
+                "x0": 0.915951,
+                "y0": 0.310942,
+                "x1": 0.955292,
+                "y1": 0.327121
+              },
+              "token_ids": [
+                "doc_fz3rp4j6dp4nr0my9k55:p1:t40"
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "vat_breakdown": [
+      {
+        "rate": {
+          "state": "absent"
+        },
+        "net": {
+          "state": "absent"
+        },
+        "vat": {
+          "state": "absent"
+        },
+        "gross": {
+          "state": "absent"
+        }
+      }
+    ],
+    "account_iban": {
+      "state": "not_applicable"
+    },
+    "opening_balance": {
+      "state": "not_applicable"
+    },
+    "closing_balance": {
+      "state": "not_applicable"
+    },
+    "statement_lines": []
+  },
+  "rounding": {
+    "mode": "half_up",
+    "level": "per_vat_group"
+  },
+  "pricing_mode": "net",
+  "deliberately_inconsistent": false,
+  "hard_cases": [
+    "two_totals"
+  ]
+}

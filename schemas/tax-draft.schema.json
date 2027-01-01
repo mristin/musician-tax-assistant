@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "TaxDraft",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string"
+    },
+    "mapping_id": {
+      "type": "string"
+    },
+    "mapping_version": {
+      "type": "string"
+    },
+    "mapping_status": {
+      "type": "string"
+    },
+    "tax_year": {
+      "type": "integer"
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "net": {
+            "type": "integer"
+          },
+          "vat": {
+            "type": "integer"
+          },
+          "gross": {
+            "type": "integer"
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "net",
+          "vat",
+          "gross",
+          "documents"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "vat": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "side": {
+            "type": "string"
+          },
+          "rate": {
+            "type": "string"
+          },
+          "net": {
+            "type": "integer"
+          },
+          "vat": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "side",
+          "rate",
+          "net",
+          "vat"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "contributions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "document": {
+            "type": "string"
+          },
+          "position": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "net": {
+            "type": "integer"
+          },
+          "vat": {
+            "type": "integer"
+          },
+          "gross": {
+            "type": "integer"
+          },
+          "rate": {
+            "type": "string"
+          },
+          "conversion": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
+          }
+        },
+        "required": [
+          "document",
+          "position",
+          "date",
+          "net",
+          "vat",
+          "gross",
+          "rate"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "excluded": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "document": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "document",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "dated_by_document": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "mapping_id",
+    "mapping_version",
+    "mapping_status",
+    "tax_year",
+    "lines",
+    "vat",
+    "excluded",
+    "dated_by_document",
+    "warnings"
+  ],
+  "additionalProperties": false
+}

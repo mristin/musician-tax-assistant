@@ -1,0 +1,39 @@
+<Window
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:services="using:MusicianTax.Desktop.Services"
+  x:Class="MusicianTax.Desktop.Views.ConfirmDialog"
+  x:DataType="services:Confirmation"
+  Title="{Binding Title}"
+  Icon="avares://mtax-desktop/Assets/icon.ico"
+  Width="560"
+  SizeToContent="Height"
+  CanResize="False"
+  ShowInTaskbar="False"
+  WindowStartupLocation="CenterOwner"
+  Background="#F4F6F9"
+>
+  <!-- The message wraps; the buttons wrap to a second row in a long language. Cancel is the
+       default: replacing needs a deliberate click. -->
+  <Border Classes="card" Margin="16" Padding="24">
+    <StackPanel Spacing="16">
+      <TextBlock Name="Heading" Classes="h1" Text="{Binding Title}" TextWrapping="Wrap" />
+      <TextBlock Name="Message" Text="{Binding Message}" TextWrapping="Wrap" />
+      <WrapPanel HorizontalAlignment="Right" ItemSpacing="8" LineSpacing="6">
+        <Button
+          Name="ConfirmButton"
+          Content="{Binding ConfirmText}"
+          Classes="accent"
+          Click="OnConfirm"
+        />
+        <Button
+          Name="CancelButton"
+          Content="{Binding CancelText}"
+          IsDefault="True"
+          IsCancel="True"
+          Click="OnCancel"
+        />
+      </WrapPanel>
+    </StackPanel>
+  </Border>
+</Window>

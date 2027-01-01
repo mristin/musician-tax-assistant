@@ -1,0 +1,139 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+  # Avalonia build telemetry (also disabled in Directory.Build.targets).
+  AVALONIA_TELEMETRY_OPTOUT: "1"
+
+jobs:
+  precommit:
+    name: Pre-commit checks (format, lint, offline guard, LFS, tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      # NOTE (mristin):
+      # Git LFS bandwidth is limited (1 GB per month on the free plan), so the LFS objects
+      # are cached instead of downloaded on every run. The key changes only when an LFS
+      # file changes.
+      - name: List the Git LFS objects
+        shell: bash
+        run: git lfs ls-files --long | cut -d ' ' -f1 | sort > .lfs-objects
+
+      - name: Cache the Git LFS objects
+        uses: actions/cache@v5
+        with:
+          path: .git/lfs
+          key: lfs-${{ runner.os }}-${{ hashFiles('.lfs-objects') }}
+          restore-keys: lfs-${{ runner.os }}-
+
+      - name: Check out the Git LFS files (downloads only missing objects)
+        shell: bash
+        run: git lfs pull
+
+      # The interface takes Chinese, Japanese, Korean, Hindi and Arabic from system fonts.
+      - name: Install the fonts for the interface languages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends fonts-noto-core fonts-noto-cjk
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install Python development tools
+        run: python -m pip install -r dev/requirements.txt
+
+      - name: Run pre-commit checks
+        run: python dev/continuous_integration/precommit.py
+
+  test:
+    name: Tests and fixture determinism (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        # NOTE (mristin):
+        # The arm64 runners behind macos-latest are often out of capacity, so we test
+        # on the Intel runners. Add macos-latest when capacity allows.
+        os: [ubuntu-latest, windows-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: List the Git LFS objects
+        shell: bash
+        run: git lfs ls-files --long | cut -d ' ' -f1 | sort > .lfs-objects
+
+      - name: Cache the Git LFS objects
+        uses: actions/cache@v5
+        with:
+          path: .git/lfs
+          key: lfs-${{ runner.os }}-${{ hashFiles('.lfs-objects') }}
+          restore-keys: lfs-${{ runner.os }}-
+
+      - name: Check out the Git LFS files (downloads only missing objects)
+        shell: bash
+        run: git lfs pull
+
+      # The interface takes Chinese, Japanese, Korean, Hindi and Arabic from system fonts.
+      - name: Install the fonts for the interface languages
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends fonts-noto-core fonts-noto-cjk
+
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Restore in locked mode
+        run: dotnet restore MusicianTax.slnx --locked-mode
+
+      # The integration tests regenerate the fixture dataset, validate it and compare its
+      # JSON byte for byte with the checked-in copy (DESIGN.md, sections 4.1 and 6.11).
+      - name: Unit and integration tests
+        run: >
+          dotnet test MusicianTax.slnx --configuration Release --no-restore
+          --logger trx --results-directory artifacts/test-results
+
+      - name: Show the failed tests as annotations
+        if: failure()
+        run: python dev/continuous_integration/annotate_failures.py artifacts/test-results
+
+      - name: Generate the fixture dataset with the CLI and validate it
+        shell: bash
+        run: |
+          dotnet run --project src/MusicianTax.Cli --configuration Release --no-restore -- \
+            synth fixtures --out "$RUNNER_TEMP/fixture"
+          dotnet run --project src/MusicianTax.Cli --configuration Release --no-restore -- \
+            synth validate "$RUNNER_TEMP/fixture"
+
+      - name: Compare the generated JSON with the checked-in fixture
+        shell: bash
+        run: |
+          dotnet run --project src/MusicianTax.Cli --configuration Release --no-restore -- \
+            synth compare "$RUNNER_TEMP/fixture" tests/fixtures/synthetic --json-only
+
+      # The package for this platform, started headless outside the checkout: bundled
+      # models, catalogues and native libraries (dev/publish.py, D37).
+      - name: Publish for this platform and run the self-test on the package
+        run: python dev/publish.py --version 0.0.1-ci --self-test

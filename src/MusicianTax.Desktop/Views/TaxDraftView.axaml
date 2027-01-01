@@ -1,0 +1,160 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:vm="using:MusicianTax.Desktop.ViewModels"
+  xmlns:l="using:MusicianTax.Desktop.Localization"
+  x:Class="MusicianTax.Desktop.Views.TaxDraftView"
+  x:DataType="vm:TaxDraftViewModel"
+>
+  <DockPanel Margin="0,8,0,8">
+    <Border DockPanel.Dock="Top" Classes="draft" Margin="0,0,0,8">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Spacing="4">
+          <TextBlock
+            Name="DraftHeading"
+            Text="{Binding Heading}"
+            FontSize="20"
+            FontWeight="Bold"
+            Foreground="#8A4B00"
+          />
+          <!-- Not for filing, in the interface language too (the heading is German). -->
+          <TextBlock
+            Name="NotForFiling"
+            Text="{l:Tr DraftNotForFiling}"
+            FontSize="15"
+            FontWeight="SemiBold"
+            Foreground="#B3261E"
+          />
+          <TextBlock Text="{Binding MappingText}" TextWrapping="Wrap" Foreground="#5A3A10" />
+          <TextBlock
+            Text="{Binding CountsText}"
+            TextWrapping="Wrap"
+            Foreground="#5A3A10"
+            FontSize="12"
+          />
+        </StackPanel>
+        <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center" Margin="16,0,0,0">
+          <CheckBox
+            Content="{l:Tr DraftIncludeUnreviewed}"
+            IsChecked="{Binding IncludeUnreviewed}"
+          />
+          <CheckBox Content="{l:Tr DraftDateByPayments}" IsChecked="{Binding UseReconciliation}" />
+          <Button
+            Content="{l:Tr DraftSave}"
+            Command="{Binding SaveCommand}"
+            HorizontalAlignment="Right"
+          />
+        </StackPanel>
+      </Grid>
+    </Border>
+    <Grid ColumnDefinitions="3*,8,2*">
+      <!-- The German table mirrors the German form: left to right in every language. -->
+      <Border Classes="card" Padding="0" FlowDirection="LeftToRight">
+        <DockPanel>
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,110,110,110,70" Margin="14,10,14,6">
+            <TextBlock Text="Position (EÜR)" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="1" Text="Netto" FontWeight="SemiBold" TextAlignment="Right" />
+            <TextBlock Grid.Column="2" Text="USt" FontWeight="SemiBold" TextAlignment="Right" />
+            <TextBlock Grid.Column="3" Text="Brutto" FontWeight="SemiBold" TextAlignment="Right" />
+            <TextBlock Grid.Column="4" Text="Belege" FontWeight="SemiBold" TextAlignment="Right" />
+          </Grid>
+          <StackPanel DockPanel.Dock="Bottom" Margin="14,6,14,12" Spacing="2">
+            <Grid ColumnDefinitions="*,110,110,110" Margin="0,6,0,2">
+              <TextBlock Text="Umsatzsteuer / Vorsteuer" FontWeight="SemiBold" />
+              <TextBlock Grid.Column="1" Text="Satz" FontWeight="SemiBold" TextAlignment="Right" />
+              <TextBlock Grid.Column="2" Text="Netto" FontWeight="SemiBold" TextAlignment="Right" />
+              <TextBlock
+                Grid.Column="3"
+                Text="Steuer"
+                FontWeight="SemiBold"
+                TextAlignment="Right"
+              />
+            </Grid>
+            <ItemsControl ItemsSource="{Binding Vat}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:VatLineRow">
+                  <Grid ColumnDefinitions="*,110,110,110" Margin="0,2">
+                    <TextBlock Text="{Binding Side}" />
+                    <TextBlock Grid.Column="1" Text="{Binding Rate}" TextAlignment="Right" />
+                    <TextBlock Grid.Column="2" Text="{Binding Net}" TextAlignment="Right" />
+                    <TextBlock Grid.Column="3" Text="{Binding Vat}" TextAlignment="Right" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+          <ScrollViewer>
+            <ItemsControl ItemsSource="{Binding Lines}" Margin="14,0">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:TaxLineRow">
+                  <Border BorderBrush="#EEF1F5" BorderThickness="0,0,0,1" Padding="0,5">
+                    <Grid ColumnDefinitions="*,110,110,110,70">
+                      <TextBlock
+                        Text="{Binding Label}"
+                        TextTrimming="CharacterEllipsis"
+                        ToolTip.Tip="{Binding Label}"
+                      />
+                      <TextBlock Grid.Column="1" Text="{Binding Net}" TextAlignment="Right" />
+                      <TextBlock Grid.Column="2" Text="{Binding Vat}" TextAlignment="Right" />
+                      <TextBlock
+                        Grid.Column="3"
+                        Text="{Binding Gross}"
+                        TextAlignment="Right"
+                        FontWeight="SemiBold"
+                      />
+                      <TextBlock Grid.Column="4" Text="{Binding Documents}" TextAlignment="Right" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+      <Grid Grid.Column="2" RowDefinitions="Auto,8,*">
+        <Border Classes="card">
+          <StackPanel Spacing="4">
+            <TextBlock Text="{l:Tr DraftWarnings}" FontWeight="SemiBold" />
+            <ItemsControl ItemsSource="{Binding Warnings}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                  <TextBlock
+                    Text="{Binding StringFormat='• {0}'}"
+                    TextWrapping="Wrap"
+                    Foreground="#9A5B00"
+                    FontSize="12"
+                  />
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </Border>
+        <Border Grid.Row="2" Classes="card" Padding="0">
+          <DockPanel>
+            <TextBlock
+              DockPanel.Dock="Top"
+              Text="{l:Tr DraftExcluded}"
+              FontWeight="SemiBold"
+              Margin="14,10,14,6"
+            />
+            <ListBox ItemsSource="{Binding Excluded}" Background="Transparent">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:ExclusionRow">
+                  <StackPanel>
+                    <TextBlock
+                      Text="{Binding Document}"
+                      TextTrimming="CharacterEllipsis"
+                      ToolTip.Tip="{Binding Document}"
+                      FontSize="12"
+                    />
+                    <TextBlock Text="{Binding Reason}" Classes="hint" FontSize="11" />
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </DockPanel>
+        </Border>
+      </Grid>
+    </Grid>
+  </DockPanel>
+</UserControl>

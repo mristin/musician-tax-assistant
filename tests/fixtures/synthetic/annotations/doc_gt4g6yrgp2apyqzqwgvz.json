@@ -1,0 +1,159 @@
+{
+  "schema_version": "1.0.0",
+  "document_id": "doc_gt4g6yrgp2apyqzqwgvz",
+  "class": "invoice",
+  "subtype": "invoice_outgoing",
+  "family": "invoice_din5008",
+  "language": "de",
+  "transaction_ids": [
+    "txn_105p8mjys8wwzde5f8z8"
+  ],
+  "pages": [],
+  "tokens": [],
+  "entities": [],
+  "relations": [],
+  "fields": {
+    "document_number": {
+      "state": "present",
+      "value": "R010303",
+      "visible_text": "R010303",
+      "evidence": []
+    },
+    "document_date": {
+      "state": "present",
+      "value": "2026-08-09",
+      "visible_text": "20260809",
+      "evidence": []
+    },
+    "service_period_start": {
+      "state": "absent"
+    },
+    "service_period_end": {
+      "state": "present",
+      "value": "2026-07-31",
+      "visible_text": "20260731",
+      "evidence": []
+    },
+    "due_date": {
+      "state": "present",
+      "value": "2026-08-23",
+      "visible_text": "20260823",
+      "evidence": []
+    },
+    "issuer_name": {
+      "state": "present",
+      "value": "Greta Engel",
+      "visible_text": "Greta Engel",
+      "evidence": []
+    },
+    "issuer_vat_id": {
+      "state": "absent"
+    },
+    "issuer_tax_number": {
+      "state": "absent"
+    },
+    "issuer_iban": {
+      "state": "present",
+      "value": "DE70900700706893386381",
+      "visible_text": "DE70900700706893386381",
+      "evidence": []
+    },
+    "recipient_name": {
+      "state": "present",
+      "value": "Leon Vogel",
+      "visible_text": "Leon Vogel",
+      "evidence": []
+    },
+    "currency": {
+      "state": "present",
+      "value": "EUR",
+      "visible_text": "EUR",
+      "evidence": []
+    },
+    "net_total": {
+      "state": "present",
+      "value": {
+        "minor": 40560,
+        "currency": "EUR"
+      },
+      "visible_text": "405.60",
+      "evidence": []
+    },
+    "vat_total": {
+      "state": "present",
+      "value": {
+        "minor": 0,
+        "currency": "EUR"
+      },
+      "visible_text": "0.00",
+      "evidence": []
+    },
+    "gross_total": {
+      "state": "present",
+      "value": {
+        "minor": 40560,
+        "currency": "EUR"
+      },
+      "visible_text": "405.60",
+      "evidence": []
+    },
+    "printed_vat_treatment": {
+      "state": "absent"
+    },
+    "payment_reference": {
+      "state": "present",
+      "value": "R010303",
+      "visible_text": "R010303",
+      "evidence": []
+    },
+    "line_items": [
+      {
+        "description": {
+          "state": "present",
+          "value": "Unterricht Gitarre (60 Min.)",
+          "visible_text": "Unterricht Gitarre (60 Min.)",
+          "evidence": []
+        },
+        "quantity": {
+          "state": "present",
+          "value": 6,
+          "visible_text": "6",
+          "evidence": []
+        },
+        "unit_price": {
+          "state": "absent"
+        },
+        "vat_rate": {
+          "state": "absent"
+        },
+        "line_total": {
+          "state": "present",
+          "value": {
+            "minor": 40560,
+            "currency": "EUR"
+          },
+          "visible_text": "405.60",
+          "evidence": []
+        }
+      }
+    ],
+    "vat_breakdown": [],
+    "account_iban": {
+      "state": "not_applicable"
+    },
+    "opening_balance": {
+      "state": "not_applicable"
+    },
+    "closing_balance": {
+      "state": "not_applicable"
+    },
+    "statement_lines": []
+  },
+  "rounding": {
+    "mode": "half_up",
+    "level": "per_vat_group"
+  },
+  "pricing_mode": "net",
+  "deliberately_inconsistent": false,
+  "hard_cases": []
+}

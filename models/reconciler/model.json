@@ -1,0 +1,109 @@
+{
+  "schema_version": "1.0.0",
+  "model_version": "r1-7ff4761d4abb",
+  "dataset": "corpus-v5",
+  "evidence": {
+    "comparisons": [
+      "number",
+      "amount",
+      "date",
+      "issuer"
+    ],
+    "weights": {
+      "amount": {
+        "currency": -4.551769,
+        "differ": -6.343529,
+        "equal": 0.825217,
+        "na": 0
+      },
+      "date": {
+        "far": -5.56337,
+        "month": -5.593223,
+        "na": 0,
+        "same": 0.589894
+      },
+      "issuer": {
+        "high": 0.754516,
+        "na": 0,
+        "none": -6.343529,
+        "some": -4.012773
+      },
+      "number": {
+        "differ": -6.782238,
+        "equal": 3.46167,
+        "na": 0
+      }
+    },
+    "threshold": 0,
+    "matches": 1181,
+    "non_matches": 146
+  },
+  "lines": {
+    "comparisons": [
+      "amount",
+      "date",
+      "counterparty",
+      "reference"
+    ],
+    "weights": {
+      "amount": {
+        "equal": 0
+      },
+      "counterparty": {
+        "high": 0
+      },
+      "date": {
+        "same": 0
+      },
+      "reference": {
+        "differ": -9.257945,
+        "equal": 2.193658,
+        "na": 0
+      }
+    },
+    "threshold": -1,
+    "matches": 13481,
+    "non_matches": 6
+  },
+  "payment": {
+    "comparisons": [
+      "amount",
+      "days",
+      "name",
+      "reference"
+    ],
+    "weights": {
+      "amount": {
+        "currency": 3.168408,
+        "differ": 2.668818,
+        "equal": 1.303774,
+        "na": 0,
+        "near": -6.019107
+      },
+      "days": {
+        "before": -5.500289,
+        "four_months": -1.362719,
+        "later": -4.299677,
+        "na": 0,
+        "same": 4.045952,
+        "six_weeks": -0.801449,
+        "two_weeks": 2.213022,
+        "week_before": -5.371077
+      },
+      "name": {
+        "high": 2.419901,
+        "na": 0,
+        "none": -7.546401,
+        "some": -5.376363
+      },
+      "reference": {
+        "contains": 4.752336,
+        "na": 0,
+        "no": -8.192479
+      }
+    },
+    "threshold": 0,
+    "matches": 4865,
+    "non_matches": 649
+  }
+}

@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="560" viewBox="0 0 1280 560" font-family="Inter, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>Data flow: everything stays on your computer</title>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5F6B7A"/></marker>
+    <marker id="p" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#9B7BC4"/></marker>
+  </defs>
+  <rect width="1280" height="560" fill="#FFFFFF"/>
+  <text x="26" y="42" font-size="22" font-weight="700" fill="#1E2A3A">Where your data goes: nowhere</text>
+  <text x="26" y="68" font-size="14" fill="#5F6B7A">Documents, extracted values and drafts stay on your computer. Nothing is uploaded, there is no telemetry, and no language model is called.</text>
+  <rect x="16" y="92" width="930" height="452" rx="16" fill="#F7FAF8" stroke="#3F9A5B" stroke-width="2"/>
+  <text x="36" y="120" font-size="13" font-weight="700" fill="#1E5A31" text-anchor="start">YOUR COMPUTER</text>
+  <rect x="40" y="150" width="200" height="120" rx="10" fill="#EEF2F7" stroke="#8A9BB0" stroke-width="1.5"/>
+  <text x="140" y="176" font-size="14" font-weight="700" fill="#2B3A4D" text-anchor="middle">Your documents</text>
+  <text x="140" y="198" font-size="12" font-weight="400" fill="#33414F" text-anchor="middle">invoices, receipts, scans</text>
+  <text x="140" y="215" font-size="12" font-weight="400" fill="#33414F" text-anchor="middle">bank statements</text>
+  <text x="140" y="232" font-size="12" font-weight="400" fill="#33414F" text-anchor="middle">e-invoices (XML)</text>
+  <text x="140" y="249" font-size="12" font-weight="400" fill="#33414F" text-anchor="middle">royalty statements, letters</text>
+  <rect x="330" y="140" width="300" height="200" rx="10" fill="#FFFFFF" stroke="#4A7FD6" stroke-width="2"/>
+  <text x="480" y="168" font-size="15" font-weight="700" fill="#1F3F7A" text-anchor="middle">Musician Tax Assistant</text>
+  <text x="480" y="186" font-size="12" font-weight="400" fill="#5F6B7A" text-anchor="middle">desktop app or mtax CLI</text>
+  <rect x="350" y="200" width="260" height="58" rx="8" fill="#E8F0FE" stroke="#A9C2EE" stroke-width="1.5"/>
+  <text x="480" y="222" font-size="12.5" font-weight="700" fill="#1F3F7A" text-anchor="middle">bundled models (ONNX, CPU)</text>
+  <text x="480" y="241" font-size="11.5" font-weight="400" fill="#33414F" text-anchor="middle">OCR, classifier, extractor, calibration</text>
+  <rect x="350" y="268" width="260" height="56" rx="8" fill="#FFF4E5" stroke="#E8C27E" stroke-width="1.5"/>
+  <text x="480" y="290" font-size="12.5" font-weight="700" fill="#7A4A00" text-anchor="middle">you review and correct</text>
+  <text x="480" y="309" font-size="11.5" font-weight="400" fill="#33414F" text-anchor="middle">riskiest values first</text>
+  <line x1="242" y1="210" x2="326" y2="210" stroke="#5F6B7A" stroke-width="2" marker-end="url(#a)"/>
+  <text x="284" y="202" font-size="12" font-weight="400" fill="#5F6B7A" text-anchor="middle">import</text>
+  <rect x="720" y="140" width="200" height="200" rx="10" fill="#FFFFFF" stroke="#3F9A5B" stroke-width="2"/>
+  <text x="820" y="168" font-size="14" font-weight="700" fill="#1E5A31" text-anchor="middle">Archive folder</text>
+  <text x="820" y="192" font-size="12" font-weight="400" fill="#33414F" text-anchor="middle">archive.db (SQLite)</text>
+  <text x="820" y="211" font-size="12" font-weight="400" fill="#33414F" text-anchor="middle">originals/ unchanged,</text>
+  <text x="820" y="230" font-size="12" font-weight="400" fill="#33414F" text-anchor="middle">named by SHA-256</text>
+  <text x="820" y="249" font-size="12" font-weight="400" fill="#33414F" text-anchor="middle">named/ readable copies</text>
+  <text x="820" y="268" font-size="12" font-weight="400" fill="#33414F" text-anchor="middle">profile.json (your names,</text>
+  <text x="820" y="287" font-size="12" font-weight="400" fill="#33414F" text-anchor="middle">IBANs, tax IDs)</text>
+  <text x="820" y="306" font-size="12" font-weight="400" fill="#33414F" text-anchor="middle">audit log of every change</text>
+  <line x1="632" y1="220" x2="716" y2="220" stroke="#5F6B7A" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="716" y1="260" x2="632" y2="260" stroke="#5F6B7A" stroke-width="2" marker-end="url(#a)"/>
+  <text x="674" y="212" font-size="12" font-weight="400" fill="#5F6B7A" text-anchor="middle">store</text>
+  <text x="674" y="278" font-size="12" font-weight="400" fill="#5F6B7A" text-anchor="middle">read</text>
+  <rect x="330" y="400" width="180" height="70" rx="10" fill="#E9F6EC" stroke="#3F9A5B" stroke-width="1.5"/>
+  <text x="420" y="428" font-size="13" font-weight="700" fill="#1E5A31" text-anchor="middle">CSV / XLSX list</text>
+  <text x="420" y="448" font-size="11.5" font-weight="400" fill="#33414F" text-anchor="middle">for your bookkeeping</text>
+  <line x1="420" y1="344" x2="420" y2="396" stroke="#5F6B7A" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="530" y="400" width="180" height="70" rx="10" fill="#E9F6EC" stroke="#3F9A5B" stroke-width="1.5"/>
+  <text x="620" y="428" font-size="13" font-weight="700" fill="#1E5A31" text-anchor="middle">ZIP backup</text>
+  <text x="620" y="448" font-size="11.5" font-weight="400" fill="#33414F" text-anchor="middle">verified on restore</text>
+  <line x1="620" y1="344" x2="620" y2="396" stroke="#5F6B7A" stroke-width="2" marker-end="url(#a)"/>
+  <rect x="730" y="400" width="180" height="70" rx="10" fill="#E9F6EC" stroke="#3F9A5B" stroke-width="1.5"/>
+  <text x="820" y="428" font-size="13" font-weight="700" fill="#1E5A31" text-anchor="middle">Tax draft (MD / JSON)</text>
+  <text x="820" y="448" font-size="11.5" font-weight="400" fill="#33414F" text-anchor="middle">ENTWURF – nicht zur Abgabe</text>
+  <line x1="820" y1="344" x2="820" y2="396" stroke="#5F6B7A" stroke-width="2" marker-end="url(#a)"/>
+  <text x="40" y="425" font-size="12.5" font-weight="700" fill="#33414F" text-anchor="start">Files you save,</text>
+  <text x="40" y="443" font-size="12.5" font-weight="700" fill="#33414F" text-anchor="start">where you choose.</text>
+  <text x="40" y="467" font-size="12" font-weight="400" fill="#5F6B7A" text-anchor="start">You decide what to share</text>
+  <text x="40" y="484" font-size="12" font-weight="400" fill="#5F6B7A" text-anchor="start">with your tax adviser.</text>
+  <rect x="980" y="92" width="284" height="300" rx="16" fill="#FDF3F3" stroke="#D98C8C" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="1000" y="120" font-size="13" font-weight="700" fill="#8A2E2E" text-anchor="start">OUTSIDE</text>
+  <circle cx="1012" cy="154" r="9" fill="#F6D5D5"/>
+  <path d="M1007,149 L1017,159 M1017,149 L1007,159" stroke="#B03A3A" stroke-width="2"/>
+  <text x="1030" y="158" font-size="13" font-weight="400" fill="#5A2020" text-anchor="start">no cloud upload</text>
+  <circle cx="1012" cy="188" r="9" fill="#F6D5D5"/>
+  <path d="M1007,183 L1017,193 M1017,183 L1007,193" stroke="#B03A3A" stroke-width="2"/>
+  <text x="1030" y="192" font-size="13" font-weight="400" fill="#5A2020" text-anchor="start">no telemetry or crash reports</text>
+  <circle cx="1012" cy="222" r="9" fill="#F6D5D5"/>
+  <path d="M1007,217 L1017,227 M1017,217 L1007,227" stroke="#B03A3A" stroke-width="2"/>
+  <text x="1030" y="226" font-size="13" font-weight="400" fill="#5A2020" text-anchor="start">no logging of document text</text>
+  <circle cx="1012" cy="256" r="9" fill="#F6D5D5"/>
+  <path d="M1007,251 L1017,261 M1017,251 L1007,261" stroke="#B03A3A" stroke-width="2"/>
+  <text x="1030" y="260" font-size="13" font-weight="400" fill="#5A2020" text-anchor="start">no LLM, no AI service</text>
+  <circle cx="1012" cy="290" r="9" fill="#F6D5D5"/>
+  <path d="M1007,285 L1017,295 M1017,285 L1007,295" stroke="#B03A3A" stroke-width="2"/>
+  <text x="1030" y="294" font-size="13" font-weight="400" fill="#5A2020" text-anchor="start">no account</text>
+  <text x="1000" y="352" font-size="11.5" font-weight="400" fill="#7A4A4A" text-anchor="start">Enforced by a static check of the</text>
+  <text x="1000" y="368" font-size="11.5" font-weight="400" fill="#7A4A4A" text-anchor="start">source code (check_offline.py).</text>
+  <rect x="980" y="420" width="284" height="124" rx="12" fill="#F6F0FB" stroke="#9B7BC4" stroke-width="1.5"/>
+  <text x="996" y="444" font-size="13" font-weight="700" fill="#4B2E73" text-anchor="start">The one exception, opt-in</text>
+  <text x="996" y="466" font-size="12" font-weight="400" fill="#4B2E73" text-anchor="start">mtax fx fetch downloads the ECB</text>
+  <text x="996" y="483" font-size="12" font-weight="400" fill="#4B2E73" text-anchor="start">reference rates into a local file,</text>
+  <text x="996" y="500" font-size="12" font-weight="400" fill="#4B2E73" text-anchor="start">only when you run it. It sends no</text>
+  <text x="996" y="517" font-size="12" font-weight="400" fill="#4B2E73" text-anchor="start">document data.</text>
+  <line x1="978" y1="500" x2="950" y2="500" stroke="#9B7BC4" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#p)"/>
+</svg>

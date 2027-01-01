@@ -1,0 +1,112 @@
+<UserControl
+  xmlns="https://github.com/avaloniaui"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:vm="using:MusicianTax.Desktop.ViewModels"
+  xmlns:l="using:MusicianTax.Desktop.Localization"
+  x:Class="MusicianTax.Desktop.Views.PaymentsView"
+  x:DataType="vm:PaymentsViewModel"
+>
+  <UserControl.Resources>
+    <DataTemplate x:Key="DocumentTemplate" x:DataType="vm:DocumentRef">
+      <TextBlock
+        Text="{Binding Text}"
+        TextTrimming="CharacterEllipsis"
+        ToolTip.Tip="{Binding Text}"
+      />
+    </DataTemplate>
+    <DataTemplate x:Key="LineTemplate" x:DataType="vm:LineRef">
+      <Grid ColumnDefinitions="90,120,*" ToolTip.Tip="{Binding Tip}">
+        <TextBlock Text="{Binding Date}" />
+        <TextBlock Grid.Column="1" Text="{Binding Amount}" FontWeight="SemiBold" />
+        <TextBlock Grid.Column="2" TextTrimming="CharacterEllipsis">
+          <Run Text="{Binding Counterparty}" />
+          <Run Text=" · " Foreground="#8A96A5" />
+          <Run Text="{Binding Reference}" Foreground="#5F6B7A" />
+        </TextBlock>
+      </Grid>
+    </DataTemplate>
+  </UserControl.Resources>
+  <DockPanel Margin="0,8,0,8">
+    <Border DockPanel.Dock="Top" Classes="card" Margin="0,0,0,8">
+      <Grid ColumnDefinitions="*,Auto">
+        <StackPanel Spacing="4">
+          <TextBlock Classes="h2" Text="{l:Tr PaymentsTitle}" />
+          <TextBlock Name="PaymentsSummary" Classes="hint" Text="{Binding Summary}" />
+        </StackPanel>
+        <Button
+          Grid.Column="1"
+          Content="{l:Tr MatchAgain}"
+          Command="{Binding RefreshCommand}"
+          VerticalAlignment="Center"
+        />
+      </Grid>
+    </Border>
+    <Grid ColumnDefinitions="2*,8,*">
+      <Border Classes="card" Padding="0">
+        <DockPanel>
+          <Grid DockPanel.Dock="Top" ColumnDefinitions="*,*,130" Margin="14,10,14,6">
+            <TextBlock Text="{l:Tr PaymentsDocuments}" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="1" Text="{l:Tr PaymentsPaidBy}" FontWeight="SemiBold" />
+            <TextBlock Grid.Column="2" Text="{l:Tr PaymentsMatch}" FontWeight="SemiBold" />
+          </Grid>
+          <ListBox ItemsSource="{Binding Links}" Background="Transparent">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="vm:PaymentLinkRow">
+                <Grid ColumnDefinitions="*,*,130">
+                  <ItemsControl
+                    ItemsSource="{Binding Documents}"
+                    ItemTemplate="{StaticResource DocumentTemplate}"
+                    Margin="0,0,12,0"
+                  />
+                  <ItemsControl
+                    Grid.Column="1"
+                    ItemsSource="{Binding Lines}"
+                    ItemTemplate="{StaticResource LineTemplate}"
+                    Margin="0,0,12,0"
+                  />
+                  <StackPanel Grid.Column="2">
+                    <TextBlock Text="{Binding Kind}" />
+                    <TextBlock Text="{Binding ScoreText}" Classes="hint small" />
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+      </Border>
+      <Grid Grid.Column="2" RowDefinitions="*,8,*">
+        <Border Classes="card" Padding="0">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Top" Margin="14,10,14,6">
+              <TextBlock Text="{l:Tr PaymentsNoPayment}" FontWeight="SemiBold" />
+              <TextBlock Classes="hint small" Text="{l:Tr PaymentsNoPaymentHint}" />
+            </StackPanel>
+            <ListBox ItemsSource="{Binding Unpaid}" Background="Transparent">
+              <ListBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:PaymentLinkRow">
+                  <ItemsControl
+                    ItemsSource="{Binding Documents}"
+                    ItemTemplate="{StaticResource DocumentTemplate}"
+                  />
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </DockPanel>
+        </Border>
+        <Border Grid.Row="2" Classes="card" Padding="0">
+          <DockPanel>
+            <StackPanel DockPanel.Dock="Top" Margin="14,10,14,6">
+              <TextBlock Text="{l:Tr PaymentsUnmatched}" FontWeight="SemiBold" />
+              <TextBlock Classes="hint small" Text="{l:Tr PaymentsUnmatchedHint}" />
+            </StackPanel>
+            <ListBox
+              ItemsSource="{Binding UnmatchedLines}"
+              ItemTemplate="{StaticResource LineTemplate}"
+              Background="Transparent"
+            />
+          </DockPanel>
+        </Border>
+      </Grid>
+    </Grid>
+  </DockPanel>
+</UserControl>
