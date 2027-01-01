@@ -83,36 +83,36 @@
         "type": "Project",
         "dependencies": {
           "Microsoft.ML.OnnxRuntime": "[1.23.2, )",
-          "MusicianTax.Features": "[0.1.0, )",
-          "MusicianTax.Schema": "[0.1.0, )"
+          "MusicianTax.Features": "[0.0.1, )",
+          "MusicianTax.Schema": "[0.0.1, )"
         }
       },
       "musiciantax.constraints": {
         "type": "Project",
         "dependencies": {
-          "MusicianTax.Schema": "[0.1.0, )"
+          "MusicianTax.Schema": "[0.0.1, )"
         }
       },
       "musiciantax.extraction": {
         "type": "Project",
         "dependencies": {
           "Microsoft.ML.OnnxRuntime": "[1.23.2, )",
-          "MusicianTax.Classification": "[0.1.0, )",
-          "MusicianTax.Features": "[0.1.0, )",
-          "MusicianTax.Schema": "[0.1.0, )"
+          "MusicianTax.Classification": "[0.0.1, )",
+          "MusicianTax.Features": "[0.0.1, )",
+          "MusicianTax.Schema": "[0.0.1, )"
         }
       },
       "musiciantax.features": {
         "type": "Project",
         "dependencies": {
-          "MusicianTax.Schema": "[0.1.0, )"
+          "MusicianTax.Schema": "[0.0.1, )"
         }
       },
       "musiciantax.ingestion": {
         "type": "Project",
         "dependencies": {
           "Microsoft.ML.OnnxRuntime": "[1.23.2, )",
-          "MusicianTax.Schema": "[0.1.0, )",
+          "MusicianTax.Schema": "[0.0.1, )",
           "PdfPig": "[0.1.16, )",
           "SkiaSharp": "[3.119.4, )",
           "SkiaSharp.NativeAssets.Linux": "[3.119.4, )",
@@ -124,8 +124,8 @@
       "musiciantax.reconciliation": {
         "type": "Project",
         "dependencies": {
-          "MusicianTax.Features": "[0.1.0, )",
-          "MusicianTax.Schema": "[0.1.0, )"
+          "MusicianTax.Features": "[0.0.1, )",
+          "MusicianTax.Schema": "[0.0.1, )"
         }
       },
       "musiciantax.schema": {
@@ -134,21 +134,21 @@
       "musiciantax.tax": {
         "type": "Project",
         "dependencies": {
-          "MusicianTax.Schema": "[0.1.0, )"
+          "MusicianTax.Schema": "[0.0.1, )"
         }
       },
       "musiciantax.templates": {
         "type": "Project",
         "dependencies": {
-          "MusicianTax.Extraction": "[0.1.0, )",
-          "MusicianTax.Features": "[0.1.0, )",
-          "MusicianTax.Schema": "[0.1.0, )"
+          "MusicianTax.Extraction": "[0.0.1, )",
+          "MusicianTax.Features": "[0.0.1, )",
+          "MusicianTax.Schema": "[0.0.1, )"
         }
       },
       "musiciantax.uncertainty": {
         "type": "Project",
         "dependencies": {
-          "MusicianTax.Schema": "[0.1.0, )"
+          "MusicianTax.Schema": "[0.0.1, )"
         }
       },
       "bblanchon.PDFium.Linux": {

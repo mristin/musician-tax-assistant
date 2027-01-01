@@ -19,23 +19,23 @@
         "type": "Project",
         "dependencies": {
           "Microsoft.ML.OnnxRuntime": "[1.23.2, )",
-          "MusicianTax.Features": "[0.1.0, )",
-          "MusicianTax.Schema": "[0.1.0, )"
+          "MusicianTax.Features": "[0.0.1, )",
+          "MusicianTax.Schema": "[0.0.1, )"
         }
       },
       "musiciantax.extraction": {
         "type": "Project",
         "dependencies": {
           "Microsoft.ML.OnnxRuntime": "[1.23.2, )",
-          "MusicianTax.Classification": "[0.1.0, )",
-          "MusicianTax.Features": "[0.1.0, )",
-          "MusicianTax.Schema": "[0.1.0, )"
+          "MusicianTax.Classification": "[0.0.1, )",
+          "MusicianTax.Features": "[0.0.1, )",
+          "MusicianTax.Schema": "[0.0.1, )"
         }
       },
       "musiciantax.features": {
         "type": "Project",
         "dependencies": {
-          "MusicianTax.Schema": "[0.1.0, )"
+          "MusicianTax.Schema": "[0.0.1, )"
         }
       },
       "musiciantax.schema": {

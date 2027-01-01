@@ -50,8 +50,8 @@
       "musiciantax.degradation": {
         "type": "Project",
         "dependencies": {
-          "MusicianTax.Schema": "[0.1.0, )",
-          "MusicianTax.Synthesis": "[0.1.0, )",
+          "MusicianTax.Schema": "[0.0.1, )",
+          "MusicianTax.Synthesis": "[0.0.1, )",
           "SkiaSharp": "[3.119.4, )",
           "SkiaSharp.NativeAssets.Linux": "[3.119.4, )"
         }
@@ -60,7 +60,7 @@
         "type": "Project",
         "dependencies": {
           "Microsoft.ML.OnnxRuntime": "[1.23.2, )",
-          "MusicianTax.Schema": "[0.1.0, )",
+          "MusicianTax.Schema": "[0.0.1, )",
           "PdfPig": "[0.1.16, )",
           "SkiaSharp": "[3.119.4, )",
           "SkiaSharp.NativeAssets.Linux": "[3.119.4, )",
@@ -72,8 +72,8 @@
       "musiciantax.rendering": {
         "type": "Project",
         "dependencies": {
-          "MusicianTax.Schema": "[0.1.0, )",
-          "MusicianTax.Synthesis": "[0.1.0, )",
+          "MusicianTax.Schema": "[0.0.1, )",
+          "MusicianTax.Synthesis": "[0.0.1, )",
           "PdfPig": "[0.1.16, )",
           "SkiaSharp": "[3.119.4, )",
           "SkiaSharp.NativeAssets.Linux": "[3.119.4, )"
@@ -85,7 +85,7 @@
       "musiciantax.synthesis": {
         "type": "Project",
         "dependencies": {
-          "MusicianTax.Schema": "[0.1.0, )"
+          "MusicianTax.Schema": "[0.0.1, )"
         }
       },
       "bblanchon.PDFium.Linux": {

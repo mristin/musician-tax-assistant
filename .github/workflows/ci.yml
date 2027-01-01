@@ -116,4 +116,4 @@ jobs:
       # The package for this platform, started headless outside the checkout: bundled
       # models, catalogues and native libraries (dev/publish.py, D37).
       - name: Publish for this platform and run the self-test on the package
-        run: python dev/publish.py --version 0.1.0-ci --self-test
+        run: python dev/publish.py --version 0.0.1-ci --self-test

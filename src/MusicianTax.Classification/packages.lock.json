@@ -27,7 +27,7 @@
       "musiciantax.features": {
         "type": "Project",
         "dependencies": {
-          "MusicianTax.Schema": "[0.1.0, )"
+          "MusicianTax.Schema": "[0.0.1, )"
         }
       },
       "musiciantax.schema": {
