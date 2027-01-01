@@ -282,9 +282,24 @@ jobs:
           shopt -s nullglob
           mkdir -p notarized
           entitlements="$RUNNER_TEMP/entitlements.plist"
+          # Every signature asks the timestamp server of Apple, hence the retries.
+          codesign_with_retries() {
+            local attempt
+            for attempt in 1 2 3; do
+              if codesign --force --timestamp --sign "$IDENTITY" "$@"; then
+                return 0
+              fi
+              echo "::warning::Signing failed (attempt $attempt)."
+              sleep 10
+            done
+            return 1
+          }
           sign() {
-            codesign --force --timestamp --options runtime \
-              --entitlements "$entitlements" --sign "$IDENTITY" "$1"
+            codesign_with_retries --options runtime --entitlements "$entitlements" "$1"
+          }
+          # The hardened runtime and the entitlements apply only to executable code.
+          sign_data() {
+            codesign_with_retries "$1"
           }
 
           # NOTE (mristin):
@@ -303,7 +318,7 @@ jobs:
             echo "--- Signature and entitlements:"
             codesign --display --verbose=4 --entitlements - "$app" 2>&1 || true
             echo "--- Verification of the signature after stapling:"
-            codesign --verify --deep --strict --verbose=2 "$app" 2>&1 || true
+            codesign --verify --deep --strict --verbose=1 "$app" 2>&1 || true
             echo "--- Extended attributes of the app:"
             xattr -l "$app" 2>&1 || true
             echo "--- syspolicy_check:"
@@ -345,11 +360,19 @@ jobs:
             fi
             echo "::group::Sign $(basename "$app") from $name"
 
-            # Inside out: first every library and executable in the app, then the
-            # nested bundles, the deepest first, and the app itself last.
+            # NOTE (mristin):
+            # macOS treats every file in Contents/MacOS as code, also the .NET
+            # assemblies, the fonts and the JSON files. dev/publish.py signs them
+            # ad hoc, which codesign and the notarization accept, but Gatekeeper
+            # rejects the app. Hence we sign all of them with the Developer ID.
+            #
+            # Inside out: first every file, then the nested bundles, the deepest
+            # first, and the app itself last.
             find "$app/Contents" -type f -print0 | while IFS= read -r -d '' file; do
               if file -b "$file" | grep -q 'Mach-O'; then
                 sign "$file"
+              elif [[ "$file" == "$app/Contents/MacOS/"* ]]; then
+                sign_data "$file"
               fi
             done
             find "$app/Contents" -depth -type d \
@@ -358,7 +381,15 @@ jobs:
               sign "$bundle"
             done
             sign "$app"
-            codesign --verify --deep --strict --verbose=2 "$app"
+            codesign --verify --deep --strict --verbose=1 "$app"
+
+            find "$app/Contents/MacOS" -type f -print0 | while IFS= read -r -d '' file; do
+              details="$(codesign --display --verbose=2 "$file" 2>&1)" || true
+              if [[ "$details" != *"Authority=Developer ID Application"* ]]; then
+                echo "::error::Not signed with the Developer ID: $file"
+                exit 1
+              fi
+            done
             echo "::endgroup::"
 
             echo "::group::Notarize $(basename "$app")"
@@ -409,11 +440,12 @@ jobs:
               echo "::error::Apple did not accept $(basename "$app"): $status."
               exit 1
             fi
-            # The log can hold warnings even if Apple accepted the app.
-            xcrun notarytool log "$id" "${auth[@]}" \
+            # The log can hold warnings even if Apple accepted the app. We leave out the
+            # list of all the files.
+            xcrun notarytool log "$id" "${auth[@]}" | jq 'del(.ticketContents)' \
               || echo "::warning::Could not fetch the notarization log of $id."
             xcrun stapler staple "$app"
-            xcrun stapler validate --verbose "$app"
+            xcrun stapler validate "$app"
             assess "$app"
             echo "::endgroup::"
 

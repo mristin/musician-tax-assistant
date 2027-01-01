@@ -43,7 +43,9 @@ about 53 MB of models.
   windows-latest and macos-15-intel (the arm64 runners are often out of capacity; the
   osx-arm64 bundle is cross-published there and not self-tested), Git LFS cache, packages
   attached to the release, then a job that signs with the Developer ID, notarizes and
-  staples the macOS apps. Unlike hajde-ano, the notarization job is skipped with a warning
+  staples the macOS apps. All the files in `Contents/MacOS` are signed with the Developer
+  ID, not only the native ones, as Gatekeeper otherwise rejects the app although Apple
+  notarized it. Unlike hajde-ano, the notarization job is skipped with a warning
   while the signing secrets are not set. CI runs the publish self-test on all three
   operating systems.
 
